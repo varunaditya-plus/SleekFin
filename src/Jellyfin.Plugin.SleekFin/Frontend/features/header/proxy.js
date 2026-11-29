@@ -215,6 +215,13 @@ function proxyContentClipped(mount, viewport, first, last) {
   });
 }
 
+function updateLegacyCluster(mount, hasProxyControls) {
+  if (!mount.cluster || mount.layoutMode === 'compact') return;
+
+  const hasControls = hasProxyControls || Array.from(mount.cluster.querySelectorAll(HEADER_CONTROL_SELECTOR)).some((source) => !source.closest('[data-sleekfin-header-proxy], [data-sleekfin-header-source-anchor="true"], [data-sleekfin-header-source-hidden="true"]') && dom.isVisible(source));
+  mark(mount, mount.cluster, 'data-sleekfin-header-empty', hasControls ? 'false' : 'true');
+}
+
 function updateOverflow(mount) {
   if (!mount.proxy) return;
 
@@ -228,8 +235,11 @@ function updateOverflow(mount) {
   setStyle(mount, mount.proxy, '--sleekfin-header-dock-offset', `${dockOffset}px`);
 
   const entries = mount.proxyEntries.filter((entry) => entry.element.style.display !== 'none');
-  if (mount.proxy.hidden !== !entries.length) mount.proxy.hidden = !entries.length;
-  if (!entries.length) {
+  const hasControls = entries.some(({ record }) => record.source);
+  if (mount.proxy.hidden === hasControls) mount.proxy.hidden = !hasControls;
+  updateLegacyCluster(mount, hasControls);
+  if (!hasControls) {
+    mount.proxy.setAttribute('data-sleekfin-header-overflow-active', 'false');
     mount.overflow.sync([]);
     mount.updateBrandOverlap?.();
     return;
@@ -386,6 +396,7 @@ export function createHeaderProxy(mount, parent, before, settings) {
   if (!resolved.customized) return null;
 
   const proxy = document.createElement('div');
+  proxy.hidden = true;
   proxy.setAttribute('data-sleekfin-header-proxy', mount.kind);
   proxy.setAttribute('data-sleekfin-header-bar', '');
   proxy.setAttribute('data-sleekfin-header-item-list', '');
@@ -417,7 +428,10 @@ export function needsProxyReplacement(mount, settings) {
 }
 
 export function refreshHeaderProxy(mount) {
-  if (!mount.proxy) return;
+  if (!mount.proxy) {
+    updateLegacyCluster(mount, false);
+    return;
+  }
 
   hideSources(mount);
   mount.proxyRecords.forEach((record) => {

@@ -392,6 +392,12 @@ html.sleekfin-header-mounted [data-sleekfin-legacy-cluster] {
     max-width: calc(100vw - var(--sleekfin-page-gutter) - var(--sleekfin-page-gutter));
 }
 
+/* Keep native controls measurable as Jellyfin replaces them during navigation. */
+html.sleekfin-header-mounted [data-sleekfin-legacy-cluster][data-sleekfin-header-empty="true"] {
+    opacity: 0;
+    pointer-events: none;
+}
+
 html.sleekfin-header-mounted[data-sleekfin-header-bar-position="left"] [data-sleekfin-legacy-cluster] {
     margin-inline-end: auto;
     margin-inline-start: 0;

@@ -1,5 +1,5 @@
 import { dom } from '../../shared/runtime.js';
-import { isNativeMenu } from './inventory.js';
+import { HEADER_CONTROL_SELECTOR, isNativeMenu } from './inventory.js';
 import { createHeaderProxy, needsProxyReplacement, refreshHeaderProxy, scheduleHeaderProxyLayout } from './proxy.js';
 import { settingsSignature } from './settings.js';
 import { applySettings, cleanup as cleanupShared, createMount, directChildren, layoutMode, mark, setStyle, updateScrolledState } from './shared.js';
@@ -44,7 +44,7 @@ function scheduleMeasurement(mount) {
       mark(mount, mount.toolbar, 'data-sleekfin-header-measured', 'false');
       return;
     }
-    const candidates = mount.clusterItems.filter((element) => dom.isVisible(element) && element.getAttribute('data-sleekfin-header-all-proxied') !== 'true');
+    const candidates = mount.clusterItems.filter((element) => dom.isVisible(element) && element.getAttribute('data-sleekfin-header-all-proxied') !== 'true' && (element === mount.proxy || Array.from(element.querySelectorAll(HEADER_CONTROL_SELECTOR)).some((control) => control !== mount.brand && dom.isVisible(control))));
     if (!candidates.length) {
       mark(mount, mount.toolbar, 'data-sleekfin-header-measured', 'false');
       return;

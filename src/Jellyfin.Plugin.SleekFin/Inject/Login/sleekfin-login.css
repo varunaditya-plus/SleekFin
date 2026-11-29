@@ -1,0 +1,351 @@
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage):not(.hide) {
+    color: var(--sleekfin-text);
+    display: flex;
+    flex-direction: column;
+    font-family: var(--sleekfin-font-family);
+    overflow-y: auto;
+    padding-block-end: clamp(24px, 6vh, 64px) !important;
+}
+
+html.sleekfin-main-ui #loginPage:not(.hide) {
+    padding-block-start: 16px !important;
+}
+
+/* Legacy pages can scroll behind their fixed header on short viewports. */
+html.sleekfin-main-ui #reactRoot > .mainAnimatedPages > #loginPage:not(.hide) {
+    top: clamp(0px, calc(680px - 100vh), var(--sleekfin-header-height, 80px));
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) > .padded-bottom-page {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    margin-block: auto;
+    padding: 24px var(--sleekfin-page-gutter) !important;
+    width: 100%;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) :is(form h1, form h2, .visualLoginForm > h1) {
+    font: 500 clamp(23px, 3vw, 26px)/1.25 var(--sleekfin-font-family);
+    letter-spacing: -0.025em;
+    margin: 0 0 28px !important;
+    text-align: center;
+}
+
+html.sleekfin-main-ui #loginPage .visualLoginForm {
+    margin-inline: auto;
+    max-width: 760px;
+}
+
+html.sleekfin-main-ui #loginPage #divUsers {
+    gap: 16px clamp(12px, 2vw, 16px);
+}
+
+html.sleekfin-main-ui #loginPage #divUsers > .card {
+    border-radius: 14px;
+    width: clamp(76px, 22vw, 104px);
+}
+
+html.sleekfin-main-ui #loginPage .cardBox {
+    margin: 0 !important;
+}
+
+html.sleekfin-main-ui #loginPage .cardScalable {
+    border: 1px solid var(--sleekfin-border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 180ms ease, translate 180ms ease;
+}
+
+html.sleekfin-main-ui #loginPage .card:focus-visible .cardScalable {
+    border-color: var(--sleekfin-accent);
+}
+
+@media (hover: hover) {
+    html.sleekfin-main-ui #loginPage .card:hover:not(:focus-visible) .cardScalable {
+        border-color: var(--sleekfin-border-hover);
+        translate: 0 -2px;
+    }
+}
+
+html.sleekfin-main-ui #loginPage :is(.cardImage, .cardPadder) {
+    background: var(--jf-palette-Avatar-defaultBg) !important;
+}
+
+html.sleekfin-main-ui #loginPage .cardImageIcon {
+    color: var(--sleekfin-muted);
+    font-size: 36px;
+}
+
+html.sleekfin-main-ui #loginPage .cardText {
+    font: 500 14px/20px var(--sleekfin-font-family);
+    padding: 8px 2px 0;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) > .padded-bottom-page > form {
+    margin-inline: auto;
+    max-width: 488px;
+}
+
+html.sleekfin-main-ui #loginPage .manualLoginForm > .flex {
+    padding-inline: 0;
+}
+
+html.sleekfin-main-ui #loginPage .manualLoginForm:not(.hide):has(.btnCancel:not(.hide)),
+html.sleekfin-main-ui :is(#forgotPasswordPage, .forgotPasswordPinPage) form div:has(> .btnCancel) {
+    column-gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30%);
+}
+
+html.sleekfin-main-ui #loginPage .manualLoginForm > :is(.flex, .inputContainer, .checkboxContainer) {
+    grid-column: 1 / -1;
+}
+
+html.sleekfin-main-ui #loginPage .manualLoginForm > div:has(> .btnCancel) {
+    display: flex;
+    margin-top: 0 !important;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) :is(.inputContainer, .selectContainer) {
+    margin-bottom: 16px;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) :is(.inputLabel, .selectLabel) {
+    color: var(--sleekfin-muted);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) :is(.emby-input, .emby-select) {
+    background: var(--jf-palette-FilledInput-bg);
+    border: 1px solid var(--jf-palette-FilledInput-borderColor);
+    border-radius: 12px;
+    color-scheme: dark;
+    font: 500 16px/24px var(--sleekfin-font-family);
+    min-height: 44px;
+    padding: 8px 12px;
+    transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) :is(.emby-input, .emby-select):focus {
+    background-color: var(--jf-palette-FilledInput-hoverBg);
+    border-color: var(--jf-palette-secondary-main);
+}
+
+html.sleekfin-main-ui #loginPage .checkboxContainer {
+    color: var(--sleekfin-muted);
+    font-size: 13px;
+    margin: 0 0 18px;
+    min-height: 28px;
+    padding-inline: 26px 0;
+    width: fit-content;
+}
+
+html.sleekfin-main-ui #loginPage .checkboxOutline {
+    background: var(--sleekfin-background);
+    border: 1px solid var(--sleekfin-border-hover);
+    border-radius: 5px;
+    height: 18px;
+    inset-block-start: calc(50% - 9px);
+    inset-inline: 0 auto;
+    width: 18px;
+}
+
+html.sleekfin-main-ui #loginPage .checkboxIcon {
+    font-size: 14px;
+}
+
+html.sleekfin-main-ui #loginPage .emby-checkbox:focus-visible ~ .checkboxOutline {
+    outline: 2px solid var(--sleekfin-accent);
+    outline-offset: 3px;
+}
+
+html.sleekfin-main-ui #loginPage .readOnlyContent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    justify-content: center;
+    margin: 20px auto 0 !important;
+    max-width: 488px;
+}
+
+html.sleekfin-main-ui #loginPage .manualLoginForm:not(.hide) ~ .readOnlyContent {
+    margin-top: 10px !important;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is(.block, .btnOption) {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    box-shadow: none;
+    color: var(--sleekfin-muted);
+    font: 500 14px/20px var(--sleekfin-font-family);
+    justify-content: center;
+    letter-spacing: -0.025em;
+    margin: 0;
+    min-height: 40px;
+    padding: 7px 16px;
+    text-transform: none;
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
+    white-space: normal;
+    width: auto;
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is([type="submit"], .btnCancel, .btnOption) {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is([type="submit"], .btnCancel, .btnManual, .btnQuick, .btnOption) {
+        min-height: 44px;
+    }
+}
+
+html.sleekfin-main-ui #loginPage .emby-button.block:is(.btnManual, .btnQuick),
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage) .emby-button.block.btnCancel {
+    background: var(--jf-palette-Button-inheritContainedBg);
+    border-color: var(--sleekfin-border);
+    box-shadow: var(--sleekfin-glass-shadow);
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is([type="submit"], .btnOption) {
+    background: var(--sleekfin-text);
+    color: var(--sleekfin-surface);
+    font-size: 16px;
+    line-height: 24px;
+}
+
+@media (hover: hover) {
+    html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage) :is(.emby-input, .emby-select):hover {
+        background-color: var(--jf-palette-FilledInput-hoverBg);
+    }
+
+    html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage) .emby-button.block:is(.btnManual, .btnQuick, .btnCancel):hover {
+        background: var(--jf-palette-Button-inheritContainedHoverBg);
+        border-color: var(--sleekfin-border-hover);
+    }
+
+    html.sleekfin-main-ui #loginPage .emby-button.block:is(.btnForgotPassword, .btnSelectServer):hover {
+        color: var(--sleekfin-text);
+    }
+
+    html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is([type="submit"], .btnOption):hover {
+        background: #fff;
+    }
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is(.block, .btnOption):active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage, #quickConnectPreferencesPage, #quickConnectAlert) .emby-button:is(.block, .btnOption):focus-visible {
+    outline: 2px solid var(--sleekfin-accent) !important;
+    outline-offset: 2px;
+}
+
+html.sleekfin-main-ui #loginPage .loginDisclaimerContainer {
+    flex: 0 0 100%;
+    margin: 0;
+}
+
+html.sleekfin-main-ui #loginPage .loginDisclaimerContainer:has(> .loginDisclaimer:empty) {
+    display: none;
+}
+
+html.sleekfin-main-ui #loginPage .loginDisclaimer:not(:empty) {
+    color: var(--sleekfin-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+html.sleekfin-main-ui #loginPage .loginDisclaimer :is(img, video) {
+    height: auto;
+    max-width: 100%;
+}
+
+html.sleekfin-main-ui #quickConnectPreferencesPage .verticalSection {
+    margin: 0;
+}
+
+html.sleekfin-main-ui #quickConnectPreferencesPage .emby-select {
+    padding-inline-end: 36px;
+}
+
+html.sleekfin-main-ui :is(#forgotPasswordPage .fieldDescription, #quickConnectPreferencesPage h2 + div, #quickConnectAlert .dialogContentInner) {
+    color: var(--sleekfin-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+html.sleekfin-main-ui #forgotPasswordPage .fieldDescription {
+    margin-top: 8px;
+    padding: 0;
+}
+
+html.sleekfin-main-ui #quickConnectPreferencesPage h2 + div {
+    margin: -16px auto 24px;
+    max-width: 42ch;
+    text-align: center;
+}
+
+html.sleekfin-main-ui #quickConnectPreferencesPage h2 + div + br {
+    display: none;
+}
+
+html.sleekfin-main-ui #quickConnectPreferencesPage .quickConnectError {
+    background-color: var(--sleekfin-surface-raised);
+    border-radius: 10px;
+    color: var(--jf-palette-error-light);
+    font-size: 14px;
+    padding: 10px 12px;
+}
+
+/* Jellyfin normally makes this alert fullscreen on TV and smaller viewports. */
+html.sleekfin-main-ui #quickConnectAlert {
+    height: auto !important;
+    inset: auto !important;
+    margin: 0 !important;
+    padding: 20px;
+    position: relative !important;
+    width: min(440px, calc(100% - 32px)) !important;
+}
+
+html.sleekfin-main-ui #quickConnectAlert :is(.formDialogHeader, .formDialogFooter) {
+    margin: 0 !important;
+    padding: 0;
+    width: 100%;
+}
+
+html.sleekfin-main-ui #quickConnectAlert .formDialogHeaderTitle {
+    font-size: 23px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.sleekfin-main-ui #quickConnectAlert .formDialogContent {
+    max-width: 100% !important;
+    width: 100%;
+}
+
+html.sleekfin-main-ui #quickConnectAlert .dialogContentInner {
+    padding: 16px 0 20px !important;
+}
+
+html.sleekfin-main-ui #quickConnectAlert .text {
+    background: var(--sleekfin-surface);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: 10px;
+    color: var(--sleekfin-text);
+    font-variant-numeric: tabular-nums;
+    padding: 12px;
+}
+
+html.sleekfin-main-ui #quickConnectAlert .btnOption {
+    margin: 0 !important;
+    max-width: none;
+}

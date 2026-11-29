@@ -37,6 +37,7 @@ public static class FrontendAssets
         new("sleekfin-user-settings.css", "UserSettings"),
         new("sleekfin-button.css", "Components"),
         new("sleekfin-section-heading.css", "Components"),
+        new("sleekfin-login.css", "Login"),
         new("sleekfin-fact.css", "Components"),
         new("sleekfin-meta.css", "Components"),
         new("sleekfin-header-boot.css", "Header"),
