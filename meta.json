@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Applied SleekFin accent color to Jellyfin controls and anywhere the original red was hardcoded",
+  "changelog": "Reskinned Jellyfin sign-in page, password recovery, and Quick Connect. Also hid header bar when it has no visible controls",
   "description": "The ultimate Jellyfin Web revamp, with new elements, styles, plus compatible with the most popular plugins.",
   "guid": "da36c4ef-1d10-4169-8a68-26b194d5301a",
   "name": "SleekFin",
   "overview": "The ultimate Jellyfin Web revamp, with new elements, styles, plus compatible with the most popular plugins.",
   "owner": "varunaditya-plus",
   "targetAbi": "12.0.0.0",
-  "timestamp": "2026-11-27T12:34:44.0000000Z",
-  "version": "1.8.6.4",
+  "timestamp": "2026-11-29T22:52:05.0000000Z",
+  "version": "1.8.7.0",
   "status": "Active",
   "autoUpdate": true,
   "assemblies": [
