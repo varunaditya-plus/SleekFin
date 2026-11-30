@@ -37,8 +37,9 @@ export function createActionDrag(root, { read, move, restore }) {
       const visual = node.firstElementChild;
       const previous = positions.get(node);
       const current = visual.getBoundingClientRect();
-      const x = previous.left - current.left;
-      const y = previous.top - current.top;
+      const scale = Number(visual.closest('.sleekfin-hero-preview-scene')?.style.getPropertyValue('--sleekfin-preview-scale')) || 1;
+      const x = (previous.left - current.left) / scale;
+      const y = (previous.top - current.top) / scale;
       if (!visual.animate || !current.width || Math.abs(x) + Math.abs(y) < 1) return;
       const animation = visual.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
       animations.set(visual, animation);
@@ -59,7 +60,8 @@ export function createActionDrag(root, { read, move, restore }) {
       const visual = drag.source.firstElementChild;
       drag.ghost.appendChild(visual.cloneNode(true));
       drag.ghost.classList.add('sleekfin-details-drag-ghost');
-      Object.assign(drag.ghost.style, { width: `${visual.offsetWidth}px`, height: `${visual.offsetHeight}px` });
+      const scale = Number(visual.closest('.sleekfin-hero-preview-scene')?.style.getPropertyValue('--sleekfin-preview-scale')) || 1;
+      Object.assign(drag.ghost.style, { width: `${visual.offsetWidth}px`, height: `${visual.offsetHeight}px`, transform: `scale(${scale})`, transformOrigin: 'top left' });
       root.appendChild(drag.ghost);
       root.classList.add('is-dragging');
       drag.source.classList.add('is-drag-source');

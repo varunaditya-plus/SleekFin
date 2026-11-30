@@ -1,5 +1,4 @@
-import { setIcon } from '../../components/Icon.jsx';
-import { item as itemHelpers } from '../../shared/runtime.js';
+import { decorateNativeButton, item as itemHelpers } from '../../shared/runtime.js';
 
 const CACHE_KEY = 'sleekfin-details-action-catalog';
 const MEDIA_TYPES = ['Movie', 'Series', 'Season', 'Episode'];
@@ -7,9 +6,9 @@ const OTHER_MEDIA_ACTIONS = new Set(['native:btnInstantMix', 'native:btnCancelTi
 const providerAvailability = new Map();
 let tagRules = null;
 const NATIVE = [
-  ['play', 'Play', 'btnPlay', 'play_arrow'],
+  ['play', 'Play', 'btnPlay'],
   ['replay', 'Start from beginning', 'btnReplay', 'replay'],
-  ['download', 'Download', 'btnDownload', 'get_app'],
+  ['download', 'Download', 'btnDownload'],
   ['favorite', 'Favorite', 'btnUserRating', 'favorite'],
   ['trailer', 'Trailer', 'btnPlayTrailer', 'theaters'],
   ['shuffle', 'Shuffle', 'btnShuffle', 'shuffle'],
@@ -259,29 +258,24 @@ export function getActionCatalog(item = null, actionIds = []) {
       if (definition.id === 'favorite') label = entry?.labels?.[String(Boolean(mediaItem.UserData.IsFavorite))] || (mediaItem.UserData.IsFavorite ? 'Favorite' : 'Add to favorites');
       if (definition.id === 'watched') label = entry?.labels?.[String(Boolean(mediaItem.UserData.Played))] || (mediaItem.UserData.Played ? 'Watched' : 'Mark played');
     }
-    return { id: definition.id, label, provider: definition.provider, available };
+    return { id: definition.id, label, provider: definition.provider, available, visual: entry?.visual };
   });
 }
 
-export function createActionPreview(id, item = null) {
-  const descriptor = getActionCatalog(item, [id]).find((entry) => entry.id === id);
+export function createActionPreview({ id, label, visual }, item) {
   const definition = [...NATIVE, ...PROVIDERS].find((entry) => entry[0] === id);
   const button = document.createElement('button');
   button.type = 'button';
-  button.title = descriptor.label;
   button.className = `detailButton emby-button ${definition?.[2] || ''} sleekfin-details-action-control`;
-  button.dataset.sleekfinActionId = id;
-  button.dataset.sleekfinActionAvailable = String(descriptor.available);
   if (id === 'favorite' && item?.UserData?.IsFavorite) {
     button.classList.add('ratingbutton-withrating');
     button.dataset.isfavorite = 'true';
   }
   if (id === 'watched' && item?.UserData?.Played) button.classList.add('playstatebutton-played');
-  if (id.startsWith('je:')) button.classList.add('sleekfin-details-enhanced-action', 'sleekfin-control-3d');
+  if (id.startsWith('je:')) button.classList.add('sleekfin-details-enhanced-action');
   const content = document.createElement('span');
   content.className = 'detailButton-content';
   button.appendChild(content);
-  const visual = scopedState().records.get(id)?.visual;
   if (visual) {
     const holder = document.createElement('template');
     holder.innerHTML = visual;
@@ -292,23 +286,22 @@ export function createActionPreview(id, item = null) {
     const asset = definition?.[3];
     if (asset?.endsWith('.svg')) {
       const url = window.JellyfinEnhanced?.cdn?.selfhst?.(`svg/${asset}`);
-      if (safeImage(url)) { const image = document.createElement('img'); image.src = url; image.alt = descriptor.label; content.appendChild(image); }
+      if (safeImage(url)) { const image = document.createElement('img'); image.src = url; image.alt = label; content.appendChild(image); }
     } else if (asset) {
       const icon = document.createElement('span');
       icon.className = `material-icons ${asset}`;
       content.appendChild(icon);
     }
-    if (id === 'play' || id === 'download') { content.textContent = ''; setIcon(content, id); }
   }
-  const label = document.createElement('span');
-  label.className = ['play', 'replay', 'download', 'favorite'].includes(id) ? 'sleekfin-button-label' : 'sleekfin-details-action-label';
-  label.textContent = descriptor.label;
-  content.appendChild(label);
   if (['play', 'replay', 'download', 'favorite'].includes(id)) {
-    button.classList.add('sleekfin-button', id === 'play' ? 'sleekfin-button-primary' : 'sleekfin-button-control');
-    content.classList.add('sleekfin-button-content');
+    decorateNativeButton(button, { content, icon: id, label, variant: id === 'play' ? 'primary' : 'control' });
+  } else {
+    const caption = document.createElement('span');
+    caption.className = 'sleekfin-details-action-label';
+    caption.textContent = label;
+    content.appendChild(caption);
+    button.classList.add('sleekfin-control-3d');
   }
-  if (id !== 'play') button.classList.add('sleekfin-control-3d');
   const material = button.querySelector('.material-icons');
   if (material && item?.UserData) {
     if (id === 'favorite') material.classList.toggle('ratingbutton-icon-withrating', Boolean(item.UserData.IsFavorite));

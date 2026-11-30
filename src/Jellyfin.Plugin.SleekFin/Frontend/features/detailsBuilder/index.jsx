@@ -11,7 +11,7 @@ function mount(root, { onSharedChange } = {}) {
   if (root.sleekfinDetailsBuilder) return root.sleekfinDetailsBuilder;
   root.classList.add('sleekfin-details-builder');
   const typeOptions = Object.entries(DETAIL_TYPE_LABELS).map(([type, label]) => `<option value="${type}">${label}</option>`).join('');
-  root.innerHTML = `<div class="sleekfin-details-builder-editor"><div class="sleekfin-details-builder-preview"><div class="sleekfin-details-builder-sample"></div><div class="sleekfin-details-builder-selectors"><select class="sleekfin-select" aria-label="Preview media type">${typeOptions}</select><select class="sleekfin-select" aria-label="Preview device"><option>Desktop</option><option>Mobile</option></select></div><span class="sleekfin-details-builder-caption">↑ THIS IS A LIVE PREVIEW OF YOUR DETAIL CAROUSEL</span></div><div class="sleekfin-details-builder-content"><p class="sleekfin-details-builder-instruction">Drag buttons into the left or right side</p><div class="mainDetailButtons sleekfin-details-actions sleekfin-details-builder-palette" data-sleekfin-details-drop="palette"></div><div class="sleekfin-details-builder-fields"></div><div class="sleekfin-header-editor-footer"><button type="button" class="sleekfin-builder-config-button" data-sleekfin-config-action="enter" data-sleekfin-config-builder="details">Enter configuration</button><button type="button" class="sleekfin-builder-config-button" data-sleekfin-config-action="view" data-sleekfin-config-builder="details">View configuration</button><button type="button" class="sleekfin-header-reset">Reset detail defaults</button></div></div></div>`;
+  root.innerHTML = `<div class="sleekfin-details-builder-editor"><div class="sleekfin-details-builder-preview"><div class="sleekfin-details-builder-selectors"><select class="sleekfin-select" aria-label="Preview media type">${typeOptions}</select><select class="sleekfin-select" aria-label="Preview device"><option>Desktop</option><option>Mobile</option></select></div><div class="sleekfin-details-builder-sample"></div></div><div class="sleekfin-details-builder-content"><p class="sleekfin-details-builder-instruction">Drag buttons into the left or right side</p><div class="mainDetailButtons sleekfin-details-actions sleekfin-details-builder-palette" data-sleekfin-details-drop="palette"></div><div class="sleekfin-details-builder-fields"></div><div class="sleekfin-header-editor-footer"><button type="button" class="sleekfin-builder-config-button" data-sleekfin-config-action="enter" data-sleekfin-config-builder="details">Enter configuration</button><button type="button" class="sleekfin-builder-config-button" data-sleekfin-config-action="view" data-sleekfin-config-builder="details">View configuration</button><button type="button" class="sleekfin-header-reset">Reset detail defaults</button></div></div></div>`;
   const sample = root.querySelector('.sleekfin-details-builder-sample');
   const fields = root.querySelector('.sleekfin-details-builder-fields');
   const palette = root.querySelector('.sleekfin-details-builder-palette');
@@ -36,7 +36,7 @@ function mount(root, { onSharedChange } = {}) {
   let automaticActions = [];
   const unavailablePlaced = new Set();
   const groups = dom.element('<div class="sleekfin-details-builder-action-groups"><div class="mainDetailButtons sleekfin-details-actions sleekfin-details-builder-drop-zone" data-sleekfin-details-drop="left"></div><div class="mainDetailButtons sleekfin-details-actions sleekfin-details-builder-drop-zone" data-sleekfin-details-drop="right"></div></div>');
-  const preview = createPreview(sample, { onItem(item) { mediaItem = item; renderActions(); } });
+  const preview = createPreview(sample, (item) => { mediaItem = item; renderActions(); });
   preview.actions.appendChild(groups);
 
   function notify() {
@@ -61,15 +61,14 @@ function mount(root, { onSharedChange } = {}) {
     const populate = (zone, ids) => {
       zone.replaceChildren();
       ids.forEach((id) => {
-        const button = createActionPreview(id, mediaItem || mediaType);
         const entry = catalog.find((entry) => entry.id === id);
+        const button = createActionPreview(entry, mediaItem);
         const source = id.startsWith('je:') ? 'JE' : ['Jellyfin', 'Unavailable action'].includes(entry.provider) ? '' : entry.provider;
         const element = dom.element('<div class="sleekfin-details-builder-item"><span class="sleekfin-details-builder-item-caption"></span></div>');
         element.dataset.sleekfinActionId = id;
         element.dataset.sleekfinActionAvailable = button.dataset.sleekfinActionAvailable = String(entry.available);
         element.title = `${source ? `${source} ` : ''}${entry.label}${entry.available ? '' : ' (will not show in detail page)'}`;
         element.firstElementChild.textContent = `${source ? `${source} ` : ''}${entry.label}`;
-        button.removeAttribute('data-sleekfin-action-id');
         button.title = element.title;
         element.prepend(button);
         zone.appendChild(element);
@@ -85,6 +84,7 @@ function mount(root, { onSharedChange } = {}) {
     groups.style.justifyContent = settings.buttonGroupSpacing === 'Auto' ? 'space-between' : 'flex-start';
     overflow = createPreviewOverflow(groups, { initialOpen: overflowOpen });
     overflow.update(settings, { mobile });
+    preview.fit();
   }
 
   function renderFields() {

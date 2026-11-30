@@ -28,7 +28,7 @@ export function applySettings(root, values, { mobile = root.dataset.sleekfinDeta
     else if (type === 'weight') set(key, value);
     else if (FRACTIONS.has(key)) set(key, value / 100);
     else if (PERCENTAGES.has(key)) set(key, `${value}%`);
-    else if (key === 'desktopHeight' || key === 'mobileHeight') set(key, `${value}vh`);
+    else if (key === 'desktopHeight' || key === 'mobileHeight') set(key, `calc(${value} * var(--sleekfin-preview-vh, 1vh))`);
     else if (key === 'titleLetterSpacing') set(key, `${value / 100}em`);
     else if (key === 'descriptionLines' || key === 'childHeadingLines') set(key, value);
     else if (type === 'integer' || type === 'number') set(key, `${value}px`);

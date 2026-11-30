@@ -1,4 +1,5 @@
 import { dom, item } from '../../shared/runtime.js';
+import { fitHeroPreview } from '../../shared/heroPreview.js';
 import { createHero } from '../details/hero.jsx';
 import { DEFAULT_SETTINGS, DETAIL_TYPE_LABELS } from '../details/settings.js';
 import { createTrackPickers } from '../details/trackPickers.js';
@@ -32,14 +33,14 @@ function personFacts(mediaItem) {
   ];
 }
 
-export function createPreview(host, { onItem } = {}) {
-  const viewport = dom.element('<div class="sleekfin-details-preview-viewport"><div class="sleekfin-details-preview"><div id="itemBackdrop" class="sleekfin-details-preview-backdrop"></div><div class="detailLogo hide"></div><div class="detailPageWrapperContainer"><div class="nameContainer"></div><div class="itemMiscInfo-primary"></div><p class="overview detail-clamp-text"></p><div class="overview-controls"></div><div class="mainDetailButtons"></div><form class="trackSelections"></form><div class="detailSectionContent"><div class="itemExternalLinks"></div></div><div class="itemDetailsGroup"></div><div class="sleekfin-details-preview-native-info"></div></div></div><div class="sleekfin-details-preview-state"></div></div>');
+export function createPreview(host, onItem) {
+  const viewport = dom.element('<div class="sleekfin-details-preview-viewport sleekfin-hero-preview-frame"><div class="sleekfin-details-preview"><div id="itemBackdrop"></div><div class="detailLogo hide"></div><div class="detailPageWrapperContainer"><div class="nameContainer"></div><div class="itemMiscInfo itemMiscInfo-primary"></div><p class="overview detail-clamp-text"></p><div class="overview-controls"></div><div class="mainDetailButtons"></div><form class="trackSelections"></form><div class="detailSectionContent"><div class="itemExternalLinks"></div></div><div class="itemDetailsGroup"></div><div class="sleekfin-details-preview-native-info"></div></div></div><div class="sleekfin-hero-preview-state"></div></div>');
   const page = viewport.querySelector('.sleekfin-details-preview');
-  const message = viewport.querySelector('.sleekfin-details-preview-state');
+  const message = viewport.querySelector('.sleekfin-hero-preview-state');
   const name = page.querySelector('.nameContainer');
   const logo = page.querySelector('.detailLogo');
   const overview = page.querySelector('.overview');
-  const languages = page.querySelector('.itemMiscInfo-primary');
+  let languages = page.querySelector('.itemMiscInfo-primary');
   const personFields = ['itemBirthday', 'itemDeathDate', 'itemBirthLocation'].map((id) => {
     const element = document.createElement('p');
     element.id = id;
@@ -51,7 +52,6 @@ export function createPreview(host, { onItem } = {}) {
   const form = page.querySelector('.trackSelections');
   const metadata = page.querySelector('.itemDetailsGroup');
   const externalLinks = page.querySelector('.itemExternalLinks');
-  let hero = null;
   let settings = DEFAULT_SETTINGS;
   let current = null;
   let requestedType = '';
@@ -60,52 +60,15 @@ export function createPreview(host, { onItem } = {}) {
   let client = null;
   let logoImage = null;
   let active = true;
-  let cropFrame = 0;
   let languageKey = '';
   const samples = new Map();
-  // Focusing Info controls must not pan the cropped hero in clients without overflow: clip.
-  function restoreCrop() {
-    if (viewport.scrollTop) viewport.scrollTop = 0;
-    if (viewport.scrollLeft) viewport.scrollLeft = 0;
-  }
-  viewport.addEventListener('scroll', restoreCrop, { passive: true });
   host.appendChild(viewport);
-  hero = createHero(page, { preview: true });
-  const heroElement = page.querySelector('.sleekfin-details-hero');
-  const stack = page.querySelector('.sleekfin-details-stack');
-  const cover = page.querySelector('.sleekfin-details-cover');
-  function framePreview() {
-    cropFrame = 0;
-    if (destroyed || !current || !dom.isVisible(viewport)) return;
-    const heroBounds = heroElement.getBoundingClientRect();
-    const content = stack.getBoundingClientRect();
-    const coverBounds = !cover.hidden ? cover.getBoundingClientRect() : content;
-    const top = Math.min(content.top, coverBounds.top) - heroBounds.top;
-    const bottom = Math.max(content.bottom, coverBounds.bottom) - heroBounds.top;
-    const height = heroBounds.height;
-    const mobile = viewport.dataset.mobile === 'true';
-    const minimum = mobile ? 620 : 346;
-    const bottomInset = height - bottom;
-    const trim = mobile ? 0 : Math.min(40, bottomInset);
-    const contentHeight = bottom - top;
-    const preferredHeight = settings.verticalAlignment === 'Top' ? bottom + 24 : settings.verticalAlignment === 'Center' ? contentHeight + 128 : contentHeight + 24 + bottomInset - trim;
-    const frameHeight = Math.min(height, Math.max(minimum, preferredHeight));
-    const position = settings.verticalAlignment === 'Top' ? 0 : settings.verticalAlignment === 'Center' ? (top + bottom - frameHeight) / 2 : height - frameHeight - trim;
-    const offset = Math.max(0, Math.min(height - frameHeight, position));
-    const captionHeight = host.parentElement.querySelector('.sleekfin-details-builder-caption')?.getBoundingClientRect().height || 0;
-    viewport.style.height = `${Math.max(frameHeight, bottom - offset + (captionHeight ? captionHeight + 24 : 0))}px`;
-    page.style.top = `${-offset}px`;
-    page.style.bottom = 'auto';
-  }
-  function scheduleFrame() {
-    if (!destroyed && !cropFrame) cropFrame = requestAnimationFrame(framePreview);
-  }
-  const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleFrame) : null;
-  resizeObserver?.observe(heroElement);
-  resizeObserver?.observe(stack);
-  const contentObserver = resizeObserver ? null : new MutationObserver(scheduleFrame);
-  contentObserver?.observe(stack, { childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'], subtree: true });
-  window.addEventListener('resize', scheduleFrame);
+  const hero = createHero(page, { preview: true });
+  const scene = dom.element('<div class="sleekfin-hero-preview-scene"></div>');
+  scene.append(page.querySelector('#itemBackdrop'), page.querySelector('.sleekfin-details-hero'));
+  page.prepend(scene);
+  const builder = host.closest('.sleekfin-details-builder');
+  const frame = fitHeroPreview(viewport, scene, () => !builder?.classList.contains('is-dragging'));
   const trackPickers = createTrackPickers(page, page.querySelector('.sleekfin-details-preview-native-info'), settings, () => Promise.resolve(settings), (sourceId) => {
     if (current) {
       populateTracks(current.mediaItem, sourceId);
@@ -121,13 +84,15 @@ export function createPreview(host, { onItem } = {}) {
     const key = `${mediaItem.Id}|${sourceId || ''}|${Boolean(enabled)}`;
     if (languageKey === key && (!enabled || languages.childElementCount)) return;
     languageKey = key;
-    languages.replaceChildren();
-    if (!enabled) return;
+    if (!enabled) {
+      languages.replaceChildren();
+      return;
+    }
     // Enhanced completes its language lookup asynchronously, so each sample owns a fresh root.
-    const container = document.createElement('span');
-    container.className = 'mediaInfoItem-audioLanguage';
-    languages.appendChild(container);
-    renderer(mediaItem.Id, container, sourceId);
+    const container = languages.cloneNode(false);
+    languages.replaceWith(container);
+    languages = container;
+    renderer(mediaItem.Id, languages, sourceId);
   }
 
   function closeInfo() {
@@ -216,7 +181,7 @@ export function createPreview(host, { onItem } = {}) {
     populateMetadata(mediaItem);
     const child = mediaItem.Type === 'Season' || mediaItem.Type === 'Episode';
     name.replaceChildren();
-    if (child && mediaItem.SeriesName) name.appendChild(titleElement('parentName', mediaItem.SeriesName));
+    if (child && mediaItem.SeriesName) name.appendChild(titleElement('parentName focuscontainer-x', mediaItem.SeriesName));
     let displayName = mediaItem.Name;
     if (mediaItem.Type === 'Episode') {
       if (mediaItem.ParentIndexNumber === 0) displayName = `Special - ${mediaItem.Name || ''}`;
@@ -226,8 +191,8 @@ export function createPreview(host, { onItem } = {}) {
       }
       if (mediaItem.SeriesName && mediaItem.SeasonName && mediaItem.ParentIndexNumber != null) displayName = `${mediaItem.SeasonName} - ${displayName}`;
     }
-    name.appendChild(titleElement('itemName', displayName, child ? 'h3' : 'h1'));
-    if (mediaItem.OriginalTitle && mediaItem.OriginalTitle !== mediaItem.Name) name.appendChild(titleElement('itemName originalTitle', mediaItem.OriginalTitle, 'h4'));
+    name.appendChild(titleElement(child ? 'itemName infoText subtitle' : 'itemName infoText parentNameLast', displayName, child ? 'h3' : 'h1'));
+    if (mediaItem.OriginalTitle && mediaItem.OriginalTitle !== mediaItem.Name) name.appendChild(titleElement('itemName infoText originalTitle', mediaItem.OriginalTitle, 'h4'));
     const lifeFacts = mediaItem.Type === 'Person' ? personFacts(mediaItem) : [];
     personFields.forEach((element, index) => {
       element.textContent = lifeFacts[index] || '';
@@ -236,8 +201,9 @@ export function createPreview(host, { onItem } = {}) {
     overview.textContent = mediaItem.Overview || '';
     overview.classList.toggle('hide', !mediaItem.Overview);
     renderLanguages(mediaItem);
-    const logoItem = mediaItem.ImageTags?.Logo ? mediaItem : mediaItem.ParentLogoImageTag && mediaItem.ParentLogoItemId ? { Id: mediaItem.ParentLogoItemId, ImageTags: { Logo: mediaItem.ParentLogoImageTag } } : null;
-    const logoUrl = item.imageUrl(logoItem, 'Logo', { maxWidth: 1000 });
+    const logoTag = mediaItem.ImageTags?.Logo || mediaItem.ParentLogoImageTag;
+    const logoId = mediaItem.ImageTags?.Logo ? mediaItem.Id : mediaItem.ParentLogoItemId;
+    const logoUrl = logoId && logoTag ? window.ApiClient.getScaledImageUrl(logoId, { type: 'Logo', tag: logoTag }) : '';
     if (logoImage) logoImage.onload = logoImage.onerror = null;
     logo.classList.toggle('hide', !logoUrl);
     logo.style.backgroundImage = logoUrl ? `url("${logoUrl.replace(/["\\]/g, '\\$&')}")` : '';
@@ -248,15 +214,14 @@ export function createPreview(host, { onItem } = {}) {
         if (destroyed || current !== sample || logoImage !== image) return;
         logo.classList.add('hide');
         hero.sync();
-        scheduleFrame();
+        frame.fit();
       };
       image.src = logoUrl;
     }
     hero.render(mediaItem, seasons, { ...settings, trailerBackgroundEnabled: active && settings.trailerBackgroundEnabled });
     trackPickers.update(settings);
     setStatus('ready');
-    onItem?.(mediaItem);
-    scheduleFrame();
+    onItem(mediaItem);
   }
 
   function load(type) {
@@ -318,6 +283,7 @@ export function createPreview(host, { onItem } = {}) {
 
   return {
     actions,
+    fit: frame.fit,
     get infoAvailable() { return !destroyed && Boolean(current) && page.querySelector('.sleekfin-details-preview-native-info .sleekfin-details-track-settings')?.hidden === false; },
     update(nextSettings, { mediaType = 'Movie', mobile = false, active: nextActive = true } = {}) {
       if (destroyed) return;
@@ -334,7 +300,6 @@ export function createPreview(host, { onItem } = {}) {
         renderLanguages(current.mediaItem);
         hero.render(current.mediaItem, current.seasons, { ...settings, trailerBackgroundEnabled: active && settings.trailerBackgroundEnabled });
         trackPickers.update(settings);
-        scheduleFrame();
       }
     },
     openInfo(trigger) {
@@ -344,11 +309,7 @@ export function createPreview(host, { onItem } = {}) {
       if (destroyed) return;
       destroyed = true;
       generation += 1;
-      cancelAnimationFrame(cropFrame);
-      resizeObserver?.disconnect();
-      contentObserver?.disconnect();
-      window.removeEventListener('resize', scheduleFrame);
-      viewport.removeEventListener('scroll', restoreCrop);
+      frame.destroy();
       if (logoImage) logoImage.onload = logoImage.onerror = null;
       trackPickers.destroy();
       hero.destroy();

@@ -210,7 +210,7 @@
 
 @media (min-width: 768px) {
     .sleekfin-hero-content {
-        padding-bottom: 14vh;
+        padding-bottom: calc(14 * var(--sleekfin-preview-vh, 1vh));
     }
 
     html:is(.sleekfin-header-boot-loading, .sleekfin-header-loading, .sleekfin-header-mounted) .sleekfin-hero-content {

@@ -1,6 +1,6 @@
 import { Facts, h, IconButton, item, dom, render } from '../../shared/runtime.js';
 import { applySettings } from './presentation.js';
-import { DEFAULT_SETTINGS } from './settings.js';
+import { DEFAULT_SETTINGS, DETAIL_TYPE_LABELS } from './settings.js';
 import { createTrailerPreview } from './trailer.js';
 
 const ARTWORK_FALLBACK_TYPES = ['Trailer', 'Video', 'BoxSet', 'Playlist'];
@@ -14,25 +14,30 @@ function goBack() {
 }
 
 function factValues(mediaItem, seasons, settings) {
+  const type = mediaItem.Type;
+  const genres = settings.showGenres ? (mediaItem.Genres || []).map((genre) => ({ className: 'sleekfin-details-genre', text: genre })) : [];
+  if (type === 'Person') return genres;
+
   const values = [];
   const score = Number(mediaItem.CommunityRating || 0);
   if (settings.showRating && score > 0) {
     values.push({ className: 'sleekfin-details-score', icon: 'star', text: score.toFixed(1) });
   }
   if (settings.showYear) values.push({ text: item.year(mediaItem) });
-  if (settings.showRuntime && ['BoxSet', 'Playlist'].includes(mediaItem.Type) && mediaItem.ChildCount != null) {
+  values.push({ text: type === 'BoxSet' ? DETAIL_TYPE_LABELS.BoxSet : item.typeLabel(type) }, ...genres);
+  if (settings.showRuntime && ['BoxSet', 'Playlist'].includes(type) && mediaItem.ChildCount != null) {
     const count = mediaItem.ChildCount;
     values.push({ text: `${count} ${count === 1 ? 'item' : 'items'}` });
   }
-  if (settings.showRuntime && mediaItem.Type === 'Series') {
+  if (settings.showRuntime && type === 'Series') {
     const count = seasons.filter((season) => Number(season.IndexNumber) > 0).length;
-    values.push({ text: count ? `${count}${count === 1 ? ' Season' : ' Seasons'}` : 'Series' });
-  } else if (settings.showRuntime && mediaItem.Type === 'Season') {
+    if (count) values.push({ text: `${count}${count === 1 ? ' Season' : ' Seasons'}` });
+  } else if (settings.showRuntime && type === 'Season') {
     const count = Number(mediaItem.ChildCount || mediaItem.RecursiveItemCount || 0);
-    values.push({ text: count ? `${count}${count === 1 ? ' Episode' : ' Episodes'}` : 'Season' });
+    if (count) values.push({ text: `${count}${count === 1 ? ' Episode' : ' Episodes'}` });
   } else if (settings.showRuntime) {
     const seconds = Math.round(Number(mediaItem.RunTimeTicks || 0) / 10000000);
-    const shortVideo = ['Trailer', 'Video'].includes(mediaItem.Type) && seconds > 0 && seconds < 60;
+    const shortVideo = ['Trailer', 'Video'].includes(type) && seconds > 0 && seconds < 60;
     values.push({ text: shortVideo ? `${seconds}s` : item.formatRuntime(mediaItem.RunTimeTicks) });
   }
   if (settings.showCertification) values.push({ className: 'sleekfin-details-certification', text: mediaItem.OfficialRating });
@@ -55,7 +60,7 @@ export function createHero(page, { preview = false } = {}) {
   const originalItemId = page.dataset.sleekfinItemId;
   const artwork = dom.element('<div class="sleekfin-details-artwork"></div>');
   nativeBackdrop.appendChild(artwork);
-  const hero = dom.element('<div class="sleekfin-details-hero"><div class="sleekfin-details-back-root"></div><img class="sleekfin-details-cover" alt="" hidden><div class="sleekfin-details-stack"><div class="sleekfin-details-title"></div><div class="sleekfin-details-child-title" hidden></div><div class="sleekfin-details-facts"></div><div class="sleekfin-details-life-facts" hidden></div><div class="sleekfin-details-genres"></div></div></div>');
+  const hero = dom.element('<div class="sleekfin-details-hero"><div class="sleekfin-details-back-root"></div><img class="sleekfin-details-cover" alt="" hidden><div class="sleekfin-details-stack"><div class="sleekfin-details-title"></div><div class="sleekfin-details-child-title" hidden></div><div class="sleekfin-details-facts"><span class="sleekfin-details-fact-values"></span></div><div class="sleekfin-details-life-facts" hidden></div></div></div>');
   const backRoot = hero.firstElementChild;
   const cover = hero.querySelector('.sleekfin-details-cover');
   const stack = hero.querySelector('.sleekfin-details-stack');
@@ -64,10 +69,8 @@ export function createHero(page, { preview = false } = {}) {
   const seriesLink = dom.element('<a class="sleekfin-details-series-link"></a>');
   const episodeHeading = dom.element('<h3 class="itemName"></h3>');
   const factsRoot = stack.querySelector('.sleekfin-details-facts');
-  const factsValuesRoot = dom.element('<span class="sleekfin-details-fact-values"></span>');
-  factsRoot.appendChild(factsValuesRoot);
+  const factsValuesRoot = factsRoot.firstElementChild;
   const lifeFacts = stack.querySelector('.sleekfin-details-life-facts');
-  const genresRoot = stack.querySelector('.sleekfin-details-genres');
   const trailerPreview = createTrailerPreview(page, nativeBackdrop, actions);
   const logo = page.querySelector('.detailLogo');
   const name = page.querySelector('.nameContainer');
@@ -99,7 +102,7 @@ export function createHero(page, { preview = false } = {}) {
     } else if (actions.dataset.sleekfinPlaylistEmpty !== undefined) {
       delete actions.dataset.sleekfinPlaylistEmpty;
     }
-    render(<Facts values={mediaItem.Type === 'Person' ? [] : factValues(mediaItem, seasons, settings)} />, factsValuesRoot);
+    render(<Facts keepTogether values={factValues(mediaItem, seasons, settings)} />, factsValuesRoot);
   }
 
   function renderHero(mediaItem, seasons, nextSettings) {
@@ -159,7 +162,6 @@ export function createHero(page, { preview = false } = {}) {
       seriesLink.remove();
     }
     renderFacts(mediaItem, seasons);
-    render(<Facts keepTogether values={(mediaItem.Genres || []).map((genre) => ({ text: genre }))} />, genresRoot);
 
     const background = backdropUrl ? `url("${backdropUrl.replace(/["\\]/g, '\\$&')}")` : '';
     nativeBackdrop.style.backgroundImage = background;
@@ -220,7 +222,6 @@ export function createHero(page, { preview = false } = {}) {
       render(null, backRoot);
       backRoot.remove();
       render(null, factsValuesRoot);
-      render(null, genresRoot);
       restoreMoved();
       hero.remove();
       artwork.remove();

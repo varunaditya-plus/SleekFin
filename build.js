@@ -26,6 +26,7 @@ const result = await build({
     'sleekfin-user-settings': path.join(frontendRoot, 'features/userSettings/index.jsx'),
     'sleekfin-header': path.join(frontendRoot, 'features/header/index.js'),
     'sleekfin-hero': path.join(frontendRoot, 'features/hero/index.jsx'),
+    'sleekfin-hero-builder': path.join(frontendRoot, 'features/hero/builder.jsx'),
     'sleekfin-media': path.join(frontendRoot, 'features/media/index.js'),
     'sleekfin-details': path.join(frontendRoot, 'features/details/index.js'),
     'sleekfin-details-builder': path.join(frontendRoot, 'features/detailsBuilder/index.jsx'),

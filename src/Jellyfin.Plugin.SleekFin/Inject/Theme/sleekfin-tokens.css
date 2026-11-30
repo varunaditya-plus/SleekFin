@@ -1,4 +1,5 @@
-html.sleekfin-main-ui:root {
+html.sleekfin-main-ui:root,
+.sleekfin-hero-preview-frame {
     --sleekfin-accent-channel: var(--sleekfin-accent-r) var(--sleekfin-accent-g) var(--sleekfin-accent-b);
     --sleekfin-accent-track: rgb(calc(var(--sleekfin-accent-r) * 0.5) calc(var(--sleekfin-accent-g) * 0.5) calc(var(--sleekfin-accent-b) * 0.5));
     --sleekfin-accent-disabled: rgb(calc(var(--sleekfin-accent-r) * 0.45) calc(var(--sleekfin-accent-g) * 0.45) calc(var(--sleekfin-accent-b) * 0.45));

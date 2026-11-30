@@ -1,0 +1,75 @@
+.sleekfin-hero-preview-frame {
+    --sleekfin-preview-scene-width: max(1280px, var(--sleekfin-preview-frame-width, 0px));
+    /* The default 85vh hero occupies a 21:9 desktop frame. */
+    --sleekfin-preview-vh: calc(var(--sleekfin-preview-scene-width) * 9 / 21 / 85);
+    --sleekfin-page-gutter: 96px;
+    aspect-ratio: 21 / 9;
+    background: var(--sleekfin-background, #000);
+    height: var(--sleekfin-preview-frame-height, auto);
+    overflow: hidden;
+    overflow: clip;
+    position: relative;
+    width: 100%;
+}
+
+.sleekfin-hero-preview-frame .sleekfin-hero-preview-scene {
+    inset: 0 auto auto 0;
+    margin: 0 !important;
+    position: absolute;
+    transform: scale(var(--sleekfin-preview-scale, 0));
+    transform-origin: top left;
+    width: var(--sleekfin-preview-scene-width);
+}
+
+.sleekfin-hero-preview-frame[data-mobile="true"] {
+    --sleekfin-preview-scene-width: 390px;
+    --sleekfin-preview-vh: 8.44px;
+    --sleekfin-page-gutter: 24px;
+    aspect-ratio: 390 / 717;
+    margin-inline: auto;
+    max-width: 260px;
+}
+
+.sleekfin-hero-preview-state {
+    align-items: center;
+    color: var(--sleekfin-muted, #90939b);
+    display: flex;
+    font: 400 14px/1.45 var(--sleekfin-font-family, inherit);
+    inset: 0;
+    justify-content: center;
+    position: absolute;
+}
+
+.sleekfin-hero-preview-frame > [hidden] {
+    display: none;
+}
+
+.sleekfin-hero-builder-preview .sleekfin-hero-preview-scene:not([hidden]) {
+    display: grid;
+    height: auto;
+    min-height: var(--sleekfin-hero-desktop-height);
+}
+
+.sleekfin-hero-builder-preview .sleekfin-hero-slide {
+    grid-area: 1 / 1;
+    position: relative;
+}
+
+@media (max-width: 767px) {
+    .sleekfin-hero-builder-preview {
+        --sleekfin-preview-scene-width: 390px;
+        --sleekfin-preview-vh: 8.44px;
+        --sleekfin-page-gutter: 24px;
+        aspect-ratio: 390 / 591;
+        margin-inline: auto;
+        max-width: 260px;
+    }
+
+    .sleekfin-hero-builder-preview .sleekfin-hero-preview-scene:not([hidden]) {
+        min-height: var(--sleekfin-hero-mobile-height);
+    }
+
+    .sleekfin-hero-builder-preview .sleekfin-hero-title-box {
+        width: 273px;
+    }
+}

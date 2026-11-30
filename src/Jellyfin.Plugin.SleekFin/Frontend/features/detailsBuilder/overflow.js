@@ -59,7 +59,7 @@ export function createPreviewOverflow(groups, { initialOpen = false } = {}) {
     if (settings.buttonOverflow !== 'More') { setOpen(false); markEmptySides(); return; }
     const previous = zones.map((zone) => ({ flex: zone.style.flex, width: zone.style.width }));
     zones.forEach((zone) => { zone.style.flex = '0 0 auto'; zone.style.width = 'max-content'; });
-    const widths = new Map(originals.map(({ button }) => [button, button.getBoundingClientRect().width]));
+    const widths = new Map(originals.map(({ button }) => [button, button.offsetWidth]));
     const gap = settings.buttonSpacing;
     const groupGap = settings.buttonGroupSpacing === 'Auto' ? gap : settings.buttonGroupSpacing;
     const stack = mobile && settings.mobileActionGroups === 'Stack';

@@ -1,4 +1,4 @@
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop {
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop {
     background-attachment: scroll !important;
     background-image: none !important;
     height: var(--sleekfin-details-hero-height) !important;
@@ -16,8 +16,8 @@ html.layout-tv.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] >
     display: block;
 }
 
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop::before,
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop::after {
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop::before,
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop::after {
     content: "";
     inset: 0;
     pointer-events: none;
@@ -25,19 +25,19 @@ html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBack
     z-index: 1;
 }
 
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop::before {
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop::before {
     background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.667) 20%, rgba(0, 0, 0, 0.298) 42%, transparent 68%);
     opacity: var(--sleekfin-details-side-shading, 0.84);
 }
 
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop::after {
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop::after {
     background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.14) 28%, rgba(0, 0, 0, 0.55) 64%, var(--sleekfin-background) 100%);
     height: var(--sleekfin-details-fade-height, 50%);
     inset: auto 0 0;
     opacity: var(--sleekfin-details-bottom-fade, 1);
 }
 
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop > .sleekfin-details-trailer {
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop > .sleekfin-details-trailer {
     border: 0;
     filter: blur(var(--sleekfin-details-backdrop-blur, 0px));
     height: 100%;
@@ -52,7 +52,7 @@ html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBack
     z-index: 0;
 }
 
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBackdrop > .sleekfin-details-trailer[data-playing="true"] {
+:is(html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details], .sleekfin-details-preview > .sleekfin-hero-preview-scene) > #itemBackdrop > .sleekfin-details-trailer[data-playing="true"] {
     opacity: var(--sleekfin-details-backdrop-opacity, 1);
 }
 
@@ -89,7 +89,7 @@ html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] > #itemBack
 }
 
 html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details]:has(> .sleekfin-details-compact-hero) > #itemBackdrop,
-.sleekfin-details-preview:has(> .sleekfin-details-compact-hero) > #itemBackdrop {
+.sleekfin-details-preview > .sleekfin-hero-preview-scene:has(> .sleekfin-details-compact-hero) > #itemBackdrop {
     display: none;
 }
 
@@ -312,20 +312,17 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     text-shadow: none;
 }
 
-.sleekfin-details-facts,
-.sleekfin-details-genres {
+.sleekfin-details-facts {
     align-items: center;
+    color: var(--sleekfin-details-metadata-color, rgba(255, 255, 255, 0.92));
     display: flex;
     flex-wrap: wrap;
     font-size: var(--sleekfin-details-metadata-size, 14px);
     font-weight: var(--sleekfin-details-metadata-weight, 500);
     justify-content: var(--sleekfin-details-content-align, flex-start);
     line-height: 1.29;
-}
-
-.sleekfin-details-facts {
-    color: var(--sleekfin-details-metadata-color, rgba(255, 255, 255, 0.92));
     margin-top: var(--sleekfin-details-title-metadata-spacing, 16px);
+    row-gap: 3px;
 }
 
 .sleekfin-details-life-facts:not([hidden]) {
@@ -349,23 +346,22 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     display: none;
 }
 
-.sleekfin-details-genres {
-    color: var(--sleekfin-details-genres-color, rgba(255, 255, 255, 0.78));
-    margin-top: var(--sleekfin-details-metadata-genres-spacing, 7px);
-    row-gap: 3px;
-}
-
-.sleekfin-details-genres .sleekfin-fact-group {
+.sleekfin-details-facts .sleekfin-fact-group,
+.sleekfin-details-facts .itemMiscInfo-primary {
     align-items: center;
     display: inline-flex;
     max-width: 100%;
+    min-width: 0;
 }
 
-.sleekfin-details-genres .sleekfin-fact-group .sleekfin-fact {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.sleekfin-details-genre {
+    color: var(--sleekfin-details-genres-color, currentColor);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sleekfin-details-fact-values > :not(:has(> .sleekfin-details-genre)) + :has(> .sleekfin-details-genre) > .sleekfin-fact-dot {
+    margin-inline-start: var(--sleekfin-details-metadata-genres-spacing, 7px);
 }
 
 .sleekfin-details-score {
@@ -384,13 +380,14 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     padding: 0 5px;
 }
 
-.sleekfin-details-fact-values,
-.sleekfin-details-facts .itemMiscInfo-primary {
+.sleekfin-details-fact-values {
     display: contents;
 }
 
 .sleekfin-details-facts .itemMiscInfo-primary {
+    flex-wrap: nowrap;
     font: inherit;
+    margin: 0 !important;
 }
 
 /* JE does language updates and deduplication inside the native primary container. */
@@ -398,7 +395,7 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     display: none !important;
 }
 
-.sleekfin-details-fact-values:not(:empty) + .itemMiscInfo-primary:has(> .mediaInfoItem-audioLanguage)::before {
+.sleekfin-details-fact-values:not(:empty) + .itemMiscInfo-primary::before {
     color: rgba(255, 255, 255, 0.42);
     content: '·';
     margin: 0 8px;
@@ -444,10 +441,9 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
 [data-sleekfin-details-show-parent-title="false"] .sleekfin-details-child-title .parentName,
 [data-sleekfin-details-original-title-mode="Hide"] .sleekfin-details-hero .originalTitle,
 [data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts .itemMiscInfo-primary,
-[data-sleekfin-details-show-genres="false"] .sleekfin-details-genres,
 [data-sleekfin-details-show-description="false"] .sleekfin-details-stack > .overview,
-.sleekfin-details-genres:empty,
-.sleekfin-details-facts:not(:has(.sleekfin-fact, .mediaInfoItem-audioLanguage)) {
+.sleekfin-details-facts .itemMiscInfo-primary:not(:has(> .mediaInfoItem-audioLanguage)),
+.sleekfin-details-facts:not(:has(.sleekfin-fact, .itemMiscInfo-primary:not(.hide) > .mediaInfoItem-audioLanguage)) {
     display: none !important;
 }
 
@@ -455,12 +451,9 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     display: none;
 }
 
-[data-sleekfin-details-fact-separator="None"] :is(.sleekfin-details-facts, .sleekfin-details-genres) .sleekfin-fact-dot {
+[data-sleekfin-details-fact-separator="None"] .sleekfin-details-facts .sleekfin-fact-dot,
+[data-sleekfin-details-fact-separator="None"] .sleekfin-details-facts .itemMiscInfo-primary::before {
     visibility: hidden;
-}
-
-[data-sleekfin-details-fact-separator="None"] .sleekfin-details-fact-values + .itemMiscInfo-primary::before {
-    content: '';
 }
 
 @media (max-width: 767px) {

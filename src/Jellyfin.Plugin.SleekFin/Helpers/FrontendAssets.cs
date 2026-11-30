@@ -73,6 +73,8 @@ public static class FrontendAssets
     public static IReadOnlyDictionary<string, Asset> ByFileName { get; } = Ordered.Concat(HeaderStyles).Concat([
         new Asset("sleekfin-codemirror.js", "Configuration"),
         new Asset("sleekfin-codemirror.css", "Configuration"),
+        new Asset("sleekfin-hero-builder.js", "Build"),
+        new Asset("sleekfin-hero-builder-preview.css", "Configuration"),
         new Asset("sleekfin-details-builder.js", "Build"),
         new Asset("sleekfin-details-builder.css", "Configuration"),
         new Asset("sleekfin-details-builder-fields.css", "Configuration"),

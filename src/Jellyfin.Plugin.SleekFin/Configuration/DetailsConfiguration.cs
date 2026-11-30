@@ -68,7 +68,7 @@ internal static class DetailsConfiguration
     public const int DefaultMetadataWeight = 500;
     public const string DefaultMetadataColor = "rgba(255, 255, 255, 0.92)";
     public const string DefaultRatingColor = "Theme accent";
-    public const string DefaultGenresColor = "rgba(255, 255, 255, 0.78)";
+    public const string DefaultGenresColor = "currentColor";
     public const string DefaultFactSeparator = "Dot";
     public const bool DefaultShowDescription = true;
     public const int DefaultDesktopDescriptionSize = 14;
@@ -186,7 +186,10 @@ internal static class DetailsConfiguration
         configuration.DetailsMetadataWeight = NormalizeWeight(configuration.DetailsMetadataWeight, DefaultMetadataWeight);
         configuration.DetailsMetadataColor = NormalizeColor(configuration.DetailsMetadataColor, DefaultMetadataColor);
         configuration.DetailsRatingColor = NormalizeColor(configuration.DetailsRatingColor, DefaultRatingColor);
-        configuration.DetailsGenresColor = NormalizeColor(configuration.DetailsGenresColor, DefaultGenresColor);
+        string genresColor = NormalizeColor(configuration.DetailsGenresColor, DefaultGenresColor);
+        configuration.DetailsGenresColor = string.Equals(genresColor, "rgba(255, 255, 255, 0.78)", StringComparison.Ordinal)
+            ? DefaultGenresColor
+            : genresColor;
         configuration.DetailsFactSeparator = NormalizeOption(configuration.DetailsFactSeparator, FactSeparatorOptions, DefaultFactSeparator);
         configuration.DetailsDesktopDescriptionSize = Math.Clamp(configuration.DetailsDesktopDescriptionSize, 8, 40);
         configuration.DetailsMobileDescriptionSize = Math.Clamp(configuration.DetailsMobileDescriptionSize, 8, 32);

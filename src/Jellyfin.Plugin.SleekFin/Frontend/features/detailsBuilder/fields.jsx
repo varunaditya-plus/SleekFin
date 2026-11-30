@@ -79,7 +79,10 @@ function validColor(value) {
 
 function validateField(input, definition) {
   let message = '';
-  if (definition.type === 'color' && !validColor(input.value)) message = 'Enter a hex, rgb or rgba color, transparent, Theme accent, or Theme muted.';
+  const inheritsMetadataColor = definition.key === 'genresColor' && input.value.trim().toLowerCase() === 'currentcolor';
+  if (definition.type === 'color' && !inheritsMetadataColor && !validColor(input.value)) {
+    message = definition.key === 'genresColor' ? 'Enter a color or currentColor to use the metadata color.' : 'Enter a hex, rgb or rgba color, transparent, Theme accent, or Theme muted.';
+  }
   if (definition.type === 'autoLength') {
     const candidate = input.value.trim();
     const numeric = /^[+\-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(candidate) ? Number(candidate) : NaN;
@@ -115,7 +118,7 @@ function ChoiceField({ definition, value, onChange }) {
   return <div class="sleekfin-choice-group">{options.map((option) => <label class="sleekfin-choice" key={String(option.value)}><input id={`${id}${String(option.value)}`} type="radio" name={id} value={String(option.value)} checked={value === option.value} onChange={() => onChange(definition.key, option.value)} /><span>{option.label}</span></label>)}</div>;
 }
 
-function ValueField({ definition, value, onChange }) {
+function ValueField({ definition, value, colorFallback, onChange }) {
   const id = fieldId(definition);
   const change = (event) => {
     validateField(event.currentTarget, definition);
@@ -123,14 +126,15 @@ function ValueField({ definition, value, onChange }) {
   };
   if (definition.type === 'weight') return <select id={id} class="sleekfin-input sleekfin-hero-setting-control" data-sleekfin-details-field={definition.key} value={value} onChange={change} onInvalid={revealField}>{[100, 200, 300, 400, 500, 600, 700, 800, 900].map((weight) => <option value={weight} key={weight}>{weight}</option>)}</select>;
   if (definition.type === 'integer' || definition.type === 'number') return <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control"><input id={id} type="number" data-sleekfin-details-field={definition.key} min={definition.min} max={definition.max} step={definition.type === 'number' ? 'any' : '1'} required value={value} onInput={change} onInvalid={revealField} /></div>;
-  if (definition.type === 'color') return <div class="sleekfin-details-builder-color sleekfin-hero-setting-control"><input id={id} class="sleekfin-input" type="text" data-sleekfin-details-field={definition.key} required value={value} ref={(input) => { if (input) validateField(input, definition); }} onInput={change} onInvalid={revealField} /><input class="sleekfin-details-builder-color-picker" type="color" value={colorHex(value, definition.default)} onInput={(event) => onChange(definition.key, event.currentTarget.value)} /></div>;
+  if (definition.type === 'color') return <div class="sleekfin-details-builder-color sleekfin-hero-setting-control"><input id={id} class="sleekfin-input" type="text" data-sleekfin-details-field={definition.key} required value={value} ref={(input) => { if (input) validateField(input, definition); }} onInput={change} onInvalid={revealField} /><input class="sleekfin-details-builder-color-picker" type="color" value={colorHex(value, colorFallback)} onInput={(event) => onChange(definition.key, event.currentTarget.value)} /></div>;
   return <input id={id} class="sleekfin-input sleekfin-hero-setting-control" type="text" data-sleekfin-details-field={definition.key} required value={value} ref={(input) => { if (input) validateField(input, definition); }} onInput={change} onInvalid={revealField} />;
 }
 
 function Field({ definition, values, onChange, inline }) {
   const value = values[definition.key] ?? DEFAULT_SETTINGS[definition.key];
+  const colorFallback = definition.key === 'genresColor' ? values.metadataColor : definition.default;
   const choices = definition.type === 'boolean' || definition.type === 'option';
-  return <div class={inline ? 'sleekfin-hero-setting-row' : 'sleekfin-hero-setting-cell'}>{choices ? <span class="sleekfin-hero-setting-label">{definition.label}</span> : <label class="sleekfin-hero-setting-label" for={fieldId(definition)}>{definition.label}</label>}{choices ? <ChoiceField definition={definition} value={value} onChange={onChange} /> : <ValueField definition={definition} value={value} onChange={onChange} />}</div>;
+  return <div class={inline ? 'sleekfin-hero-setting-row' : 'sleekfin-hero-setting-cell'}>{choices ? <span class="sleekfin-hero-setting-label">{definition.label}</span> : <label class="sleekfin-hero-setting-label" for={fieldId(definition)}>{definition.label}</label>}{choices ? <ChoiceField definition={definition} value={value} onChange={onChange} /> : <ValueField definition={definition} value={value} colorFallback={colorFallback} onChange={onChange} />}</div>;
 }
 
 export function SettingsFields({ values, onChange }) {

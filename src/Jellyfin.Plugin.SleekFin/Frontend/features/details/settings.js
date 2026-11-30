@@ -16,8 +16,8 @@ export const SETTING_DEFINITIONS = Object.freeze([
   Object.freeze({ key: 'contentMaxWidth', property: 'DetailsContentMaxWidth', label: 'Content max width (px)', default: 520, min: 280, max: 1600, type: 'integer' }),
   Object.freeze({ key: 'buttonGroupSpacing', property: 'DetailsButtonGroupSpacing', label: 'Space between groups', default: 'Auto', min: 0, max: 480, type: 'autoLength' }),
   Object.freeze({ key: 'titleMetadataSpacing', property: 'DetailsTitleMetadataSpacing', label: 'Title to metadata (px)', default: 16, min: 0, max: 128, type: 'integer' }),
-  Object.freeze({ key: 'metadataGenresSpacing', property: 'DetailsMetadataGenresSpacing', label: 'Metadata to genres (px)', default: 7, min: 0, max: 128, type: 'integer' }),
-  Object.freeze({ key: 'genresDescriptionSpacing', property: 'DetailsGenresDescriptionSpacing', label: 'Genres to description (px)', default: 12, min: 0, max: 128, type: 'integer' }),
+  Object.freeze({ key: 'metadataGenresSpacing', property: 'DetailsMetadataGenresSpacing', label: 'Gap before genres (px)', default: 7, min: 0, max: 128, type: 'integer' }),
+  Object.freeze({ key: 'genresDescriptionSpacing', property: 'DetailsGenresDescriptionSpacing', label: 'Metadata to description (px)', default: 12, min: 0, max: 128, type: 'integer' }),
   Object.freeze({ key: 'descriptionButtonSpacing', property: 'DetailsDescriptionButtonSpacing', label: 'Description to buttons (px)', default: 18, min: 0, max: 128, type: 'integer' }),
   Object.freeze({ key: 'backdropFit', property: 'DetailsBackdropFit', label: 'Backdrop fit', default: 'Cover', options: [{ label: 'Cover', value: 'Cover' }, { label: 'Contain', value: 'Contain' }], type: 'option' }),
   Object.freeze({ key: 'backdropFocusX', property: 'DetailsBackdropFocusX', label: 'Horizontal focus (%)', default: 50, min: 0, max: 100, type: 'integer' }),
@@ -68,7 +68,7 @@ export const SETTING_DEFINITIONS = Object.freeze([
   Object.freeze({ key: 'metadataWeight', property: 'DetailsMetadataWeight', label: 'Metadata weight', default: 500, type: 'weight' }),
   Object.freeze({ key: 'metadataColor', property: 'DetailsMetadataColor', label: 'Metadata color', default: 'rgba(255, 255, 255, 0.92)', type: 'color' }),
   Object.freeze({ key: 'ratingColor', property: 'DetailsRatingColor', label: 'Rating color', default: 'Theme accent', type: 'color' }),
-  Object.freeze({ key: 'genresColor', property: 'DetailsGenresColor', label: 'Genres color', default: 'rgba(255, 255, 255, 0.78)', type: 'color' }),
+  Object.freeze({ key: 'genresColor', property: 'DetailsGenresColor', label: 'Genres color', default: 'currentColor', type: 'color' }),
   Object.freeze({ key: 'factSeparator', property: 'DetailsFactSeparator', label: 'Fact separator', default: 'Dot', options: [{ label: 'Dot', value: 'Dot' }, { label: 'None', value: 'None' }], type: 'option' }),
   Object.freeze({ key: 'showDescription', property: 'DetailsShowDescription', label: 'Show description', default: true, type: 'boolean' }),
   Object.freeze({ key: 'desktopDescriptionSize', property: 'DetailsDesktopDescriptionSize', label: 'Desktop description size (px)', default: 14, min: 8, max: 40, type: 'integer' }),
@@ -147,7 +147,10 @@ function normalizeValue(value, definition) {
     const candidate = typeof value === 'string' ? value.trim().toLowerCase() : '';
     return definition.options.find((option) => option.value.toLowerCase() === candidate)?.value || fallback;
   }
-  if (type === 'color') return color(value, fallback);
+  if (type === 'color') {
+    const normalized = color(value, fallback);
+    return definition.key === 'genresColor' && normalized === 'rgba(255, 255, 255, 0.78)' ? fallback : normalized;
+  }
   if (type === 'autoLength') {
     const candidate = typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim() : '';
     if (candidate.toLowerCase() === 'auto') return 'Auto';

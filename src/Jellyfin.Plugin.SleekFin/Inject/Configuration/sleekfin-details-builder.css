@@ -11,10 +11,9 @@
 .sleekfin-details-builder-selectors {
     display: flex;
     gap: 8px;
-    position: absolute;
-    right: 16px;
-    top: 16px;
-    z-index: 5;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 8px;
 }
 
 .sleekfin-details-builder-selectors .sleekfin-select {
@@ -31,17 +30,6 @@
 
 .sleekfin-details-builder-selectors .sleekfin-select + .sleekfin-select {
     width: 120px;
-}
-
-.sleekfin-details-builder-caption {
-    bottom: 12px;
-    color: #fff;
-    font: 400 .72em/1.2 Inter, "Noto Sans", sans-serif;
-    left: 15px;
-    max-width: calc(100% - 30px);
-    pointer-events: none;
-    position: absolute;
-    z-index: 4;
 }
 
 .sleekfin-details-builder-item {

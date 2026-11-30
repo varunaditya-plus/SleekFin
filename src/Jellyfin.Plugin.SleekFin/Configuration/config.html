@@ -742,15 +742,6 @@
             overflow: hidden;
         }
 
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview {
-            background: #000;
-            box-sizing: border-box;
-            height: clamp(420px, 44vw, 460px);
-            overflow: hidden;
-            position: relative;
-            width: 100%;
-        }
-
         #sleekFinConfigurationPage .sleekfin-user-modal-builder-preview {
             background: #000;
             position: relative;
@@ -765,196 +756,6 @@
             display: block;
             height: 560px;
             width: 100%;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-backdrop,
-        #sleekFinConfigurationPage .sleekfin-hero-preview-vignette,
-        #sleekFinConfigurationPage .sleekfin-hero-preview-seam {
-            inset: 0;
-            pointer-events: none;
-            position: absolute;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-backdrop {
-            height: 100%;
-            object-fit: var(--sleekfin-hero-preview-backdrop-fit, cover);
-            object-position: var(--sleekfin-hero-preview-focus-x, 50%) var(--sleekfin-hero-preview-focus-y, 28%);
-            opacity: var(--sleekfin-hero-preview-backdrop-opacity, 1);
-            width: 100%;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-vignette {
-            background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.7244) 16%, rgba(0, 0, 0, 0.4739) 32%, rgba(0, 0, 0, 0.2614) 46%, rgba(0, 0, 0, 0.1253) 57%, rgba(0, 0, 0, 0.0436) 64%, transparent 70%);
-            opacity: var(--sleekfin-hero-preview-vignette, 0.72);
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Right"] .sleekfin-hero-preview-vignette {
-            transform: scaleX(-1);
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-seam {
-            background: linear-gradient(180deg, transparent 66%, rgba(0, 0, 0, 0.28) 78%, rgba(0, 0, 0, 0.68) 91%, #000 100%);
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-content {
-            align-items: flex-end;
-            box-sizing: border-box;
-            display: flex;
-            height: 100%;
-            justify-content: flex-start;
-            padding: 28px 30px 45px;
-            position: relative;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Center"] .sleekfin-hero-preview-content {
-            justify-content: center;
-            text-align: center;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Right"] .sleekfin-hero-preview-content {
-            justify-content: flex-end;
-            text-align: right;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-vertical-alignment="Top"] .sleekfin-hero-preview-content {
-            align-items: flex-start;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-vertical-alignment="Center"] .sleekfin-hero-preview-content {
-            align-items: center;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-stack {
-            max-width: min(100%, var(--sleekfin-hero-preview-content-width, 560px));
-            min-width: 0;
-            position: relative;
-            z-index: 1;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-title-box {
-            align-items: flex-end;
-            display: flex;
-            max-width: 100%;
-            min-height: 140px;
-            width: 420px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-title-logo {
-            filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.45));
-            height: 140px;
-            object-fit: contain;
-            object-position: left bottom;
-            width: 100%;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Center"] .sleekfin-hero-preview-title-box,
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Center"] .sleekfin-hero-preview-facts,
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Center"] .sleekfin-hero-preview-actions {
-            justify-content: center;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Right"] .sleekfin-hero-preview-title-box,
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Right"] .sleekfin-hero-preview-facts,
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Right"] .sleekfin-hero-preview-actions {
-            justify-content: flex-end;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Center"] .sleekfin-hero-preview-title-logo {
-            object-position: center bottom;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-content-alignment="Right"] .sleekfin-hero-preview-title-logo {
-            object-position: right bottom;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-title {
-            color: var(--sleekfin-hero-preview-title-color, #fff);
-            font-size: var(--sleekfin-hero-preview-title-size, 48px);
-            font-weight: var(--sleekfin-hero-preview-title-weight, 800);
-            letter-spacing: -0.03em;
-            line-height: 0.95;
-            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-builder-preview[data-title-case="Uppercase"] .sleekfin-hero-preview-title {
-            text-transform: uppercase;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-facts {
-            color: rgba(255, 255, 255, 0.92);
-            display: flex;
-            flex-wrap: wrap;
-            font-size: 15px;
-            font-weight: 500;
-            line-height: 18px;
-            margin-top: 16px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-fact-dot {
-            color: rgba(255, 255, 255, 0.42);
-            margin: 0 8px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-description {
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: var(--sleekfin-hero-preview-description-lines, 3);
-            color: var(--sleekfin-hero-preview-description-color, rgba(255, 255, 255, 0.88));
-            display: -webkit-box;
-            font-size: var(--sleekfin-hero-preview-description-size, 15px);
-            font-weight: var(--sleekfin-hero-preview-description-weight, 400);
-            line-height: 1.45;
-            margin: 12px 0 0;
-            overflow: hidden;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 18px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-button {
-            align-items: center;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: var(--sleekfin-hero-preview-button-radius, 999px);
-            box-sizing: border-box;
-            display: inline-flex;
-            font: 500 16px/24px var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
-            height: var(--sleekfin-hero-preview-button-height, 44px);
-            justify-content: center;
-            letter-spacing: -0.025em;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-button > svg {
-            flex: 0 0 auto;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-button--primary {
-            background: var(--sleekfin-hero-preview-primary-background, #f1f2f4);
-            background: color-mix(in srgb, var(--sleekfin-hero-preview-primary-background, #f1f2f4) var(--sleekfin-hero-preview-primary-opacity, 100%), transparent);
-            border: 0;
-            color: var(--sleekfin-hero-preview-primary-text, #05070a);
-            gap: 12px;
-            padding: 0 28px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-button--primary > svg {
-            height: 22px;
-            width: 22px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-button--secondary {
-            background: var(--sleekfin-hero-preview-secondary-background, #161618);
-            background: color-mix(in srgb, var(--sleekfin-hero-preview-secondary-background, #161618) var(--sleekfin-hero-preview-secondary-opacity, 82%), transparent);
-            color: var(--sleekfin-hero-preview-secondary-text, #f1f2f4);
-            gap: 12px;
-            padding: 0 24px;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-preview-button--secondary > svg {
-            height: 18px;
-            width: 18px;
         }
 
         #sleekFinConfigurationPage .sleekfin-hero-preview-caption {
@@ -1204,42 +1005,6 @@
                 left: 12px;
             }
 
-            #sleekFinConfigurationPage .sleekfin-hero-builder-preview {
-                height: 400px;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-content {
-                padding: 24px 18px 45px;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-title-box {
-                min-height: 96px;
-                width: min(340px, 70vw);
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-title-logo {
-                height: 96px;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-facts {
-                font-size: 14px;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-button--primary {
-                gap: 8px;
-                padding: 0 16px;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-button--primary > svg {
-                height: 20px;
-                width: 20px;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-preview-button--secondary {
-                gap: 8px;
-                padding: 0 16px;
-            }
-
             #sleekFinConfigurationPage .sleekfin-hero-setting-row {
                 align-items: stretch;
                 flex-direction: column;
@@ -1453,28 +1218,7 @@
                     <div class="sleekfin-section-container sleekfin-hero-builder-section">
                         <div class="sleekfin-config-section-title">Hero carousel</div>
                         <div class="sleekfin-hero-builder-shell">
-                            <div id="sleekFinHeroBuilderPreview" class="sleekfin-hero-builder-preview" data-content-alignment="Left" data-title-case="Uppercase" data-vertical-alignment="Bottom">
-                                <img id="sleekFinHeroPreviewBackdrop" class="sleekfin-hero-preview-backdrop" />
-                                <div class="sleekfin-hero-preview-vignette"></div>
-                                <div class="sleekfin-hero-preview-seam"></div>
-                                <div class="sleekfin-hero-preview-content">
-                                    <div class="sleekfin-hero-preview-stack">
-                                        <div class="sleekfin-hero-preview-title-box">
-                                            <img id="sleekFinHeroPreviewLogo" class="sleekfin-hero-preview-title-logo" hidden />
-                                            <div id="sleekFinHeroPreviewTitle" class="sleekfin-hero-preview-title">Django Unchained</div>
-                                        </div>
-                                        <div id="sleekFinHeroPreviewFacts" class="sleekfin-hero-preview-facts">
-                                            <span>★ 8.4</span><span class="sleekfin-hero-preview-fact-dot">·</span><span>2012</span><span class="sleekfin-hero-preview-fact-dot">·</span><span>Movie</span><span class="sleekfin-hero-preview-fact-dot">·</span><span>Western</span><span class="sleekfin-hero-preview-fact-dot">·</span><span>Drama</span>
-                                        </div>
-                                        <p id="sleekFinHeroPreviewDescription" class="sleekfin-hero-preview-description">With the help of a German bounty-hunter, a freed slave sets out to rescue his wife from a brutal plantation owner.</p>
-                                        <div class="sleekfin-hero-preview-actions">
-                                            <span class="sleekfin-hero-preview-button sleekfin-hero-preview-button--primary"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"></polygon></svg><span>Play</span></span>
-                                            <span class="sleekfin-hero-preview-button sleekfin-hero-preview-button--secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>More info</span></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <p class="sleekfin-hero-preview-caption">↑ THIS IS A LIVE PREVIEW OF YOUR HERO CAROUSEL</p>
-                            </div>
+                            <div id="sleekFinHeroBuilderPreview" class="sleekfin-hero-builder-preview sleekfin-hero-preview-frame"></div>
 
                             <div class="sleekfin-hero-builder-content">
                                 <details class="sleekfin-hero-accordion">
@@ -1927,13 +1671,10 @@
             var previewMenu = document.getElementById('sleekFinBuilderPreviewMenu');
             var previewDrawer = document.getElementById('sleekFinBuilderPreviewDrawer');
             var heroPreview = document.getElementById('sleekFinHeroBuilderPreview');
-            var heroPreviewBackdrop = document.getElementById('sleekFinHeroPreviewBackdrop');
-            var heroPreviewLogo = document.getElementById('sleekFinHeroPreviewLogo');
-            var heroPreviewTitle = document.getElementById('sleekFinHeroPreviewTitle');
-            var heroPreviewFacts = document.getElementById('sleekFinHeroPreviewFacts');
-            var heroPreviewDescription = document.getElementById('sleekFinHeroPreviewDescription');
             var heroReset = document.getElementById('sleekFinHeroReset');
             var headerReset = document.getElementById('sleekFinHeaderReset');
+            var homeHeroBuilder = null;
+            var homeHeroBuilderPromise = null;
             var detailsBuilder = null;
             var detailsBuilderPromise = null;
             var detailsProviderAvailability = {};
@@ -1982,7 +1723,7 @@
                 if (detailsBuilder) return Promise.resolve(detailsBuilder);
                 if (detailsBuilderPromise) return detailsBuilderPromise;
                 var mountRequest = loadRequest;
-                detailsBuilderPromise = Promise.all(['sleekfin-details-hero.css', 'sleekfin-details-actions.css', 'sleekfin-details-dropdown.css', 'sleekfin-details-track-picker.css', 'sleekfin-details-builder.css', 'sleekfin-details-builder-fields.css', 'sleekfin-details-builder-preview.css', 'sleekfin-details-builder-overflow.css'].map(function (name) { return loadConfigurationAsset(name, true); }))
+                detailsBuilderPromise = Promise.all(['sleekfin-hero-builder-preview.css', 'sleekfin-details-hero.css', 'sleekfin-details-actions.css', 'sleekfin-details-dropdown.css', 'sleekfin-details-track-picker.css', 'sleekfin-details-builder.css', 'sleekfin-details-builder-fields.css', 'sleekfin-details-builder-preview.css', 'sleekfin-details-builder-overflow.css'].map(function (name) { return loadConfigurationAsset(name, true); }))
                     .then(function () { return window.SleekFinRuntime ? null : loadConfigurationAsset('sleekfin-runtime.js', false); })
                     .then(function () { return window.SleekFin && window.SleekFin.detailsBuilder ? null : loadConfigurationAsset('sleekfin-details-builder.js', false); })
                     .then(function () {
@@ -2079,7 +1820,6 @@
             var previewOverflowToggle = null;
             var previewDrawerOpen = false;
             var previewOverflowItems = [];
-            var heroPreviewHasLogo = false;
             var heroDefaults = {
                 HeroSlidesShown: 5,
                 HeroContentAlignment: 'Left',
@@ -2193,7 +1933,7 @@
             var missingHeroField = Object.keys(heroFields).some(function (name) { return !heroFields[name]; });
             var missingShapeInput = Object.keys(shapeInputs).some(function (name) { return !shapeInputs[name]; });
 
-            if (!page || !form || !bannerTitle || !enabledInput || !heroEnabledInput || !detailsEnabledInput || !detailsTrailerBackgroundInput || !detailsSeasonPostersInput || !detailsCompactEpisodeGridCardsInput || !dropdownStyleInput || !accentInput || !randomizedInput || !sources || !dependencyStatus || !preview || !previewBar || !palette || !previewBrand || !previewMenu || !previewDrawer || !heroPreview || !heroPreviewBackdrop || !heroPreviewLogo || !heroPreviewTitle || !heroPreviewFacts || !heroPreviewDescription || !heroReset || !headerReset || missingHeroField || missingShapeInput || page.dataset.sleekfinBound === 'true') {
+            if (!page || !form || !bannerTitle || !enabledInput || !heroEnabledInput || !detailsEnabledInput || !detailsTrailerBackgroundInput || !detailsSeasonPostersInput || !detailsCompactEpisodeGridCardsInput || !dropdownStyleInput || !accentInput || !randomizedInput || !sources || !dependencyStatus || !preview || !previewBar || !palette || !previewBrand || !previewMenu || !previewDrawer || !heroPreview || !heroReset || !headerReset || missingHeroField || missingShapeInput || page.dataset.sleekfinBound === 'true') {
                 return;
             }
 
@@ -2219,11 +1959,6 @@
                 }
                 if (name === 'HeroSlidesShown' && value === -1) return value;
                 return Math.min(bounds[1], Math.max(bounds[0], Math.round(value)));
-            }
-
-            function heroColor(name) {
-                var value = heroFields[name].value.trim();
-                return validColor(value) ? value : heroDefaults[name];
             }
 
             function validColor(value) {
@@ -2294,41 +2029,26 @@
             }
 
             function updateHeroPreview() {
-                var buttonRadius = { Square: '0', Rounded: '12px', Pill: '999px' }[selectedRadio('sleekFinHeroButtonCornerStyle', heroDefaults.HeroButtonCornerStyle)];
-                var mobile = window.innerWidth < 768;
-                var height = boundedHeroValue(mobile ? 'HeroMobileHeight' : 'HeroDesktopHeight');
-                var defaultHeight = heroDefaults[mobile ? 'HeroMobileHeight' : 'HeroDesktopHeight'];
-                var previewHeight = Math.max(360, Math.min(640, Math.round((mobile ? 400 : 460) * height / defaultHeight)));
-                var titleTreatment = selectedRadio('sleekFinHeroTitleTreatment', heroDefaults.HeroTitleTreatment);
-                var showLogo = titleTreatment !== 'Text' && heroPreviewHasLogo;
-
-                heroPreview.dataset.contentAlignment = selectedRadio('sleekFinHeroContentAlignment', heroDefaults.HeroContentAlignment);
-                heroPreview.dataset.verticalAlignment = selectedRadio('sleekFinHeroVerticalAlignment', heroDefaults.HeroVerticalAlignment);
-                heroPreview.dataset.titleCase = selectedRadio('sleekFinHeroTitleCase', heroDefaults.HeroTitleCase);
-                heroPreview.style.height = previewHeight + 'px';
-                heroPreview.style.setProperty('--sleekfin-hero-preview-backdrop-fit', selectedRadio('sleekFinHeroBackdropFit', heroDefaults.HeroBackdropFit).toLowerCase());
-                heroPreview.style.setProperty('--sleekfin-hero-preview-focus-x', boundedHeroValue('HeroBackdropFocusX') + '%');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-focus-y', boundedHeroValue('HeroBackdropFocusY') + '%');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-backdrop-opacity', String(boundedHeroValue('HeroBackdropOpacity') / 100));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-vignette', String(boundedHeroValue('HeroVignetteStrength') / 100));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-content-width', boundedHeroValue('HeroContentMaxWidth') + 'px');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-title-color', heroColor('HeroTitleColor'));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-title-size', boundedHeroValue('HeroTitleSize') + 'px');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-title-weight', String(boundedHeroValue('HeroTitleWeight')));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-description-color', heroColor('HeroDescriptionColor'));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-description-size', boundedHeroValue('HeroDescriptionSize') + 'px');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-description-weight', String(boundedHeroValue('HeroDescriptionWeight')));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-description-lines', String(boundedHeroValue('HeroDescriptionLines')));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-button-height', boundedHeroValue('HeroButtonHeight') + 'px');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-button-radius', buttonRadius);
-                heroPreview.style.setProperty('--sleekfin-hero-preview-primary-background', heroColor('HeroPrimaryButtonBackgroundColor'));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-primary-opacity', boundedHeroValue('HeroPrimaryButtonOpacity') + '%');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-primary-text', heroColor('HeroPrimaryButtonTextColor'));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-secondary-background', heroColor('HeroSecondaryButtonBackgroundColor'));
-                heroPreview.style.setProperty('--sleekfin-hero-preview-secondary-opacity', boundedHeroValue('HeroSecondaryButtonOpacity') + '%');
-                heroPreview.style.setProperty('--sleekfin-hero-preview-secondary-text', heroColor('HeroSecondaryButtonTextColor'));
-                heroPreviewLogo.hidden = !showLogo;
-                heroPreviewTitle.hidden = showLogo || titleTreatment === 'Logo';
+                var active = Boolean(page.querySelector('.sleekfin-page-panel.is-active[data-sleekfin-builder-panel="home"]'));
+                if (homeHeroBuilder) {
+                    var configuration = {};
+                    saveHeroConfiguration(configuration, selectedSources());
+                    homeHeroBuilder.update(configuration, accentInput.value, active);
+                } else if (active && !homeHeroBuilderPromise) {
+                    var request = loadRequest;
+                    homeHeroBuilderPromise = Promise.all(['sleekfin-hero-builder-preview.css', 'sleekfin-hero.css', 'sleekfin-hero-slide.css', 'sleekfin-hero-carousel.css'].map(function (name) { return loadConfigurationAsset(name, true); }))
+                        .then(function () { return window.SleekFinRuntime ? null : loadConfigurationAsset('sleekfin-runtime.js', false); })
+                        .then(function () { return window.SleekFin && window.SleekFin.homeHeroBuilder ? null : loadConfigurationAsset('sleekfin-hero-builder.js', false); })
+                        .then(function () {
+                            if (!currentLoad(request)) return;
+                            homeHeroBuilder = window.SleekFin.homeHeroBuilder.mount(heroPreview);
+                            updateHeroPreview();
+                        }).catch(function () {
+                            if (!currentLoad(request)) return;
+                            heroPreview.textContent = 'Preview could not load.';
+                            homeHeroBuilderPromise = null;
+                        });
+                }
             }
 
             function applyHeroConfiguration(configuration) {
@@ -2661,7 +2381,6 @@
                 }
                 previewResizeListening = true;
                 builderStyleEditors.forEach(function (editor) { preview.appendChild(editor.style); });
-                window.addEventListener('resize', updateHeroPreview);
                 if (typeof window.ResizeObserver === 'function') {
                     previewResizeObserver = new window.ResizeObserver(updatePreviewMeasurements);
                     previewResizeObserver.observe(preview);
@@ -2669,7 +2388,6 @@
                     window.addEventListener('resize', updatePreviewMeasurements);
                 }
                 updatePreviewMeasurements();
-                updateHeroPreview();
             }
 
             function stopPreviewMeasurements() {
@@ -2678,7 +2396,6 @@
                 }
                 previewResizeListening = false;
                 builderStyleEditors.forEach(function (editor) { editor.style.remove(); });
-                window.removeEventListener('resize', updateHeroPreview);
                 if (previewResizeObserver) {
                     previewResizeObserver.disconnect();
                     previewResizeObserver = null;
@@ -2873,6 +2590,7 @@
                 }
 
                 sources.insertBefore(direction < 0 ? row : sibling, direction < 0 ? sibling : row);
+                updateHeroPreview();
                 updateUnsavedChanges();
             }
 
@@ -3511,128 +3229,24 @@
                 });
             }
 
-            function previewLogoUrl(item) {
-                var imageTags = readValue(item, 'ImageTags');
-                var itemId = readValue(item, 'Id');
-                var tag = imageTags && (imageTags.Logo || imageTags.logo);
-                if (!itemId || !tag || typeof ApiClient.getImageUrl !== 'function') {
-                    return '';
-                }
-                return ApiClient.getImageUrl(itemId, {
-                    maxHeight: 240,
-                    quality: 90,
-                    tag: tag,
-                    type: 'Logo'
-                });
-            }
-
-            function renderHeroPreviewFacts(values) {
-                heroPreviewFacts.textContent = '';
-                values.filter(Boolean).forEach(function (value, index) {
-                    var fact;
-                    var separator;
-                    if (index) {
-                        separator = document.createElement('span');
-                        separator.textContent = '·';
-                        heroPreviewFacts.appendChild(separator);
-                    }
-                    fact = document.createElement('span');
-                    fact.textContent = value;
-                    heroPreviewFacts.appendChild(fact);
-                });
-            }
-
-            function resetHeroPreviewMedia() {
-                heroPreviewHasLogo = false;
-                heroPreviewBackdrop.removeAttribute('src');
-                heroPreviewLogo.removeAttribute('src');
-                heroPreviewTitle.textContent = 'Django Unchained';
-                renderHeroPreviewFacts(['★ 8.4', '2012', 'Movie', 'Western', 'Drama']);
-                heroPreviewDescription.hidden = false;
-                heroPreviewDescription.textContent = 'With the help of a German bounty-hunter, a freed slave sets out to rescue his wife from a brutal plantation owner.';
-                updateHeroPreview();
-            }
-
-            function populateHeroPreviewItem(item, backdropUrl, loadId) {
-                var genres = readValue(item, 'Genres');
-                var logoUrl = previewLogoUrl(item);
-                var overview = String(readValue(item, 'Overview') || '').trim();
-                var premiereDate = readValue(item, 'PremiereDate');
-                var rating = Number(readValue(item, 'CommunityRating'));
-                var type = String(readValue(item, 'Type') || '');
-                var year = readValue(item, 'ProductionYear');
-                var facts = [];
-                var logo;
-
-                if (!year && premiereDate) {
-                    year = new Date(premiereDate).getFullYear();
-                    if (!isFinite(year)) {
-                        year = '';
-                    }
-                }
-                if (rating > 0) {
-                    facts.push('★ ' + rating.toFixed(1));
-                }
-                facts.push(year ? String(year) : '');
-                facts.push(type === 'Series' ? 'TV Show' : type);
-                if (Array.isArray(genres)) {
-                    facts = facts.concat(genres.slice(0, 2));
-                }
-
-                heroPreviewTitle.textContent = String(readValue(item, 'Name') || 'Featured title');
-                renderHeroPreviewFacts(facts);
-                heroPreviewDescription.hidden = !overview;
-                heroPreviewDescription.textContent = overview;
-                if (backdropUrl) {
-                    preview.style.backgroundImage = 'url(' + JSON.stringify(backdropUrl) + ')';
-                    heroPreviewBackdrop.src = backdropUrl;
-                }
-                heroPreviewHasLogo = false;
-                heroPreviewLogo.removeAttribute('src');
-                updateHeroPreview();
-                if (!logoUrl) {
-                    return;
-                }
-                logo = new Image();
-                logo.onload = function () {
-                    if (currentLoad(loadId)) {
-                        heroPreviewLogo.src = logoUrl;
-                        heroPreviewHasLogo = true;
-                        updateHeroPreview();
-                    }
-                };
-                logo.onerror = function () {
-                    if (currentLoad(loadId)) {
-                        heroPreviewHasLogo = false;
-                        updateHeroPreview();
-                    }
-                };
-                logo.src = logoUrl;
-            }
-
             function loadPreviewBackdrop(loadId) {
                 var userId = typeof ApiClient.getCurrentUserId === 'function' ? ApiClient.getCurrentUserId() : (typeof Dashboard.getCurrentUserId === 'function' ? Dashboard.getCurrentUserId() : '');
-                var request;
                 preview.style.removeProperty('background-image');
-                resetHeroPreviewMedia();
                 if (!userId || typeof ApiClient.getItems !== 'function') {
                     return Promise.resolve();
                 }
-                request = ApiClient.getItems(userId, {
+                return ApiClient.getItems(userId, {
                     EnableImages: true,
-                    EnableImageTypes: 'Backdrop,Logo',
+                    EnableImageTypes: 'Backdrop',
                     EnableTotalRecordCount: false,
-                    Fields: 'BackdropImageTags,CommunityRating,Genres,ImageTags,Overview,ParentBackdropImageTags,ParentBackdropItemId,PremiereDate,ProductionYear',
                     ImageTypes: 'Backdrop,Logo',
                     IncludeItemTypes: 'Movie,Series',
                     Limit: 24,
                     Recursive: true,
                     SortBy: 'Random'
-                });
-                return request.then(function (result) {
+                }).then(function (result) {
                     var items = readValue(result, 'Items');
                     var candidates = [];
-                    var image;
                     var index;
                     var offset = 0;
                     if (!currentLoad(loadId)) {
@@ -3640,37 +3254,29 @@
                     }
                     for (index = 0; Array.isArray(items) && index < items.length; index++) {
                         var imageUrl = previewBackdropUrl(items[index]);
-                        if (imageUrl && !candidates.some(function (candidate) { return candidate.url === imageUrl; })) {
-                            candidates.push({ item: items[index], url: imageUrl });
+                        if (imageUrl && candidates.indexOf(imageUrl) === -1) {
+                            candidates.push(imageUrl);
                         }
                     }
                     if (!candidates.length) {
-                        if (Array.isArray(items) && items.length) {
-                            populateHeroPreviewItem(items[0], '', loadId);
-                        }
                         return;
                     }
                     index = Math.floor(Math.random() * candidates.length);
 
                     function tryBackdrop() {
-                        var candidate;
-                        if (!currentLoad(loadId)) {
+                        if (!currentLoad(loadId) || offset >= candidates.length) {
                             return;
                         }
-                        if (offset >= candidates.length) {
-                            populateHeroPreviewItem(candidates[index].item, '', loadId);
-                            return;
-                        }
-                        candidate = candidates[(index + offset) % candidates.length];
+                        var url = candidates[(index + offset) % candidates.length];
                         offset += 1;
-                        image = new Image();
+                        var image = new Image();
                         image.onload = function () {
                             if (currentLoad(loadId)) {
-                                populateHeroPreviewItem(candidate.item, candidate.url, loadId);
+                                preview.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
                             }
                         };
                         image.onerror = tryBackdrop;
-                        image.src = candidate.url;
+                        image.src = url;
                     }
 
                     tryBackdrop();
@@ -4179,8 +3785,8 @@
                 if (panel === 'home') {
                     builderStyleEditors.forEach(function (editor) { if (editor.view) editor.view.refresh(); });
                     updatePreviewMeasurements();
-                    updateHeroPreview();
                 }
+                updateHeroPreview();
                 if (panel === 'user-modal') updateUserModalPreview();
                 if (detailsBuilder) {
                     if (panel === 'details') detailsBuilder.show();
@@ -4201,7 +3807,10 @@
                         element.classList.toggle('is-active', element.dataset.sleekfinPanel === panel);
                     });
                     page.querySelector('.sleekfin-builder-nav').classList.toggle('is-active', panel === 'ui-builder');
-                    if (panel !== 'ui-builder' && detailsBuilder) detailsBuilder.hide();
+                    if (panel !== 'ui-builder') {
+                        if (detailsBuilder) detailsBuilder.hide();
+                        updateHeroPreview();
+                    }
                     if (panel === 'ui-builder') {
                         Array.prototype.forEach.call(page.querySelectorAll('.sleekfin-hero-accordion[open]'), function (section) {
                             section.open = false;
@@ -4211,22 +3820,22 @@
                 });
             });
 
-            Array.prototype.forEach.call(form.querySelectorAll('input[name="sleekFinHeroContentAlignment"], input[name="sleekFinHeroVerticalAlignment"], input[name="sleekFinHeroTitleTreatment"], input[name="sleekFinHeroBackdropFit"], input[name="sleekFinHeroTitleCase"], input[name="sleekFinHeroButtonCornerStyle"]'), function (input) {
+            Array.prototype.forEach.call(form.querySelectorAll('input[name^="sleekFinHero"]'), function (input) {
                 input.addEventListener('change', updateHeroPreview);
             });
 
             Object.keys(heroFields).forEach(function (name) {
                 var input = heroFields[name];
-                if (name !== 'HeroSlidesShown' && name !== 'HeroAutoRotateSeconds' && name !== 'HeroTransitionDurationMs') {
-                    input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', updateHeroPreview);
-                }
+                input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', updateHeroPreview);
             });
 
+            sources.addEventListener('change', updateHeroPreview);
+            randomizedInput.addEventListener('change', updateHeroPreview);
             heroReset.addEventListener('click', resetHeroDefaults);
             headerReset.addEventListener('click', resetHeaderDefaults);
             dropdownStyleInput.addEventListener('change', function () { if (detailsBuilder) detailsBuilder.setSharedSetting('dropdownStyle', dropdownStyleInput.value); });
             detailsTrailerBackgroundInput.addEventListener('change', function () { if (detailsBuilder) detailsBuilder.setSharedSetting('trailerBackgroundEnabled', detailsTrailerBackgroundInput.checked); });
-            accentInput.addEventListener('input', function () { if (detailsBuilder) detailsBuilder.setAccent(accentInput.value); });
+            accentInput.addEventListener('input', function () { if (detailsBuilder) detailsBuilder.setAccent(accentInput.value); updateHeroPreview(); });
 
             Array.prototype.forEach.call(form.querySelectorAll('input[name^="sleekFinHeader"]'), function (input) {
                 input.addEventListener('change', updatePreviewStyles);
@@ -4336,6 +3945,9 @@
                 loadRequest += 1;
                 Dashboard.hideLoadingMsg();
                 if (configurationDialog) Dashboard.dialogHelper.close(configurationDialog);
+                if (homeHeroBuilder) homeHeroBuilder.destroy();
+                homeHeroBuilder = null;
+                homeHeroBuilderPromise = null;
                 if (detailsBuilder) detailsBuilder.destroy();
                 if (userModalPreview) userModalPreview.destroy();
                 userModalPreview = null;
