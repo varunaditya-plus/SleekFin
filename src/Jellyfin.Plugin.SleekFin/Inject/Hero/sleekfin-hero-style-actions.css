@@ -1,0 +1,27 @@
+.sleekfin-hero-actions {
+    gap: 12px; /* Space between buttons. */
+    margin-top: 18px; /* Space above the buttons. */
+}
+
+.sleekfin-hero-button {
+    border-radius: 999px !important; /* Button corners. */
+    height: 44px !important; /* Button height. */
+}
+
+.sleekfin-hero-actions > .sleekfin-hero-play-button {
+    background: #f1f2f4 !important; /* Primary background fallback. */
+    background: color-mix(in srgb, #f1f2f4 100%, transparent) !important; /* Primary background and opacity. */
+    color: #05070a !important; /* Primary text. */
+}
+
+.sleekfin-hero-actions > .sleekfin-hero-info-button {
+    background: #161618 !important; /* Secondary background fallback. */
+    background: linear-gradient(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.01)), color-mix(in srgb, #161618 82%, transparent) !important; /* Secondary background and opacity. */
+    color: #f1f2f4 !important; /* Secondary text. */
+}
+
+@media (hover: hover) {
+    .sleekfin-hero-actions > .sleekfin-hero-info-button:hover {
+        background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)), color-mix(in srgb, #161618 82%, transparent) !important; /* Secondary hover background. */
+    }
+}

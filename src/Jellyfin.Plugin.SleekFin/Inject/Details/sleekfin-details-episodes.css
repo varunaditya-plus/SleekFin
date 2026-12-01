@@ -151,10 +151,11 @@
     box-sizing: border-box;
     color: var(--sleekfin-text);
     font: 400 13px/1 var(--sleekfin-font-family);
-    height: 36px;
+    height: var(--sleekfin-input-height);
     inset: 0;
+    margin-block: auto;
     opacity: 0;
-    padding: 0 38px 0 12px;
+    padding: 0 38px 0 var(--sleekfin-input-padding-inline);
     pointer-events: none;
     position: absolute;
     transition: opacity 160ms ease;

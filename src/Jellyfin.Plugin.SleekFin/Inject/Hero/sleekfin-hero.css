@@ -29,8 +29,6 @@ html:is(.sleekfin-hero-boot-loading, .sleekfin-hero-loading) #indexPage #homeTab
         linear-gradient(115deg, var(--sleekfin-surface, #101113) 15%, var(--sleekfin-surface-raised, #1a1c20) 42%, var(--sleekfin-surface, #101113) 70%);
     content: "";
     display: block;
-    height: var(--sleekfin-hero-mobile-height, 70vh);
-    min-height: min(420px, var(--sleekfin-hero-mobile-height, 70vh));
 }
 
 .sleekfin-hero {
@@ -38,9 +36,7 @@ html:is(.sleekfin-hero-boot-loading, .sleekfin-hero-loading) #indexPage #homeTab
     box-sizing: border-box;
     color: #fff;
     font-family: var(--sleekfin-font-family);
-    height: var(--sleekfin-hero-mobile-height, 70vh);
     margin-top: 0;
-    min-height: min(420px, var(--sleekfin-hero-mobile-height, 70vh));
     overflow: hidden;
     position: relative;
     touch-action: auto;
@@ -112,10 +108,14 @@ html:is(.sleekfin-header-boot-loading, .sleekfin-header-loading, .sleekfin-heade
     margin-top: 0;
 }
 
+html:is(.sleekfin-hero-boot-loading, .sleekfin-hero-loading) #indexPage #homeTab.is-active > .sections::before,
+.sleekfin-hero {
+    min-height: var(--sleekfin-hero-mobile-height, 70vh);
+}
+
 @media (min-width: 768px) {
     html:is(.sleekfin-hero-boot-loading, .sleekfin-hero-loading) #indexPage #homeTab.is-active > .sections::before,
     .sleekfin-hero {
-        height: var(--sleekfin-hero-desktop-height, 85vh);
-        min-height: min(420px, var(--sleekfin-hero-desktop-height, 85vh));
+        min-height: var(--sleekfin-hero-desktop-height, 85vh);
     }
 }

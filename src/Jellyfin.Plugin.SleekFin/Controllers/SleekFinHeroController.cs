@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Jellyfin.Plugin.SleekFin.Configuration;
 using Jellyfin.Plugin.SleekFin.Services;
+using MediaBrowser.Common.Api;
 using MediaBrowser.Controller.Net;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +13,18 @@ namespace Jellyfin.Plugin.SleekFin.Controllers;
 [Authorize]
 public sealed class SleekFinHeroController(UserSettingsService settings, IAuthorizationContext authorization) : ControllerBase
 {
+    [HttpGet("DefaultStyles")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public ActionResult<IReadOnlyList<string>> GetDefaultStyles() => Ok(HeroConfiguration.DefaultStyles);
+
+    [HttpPost("ConvertStyles")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public ActionResult<IReadOnlyList<string?>> ConvertStyles([FromBody] Dictionary<string, JsonElement> settings)
+    {
+        string?[]? styles = HeroConfiguration.ConvertStyles(settings);
+        return styles is null ? BadRequest("Invalid legacy hero style settings.") : Ok(styles);
+    }
+
     [HttpGet("Settings")]
     public async Task<ActionResult> GetSettings()
     {
@@ -34,31 +48,22 @@ public sealed class SleekFinHeroController(UserSettingsService settings, IAuthor
             desktopHeight = configuration.HeroDesktopHeight,
             contentMaxWidth = configuration.HeroContentMaxWidth,
             titleTreatment = configuration.HeroTitleTreatment,
+            titleCase = configuration.HeroTitleCase,
+            descriptionLines = configuration.HeroDescriptionLines,
             backdropFit = configuration.HeroBackdropFit,
             backdropFocusX = configuration.HeroBackdropFocusX,
             backdropFocusY = configuration.HeroBackdropFocusY,
             backdropOpacity = configuration.HeroBackdropOpacity,
-            titleSize = configuration.HeroTitleSize,
-            titleWeight = configuration.HeroTitleWeight,
-            titleCase = configuration.HeroTitleCase,
-            descriptionSize = configuration.HeroDescriptionSize,
-            descriptionWeight = configuration.HeroDescriptionWeight,
-            descriptionColor = configuration.HeroDescriptionColor,
-            descriptionLines = configuration.HeroDescriptionLines,
-            titleColor = configuration.HeroTitleColor,
-            buttonHeight = configuration.HeroButtonHeight,
-            primaryButtonBackgroundColor = configuration.HeroPrimaryButtonBackgroundColor,
-            primaryButtonTextColor = configuration.HeroPrimaryButtonTextColor,
-            primaryButtonOpacity = configuration.HeroPrimaryButtonOpacity,
-            secondaryButtonBackgroundColor = configuration.HeroSecondaryButtonBackgroundColor,
-            secondaryButtonOpacity = configuration.HeroSecondaryButtonOpacity,
-            buttonCornerStyle = configuration.HeroButtonCornerStyle,
-            secondaryButtonTextColor = configuration.HeroSecondaryButtonTextColor,
+            vignetteStrength = configuration.HeroVignetteStrength,
             autoRotateSeconds = configuration.HeroAutoRotateSeconds,
             transitionStyle = configuration.HeroTransitionStyle,
             transitionDurationMs = configuration.HeroTransitionDurationMs,
             swipeEnabled = configuration.HeroSwipeEnabled,
-            vignetteStrength = configuration.HeroVignetteStrength
+            trailerBackgroundEnabled = configuration.DetailsTrailerBackgroundEnabled,
+            trailerStartDelaySeconds = configuration.DetailsTrailerStartDelaySeconds,
+            trailerAudio = configuration.DetailsTrailerAudio,
+            trailerEndBehavior = configuration.DetailsTrailerEndBehavior,
+            styles = HeroConfiguration.GetStyles(configuration)
         });
     }
 }

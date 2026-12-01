@@ -1,12 +1,23 @@
+:root {
+    --sleekfin-input-height: 26px;
+    --sleekfin-input-padding-inline: 6px;
+}
+
 .sleekfin-input {
     width: 100%;
     box-sizing: border-box;
-    padding: 10px 12px;
+    padding: 10px var(--sleekfin-input-padding-inline);
     border: 2px solid var(--cardBackground, transparent);
     background: var(--cardBackground, rgba(255, 255, 255, 0.08));
     color: inherit;
     font-size: 1.05em;
     line-height: 1.4;
+}
+
+.sleekfin-input:not(textarea) {
+    height: var(--sleekfin-input-height);
+    line-height: normal;
+    padding-block: 0;
 }
 
 .sleekfin-input:focus {
@@ -15,7 +26,7 @@
 }
 
 .sleekfin-color-swatch {
-    height: 26px;
+    height: var(--sleekfin-input-height);
 }
 
 .sleekfin-color-swatch input[type="color"] {
@@ -28,7 +39,7 @@
     position: relative;
     display: inline-block;
     width: 48px;
-    height: 26px;
+    height: var(--sleekfin-input-height);
     flex-shrink: 0;
 }
 
@@ -73,23 +84,20 @@
     outline-offset: 2px;
 }
 
-#sleekFinConfigurationPage .sleekfin-hero-number-field,
-.sleekfin-user-settings-dialog .sleekfin-hero-number-field {
+.sleekfin-hero-number-field {
     align-items: center;
     display: flex;
-    padding-bottom: 0;
-    padding-top: 0;
 }
 
-#sleekFinConfigurationPage .sleekfin-hero-number-field input,
-.sleekfin-user-settings-dialog .sleekfin-hero-number-field input {
+.sleekfin-hero-number-field input {
     background: transparent;
     border: 0;
     color: inherit;
     flex: 1 1 auto;
     font: inherit;
+    height: 100%;
     min-width: 0;
     outline: 0;
-    padding: 10px 0;
+    padding: 0;
     width: 100%;
 }

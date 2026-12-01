@@ -35,7 +35,10 @@ function shuffle(items) {
 }
 
 function collect(client, settings) {
-  const options = { EnableTotalRecordCount: false, Fields: 'Overview,Genres' };
+  const options = {
+    EnableTotalRecordCount: false,
+    Fields: settings.trailerBackgroundEnabled ? 'Overview,Genres,LocalTrailerCount,RemoteTrailers' : 'Overview,Genres',
+  };
   if (settings.slidesShown !== -1) options.Limit = 10;
   return Promise.all(settings.contentOrder.map((source) => loadSource(client, source, options).catch(() => []))).then((sources) => {
     const seen = new Set();

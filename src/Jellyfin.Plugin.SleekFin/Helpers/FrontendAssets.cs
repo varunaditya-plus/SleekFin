@@ -25,6 +25,14 @@ public static class FrontendAssets
         new("sleekfin-header-item.css", "Header")
     ];
 
+    public static IReadOnlyList<Asset> HeroStyles { get; } =
+    [
+        new("sleekfin-hero-style-layout.css", "Hero"),
+        new("sleekfin-hero-style-artwork.css", "Hero"),
+        new("sleekfin-hero-style-type.css", "Hero"),
+        new("sleekfin-hero-style-actions.css", "Hero")
+    ];
+
     public static IReadOnlyList<Asset> Ordered { get; } =
     [
         new("sleekfin-fonts.css", "Theme"),

@@ -123,8 +123,8 @@ html.sleekfin-main-ui :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPag
     border-radius: 12px;
     color-scheme: dark;
     font: 500 16px/24px var(--sleekfin-font-family);
-    min-height: 44px;
-    padding: 8px 12px;
+    height: var(--sleekfin-input-height);
+    padding: 0 var(--sleekfin-input-padding-inline);
     transition: background-color 200ms ease, border-color 200ms ease;
 }
 

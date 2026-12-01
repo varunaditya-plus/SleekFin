@@ -295,7 +295,7 @@ export function createMenuFeature() {
   }
 
   function adopt(source, root) {
-    if (previewSheets.has(source) || menus.has(source) || !sourceOpen(source, root)) return;
+    if (source.hasAttribute('data-sleekfin-native-menu') || previewSheets.has(source) || menus.has(source) || !sourceOpen(source, root)) return;
     const legacy = source.matches('.actionSheet');
     // Plugin menus/actions sheets keep their own content.
     if (legacy && source.classList.toggle('sleekfin-menu-in-place', source.dialogContainer !== root)) return;

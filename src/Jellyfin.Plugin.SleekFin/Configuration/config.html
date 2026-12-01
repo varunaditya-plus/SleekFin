@@ -231,7 +231,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 26px;
+            height: var(--sleekfin-input-height);
             padding: 0 0.75em;
             border: 1px solid var(--divider, rgba(255, 255, 255, 0.25));
             background: var(--cardBackground, rgba(255, 255, 255, 0.08));
@@ -350,29 +350,98 @@
         }
 
         #sleekFinConfigurationPage .sleekfin-source-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 0.85em;
+            display: grid;
+            gap: 0.65em;
+            grid-auto-columns: minmax(0, 1fr);
+            grid-auto-flow: column;
+            margin-top: 0.35em;
+            position: relative;
         }
 
-        #sleekFinConfigurationPage .sleekfin-source-row {
-            align-items: center;
-            background: var(--cardBackground, rgba(255, 255, 255, 0.08));
-            display: flex;
-            gap: 10px;
-            margin-bottom: 0;
-            padding: 10px 12px;
+        #sleekFinConfigurationPage .sleekfin-source-item,
+        #sleekFinConfigurationPage .sleekfin-source-add {
+            box-sizing: border-box;
+            color: inherit;
+            font: inherit;
+            min-width: 0;
+            width: 100%;
         }
 
-        #sleekFinConfigurationPage .sleekfin-source-move {
+        #sleekFinConfigurationPage .sleekfin-source-item {
+            background: var(--cardBackground, rgba(255, 255, 255, 0.06));
+            border: 1px solid var(--cardBackground, rgba(255, 255, 255, 0.12));
+            cursor: grab;
+            min-height: 3.25em;
+            overflow-wrap: anywhere;
+            padding: 0.55em 0.7em;
+            position: relative;
+            touch-action: none;
+            user-select: none;
+        }
+
+        @media (hover: hover) {
+            #sleekFinConfigurationPage .sleekfin-source-item > span,
+            #sleekFinConfigurationPage .sleekfin-source-item::after {
+                transition: opacity 0.15s ease;
+            }
+
+            #sleekFinConfigurationPage .sleekfin-source-item::after {
+                content: "×" / "";
+                display: grid;
+                font-size: 1.35em;
+                inset: 0;
+                opacity: 0;
+                place-items: center;
+                pointer-events: none;
+                position: absolute;
+            }
+
+            #sleekFinConfigurationPage .sleekfin-source-item:hover:not(.is-dragging) > span {
+                opacity: 0;
+            }
+
+            #sleekFinConfigurationPage .sleekfin-source-item:hover:not(.is-dragging)::after {
+                opacity: 1;
+            }
+        }
+
+        #sleekFinConfigurationPage .sleekfin-source-item.is-dragging {
+            border-color: var(--accent, #00a4dc);
+            cursor: grabbing;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-source-add {
+            align-self: stretch;
+            appearance: none;
             background: transparent;
-            border: 1px solid var(--divider, rgba(255, 255, 255, 0.2));
-            color: #fff;
+            border: 1px dotted var(--divider, rgba(255, 255, 255, 0.5));
+            border-radius: 0;
             cursor: pointer;
-            height: 30px;
+            font-size: 1.25em;
+            min-height: 2.6em;
             padding: 0;
-            width: 30px;
+            text-align: center;
+            text-align-last: center;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-source-add option {
+            font-size: 0.8em;
+            text-align: start;
+        }
+
+        .sleekfin-hero-source-sheet .actionSheetMenuItem[hidden] {
+            display: none;
+        }
+
+        .sleekfin-hero-source-sheet .actionSheetMenuItem:disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        @media (max-width: 767px) {
+            #sleekFinConfigurationPage .sleekfin-source-list {
+                grid-auto-flow: row;
+            }
         }
 
         #sleekFinConfigurationPage .sleekfin-builder-preview {
@@ -381,7 +450,6 @@
             box-sizing: border-box;
             height: calc(clamp(176px, 16vw, 203px) + var(--sleekfin-preview-overflow-height, 0px));
             overflow: hidden;
-            position: relative;
             transition: height 180ms ease;
             width: 100%;
         }
@@ -657,7 +725,15 @@
         #sleekFinConfigurationPage .sleekfin-builder-shell {
             border: 1px solid var(--divider, rgba(255, 255, 255, 0.2));
             box-sizing: border-box;
-            overflow: hidden;
+            overflow: clip;
+        }
+
+        #sleekFinConfigurationPage :is(.sleekfin-builder-preview, .sleekfin-hero-builder-preview, .sleekfin-details-builder-preview, .sleekfin-user-modal-builder-preview) {
+            /* Jellyfin's dashboard uses the 48px dense app bar. */
+            --sleekfin-builder-preview-limit: max(0px, calc(100vh - 48px - min(160px, 30vh)));
+            position: sticky;
+            top: 48px;
+            z-index: 4;
         }
 
         #sleekFinConfigurationPage .sleekfin-builder-content {
@@ -736,15 +812,8 @@
             color: #ff5252;
         }
 
-        #sleekFinConfigurationPage .sleekfin-hero-builder-shell {
-            border: 1px solid var(--divider, rgba(255, 255, 255, 0.2));
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
         #sleekFinConfigurationPage .sleekfin-user-modal-builder-preview {
             background: #000;
-            position: relative;
         }
 
         #sleekFinConfigurationPage .sleekfin-user-modal-toggle {
@@ -755,6 +824,7 @@
             border: 0;
             display: block;
             height: 560px;
+            max-height: var(--sleekfin-builder-preview-limit, none);
             width: 100%;
         }
 
@@ -828,6 +898,29 @@
             line-height: 1.4;
         }
 
+        #sleekFinConfigurationPage .sleekfin-hero-builder-section .sleekfin-builder-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85em;
+            padding-top: 1em;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-hero-builder-section .sleekfin-hero-accordion {
+            margin-top: 0;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-hero-builder-section :is(.sleekfin-input-group, .sleekfin-toggle-row) {
+            margin: 0;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-hero-builder-section .sleekfin-toggle-row {
+            align-items: center;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-hero-builder-section .sleekfin-hero-number-field {
+            width: 7em;
+        }
+
         #sleekFinConfigurationPage .sleekfin-hero-setting-control {
             flex: 1 1 18em;
             min-width: 0;
@@ -838,45 +931,6 @@
             flex: 0 0 auto;
         }
 
-        #sleekFinConfigurationPage .sleekfin-hero-setting-grid {
-            display: grid;
-            gap: 0.75em;
-            min-width: 0;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-setting-grid--2 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-setting-grid--3 {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-setting-grid--4 {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-setting-cell {
-            min-width: 0;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-setting-cell > .sleekfin-hero-setting-label {
-            display: block;
-            margin-bottom: 0.5em;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-setting-cell > .sleekfin-hero-setting-control,
-        #sleekFinConfigurationPage .sleekfin-hero-setting-cell > .sleekfin-choice-group {
-            box-sizing: border-box;
-            flex: none;
-            justify-content: flex-start;
-            width: 100%;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-hero-source-heading {
-            margin-top: 0.25em;
-        }
-
         #sleekFinConfigurationPage .sleekfin-hero-editor-footer,
         #sleekFinConfigurationPage .sleekfin-header-editor-footer {
             align-items: center;
@@ -884,6 +938,9 @@
             flex-wrap: wrap;
             gap: 1em;
             justify-content: flex-end;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-header-builder-section .sleekfin-header-editor-footer {
             margin-top: 1.25em;
         }
 
@@ -916,29 +973,34 @@
             margin: 0;
         }
 
-        #sleekFinConfigurationPage .sleekfin-header-css,
+        #sleekFinConfigurationPage .sleekfin-css-input,
         #sleekFinConfigurationPage .sleekfin-builder-config-text {
             font: 13px/1.5 monospace;
             min-width: 0;
             overflow: auto;
-            padding: 12px;
+            padding-block: 12px;
             resize: vertical;
         }
 
-        #sleekFinConfigurationPage .sleekfin-header-css-editor :is(.CodeMirror, .CodeMirror-gutters, .CodeMirror-scrollbar-filler, .CodeMirror-gutter-filler) {
+        #sleekFinConfigurationPage .sleekfin-css-input {
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-css-editor :is(.CodeMirror, .CodeMirror-gutters, .CodeMirror-scrollbar-filler, .CodeMirror-gutter-filler) {
             background-color: #141414;
         }
 
-        #sleekFinConfigurationPage .sleekfin-header-css-editor .CodeMirror {
+        #sleekFinConfigurationPage .sleekfin-css-editor .CodeMirror {
             border: 2px solid var(--cardBackground, transparent);
             font: 13px/1.5 monospace;
         }
 
-        #sleekFinConfigurationPage .sleekfin-header-css-editor .CodeMirror-focused {
+        #sleekFinConfigurationPage .sleekfin-css-editor .CodeMirror-focused {
             border-color: var(--accent, #00a4dc);
         }
 
-        #sleekFinConfigurationPage .sleekfin-header-css-editor .CodeMirror-lines {
+        #sleekFinConfigurationPage .sleekfin-css-editor .CodeMirror-lines {
             padding: 12px 0;
         }
 
@@ -950,10 +1012,6 @@
         #sleekFinConfigurationPage .sleekfin-builder-config-error {
             color: #ff5252;
             margin: 0;
-        }
-
-        #sleekFinConfigurationPage .sleekfin-builder-config-dialog .sleekfin-header-editor-footer {
-            margin-top: 0;
         }
 
         @media (max-width: 768px) {
@@ -1009,10 +1067,6 @@
                 align-items: stretch;
                 flex-direction: column;
                 gap: 0.5em;
-            }
-
-            #sleekFinConfigurationPage .sleekfin-hero-setting-grid {
-                grid-template-columns: 1fr;
             }
 
             #sleekFinConfigurationPage .sleekfin-hero-setting-control,
@@ -1217,17 +1271,24 @@
                 <div class="sleekfin-page-panel" data-sleekfin-panel="ui-builder" data-sleekfin-builder-panel="home">
                     <div class="sleekfin-section-container sleekfin-hero-builder-section">
                         <div class="sleekfin-config-section-title">Hero carousel</div>
-                        <div class="sleekfin-hero-builder-shell">
+                        <div class="sleekfin-builder-shell">
                             <div id="sleekFinHeroBuilderPreview" class="sleekfin-hero-builder-preview sleekfin-hero-preview-frame"></div>
 
-                            <div class="sleekfin-hero-builder-content">
+                            <div class="sleekfin-builder-content">
                                 <details class="sleekfin-hero-accordion">
-                                    <summary>Content rules</summary>
+                                    <summary>Content sources and their settings</summary>
                                     <div class="sleekfin-hero-settings">
-                                        <div class="sleekfin-hero-setting-row">
+                                        <div class="sleekfin-input-group">
+                                            <div class="sleekfin-toggle-label">Content sources</div>
+                                            <div id="sleekFinHeroSources" class="sleekfin-source-list">
+                                                <select id="sleekFinHeroSourceAdd" class="sleekfin-source-add" aria-label="Add content source" disabled>
+                                                    <option value="" disabled hidden>+</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
                                             <div class="sleekfin-toggle-copy">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroRandomized">Randomize order</label>
-                                                <div class="sleekfin-field-description">Randomly selects items from the enabled content sources.</div>
+                                                <label class="sleekfin-toggle-label" for="sleekFinHeroRandomized">Randomize order of hero content</label>
                                             </div>
                                             <div class="sleekfin-toggle-actions">
                                                 <label class="sleekfin-toggle">
@@ -1236,69 +1297,17 @@
                                                 </label>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-source-heading">
-                                            <span class="sleekfin-hero-setting-label">Content sources</span>
-                                            <div class="sleekfin-field-description">Choose which Jellyfin content appears. The first enabled source has the highest priority.</div>
-                                            <div id="sleekFinHeroSources" class="sleekfin-source-list"></div>
-                                        </div>
-                                        <div class="sleekfin-hero-setting-row">
-                                            <label class="sleekfin-hero-setting-label" for="sleekFinHeroSlidesShown">Number of slides (-1 for unlimited)</label>
-                                            <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                <input id="sleekFinHeroSlidesShown" type="number" min="-1" max="10" value="5" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </details>
-
-                                <details class="sleekfin-hero-accordion">
-                                    <summary>Layout</summary>
-                                    <div class="sleekfin-hero-settings">
-                                        <div class="sleekfin-hero-setting-row">
-                                            <span class="sleekfin-hero-setting-label">Content alignment</span>
-                                            <div class="sleekfin-choice-group">
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroContentAlignment" value="Left" checked /><span>Left</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroContentAlignment" value="Center" /><span>Center</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroContentAlignment" value="Right" /><span>Right</span></label>
-                                            </div>
-                                        </div>
-                                        <div class="sleekfin-hero-setting-row">
-                                            <span class="sleekfin-hero-setting-label">Vertical alignment</span>
-                                            <div class="sleekfin-choice-group">
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroVerticalAlignment" value="Top" /><span>Top</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroVerticalAlignment" value="Center" /><span>Center</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroVerticalAlignment" value="Bottom" checked /><span>Bottom</span></label>
-                                            </div>
-                                        </div>
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--3">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroMobileHeight">Mobile height (vh)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroMobileHeight" type="number" min="40" max="100" value="70" />
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroDesktopHeight">Desktop height (vh)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroDesktopHeight" type="number" min="40" max="100" value="85" />
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroContentMaxWidth">Content max width (px)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroContentMaxWidth" type="number" min="280" max="1200" value="560" />
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroSlidesShown">Number of slides (-1 for unlimited)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroSlidesShown" type="number" min="-1" max="10" value="5" />
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </details>
-
-                                <details class="sleekfin-hero-accordion">
-                                    <summary>Artwork + Trailer</summary>
-                                    <div class="sleekfin-hero-settings">
-                                        <div class="sleekfin-hero-setting-row">
+                                        <div class="sleekfin-toggle-row">
                                             <div class="sleekfin-toggle-copy">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinDetailsTrailerBackgroundEnabled">Play trailers in detail backgrounds</label>
-                                                <div class="sleekfin-field-description">Play available local, remote-video, or YouTube trailers muted on detail pages. Keep static artwork when none can play.</div>
+                                                <label class="sleekfin-toggle-label" for="sleekFinDetailsTrailerBackgroundEnabled">Play trailers in detail backgrounds</label>
                                             </div>
                                             <div class="sleekfin-toggle-actions">
                                                 <label class="sleekfin-toggle">
@@ -1307,210 +1316,175 @@
                                                 </label>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-setting-row">
-                                            <span class="sleekfin-hero-setting-label">Title treatment</span>
-                                            <div class="sleekfin-choice-group">
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleTreatment" value="Auto" checked /><span>Auto</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleTreatment" value="Logo" /><span>Logo</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleTreatment" value="Text" /><span>Text</span></label>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Change slides by swiping</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroSwipeEnabled" value="false" /><span>Off</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroSwipeEnabled" value="true" checked /><span>On</span></label>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-setting-row">
-                                            <span class="sleekfin-hero-setting-label">Backdrop fit</span>
-                                            <div class="sleekfin-choice-group">
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroBackdropFit" value="Cover" checked /><span>Cover</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroBackdropFit" value="Contain" /><span>Contain</span></label>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Slide transition</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTransitionStyle" value="SlideFade" checked /><span>Slide + fade</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTransitionStyle" value="Fade" /><span>Fade</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTransitionStyle" value="Slide" /><span>Slide</span></label>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--3">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroBackdropFocusX">Horizontal focus (%)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroBackdropFocusX" type="number" min="0" max="100" value="50" />
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroAutoRotateSeconds">Change slide every (s)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroAutoRotateSeconds" type="number" min="1" max="120" value="10" />
                                                 </div>
                                             </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroBackdropFocusY">Vertical focus (%)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroBackdropFocusY" type="number" min="0" max="100" value="28" />
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroBackdropOpacity">Backdrop opacity (%)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroBackdropOpacity" type="number" min="0" max="100" value="100" />
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroTransitionDurationMs">Transition duration (ms)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroTransitionDurationMs" type="number" min="100" max="2000" value="380" />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </details>
-
                                 <details class="sleekfin-hero-accordion">
-                                    <summary>Type &amp; metadata</summary>
+                                    <summary>Visual choices</summary>
                                     <div class="sleekfin-hero-settings">
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--4">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroTitleSize">Title size (px)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroTitleSize" type="number" min="16" max="96" value="48" />
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroTitleWeight">Title weight</label>
-                                                <select id="sleekFinHeroTitleWeight" class="sleekfin-input sleekfin-hero-setting-control">
-                                                    <option value="100">100</option>
-                                                    <option value="200">200</option>
-                                                    <option value="300">300</option>
-                                                    <option value="400">400</option>
-                                                    <option value="500">500</option>
-                                                    <option value="600">600</option>
-                                                    <option value="700">700</option>
-                                                    <option value="800" selected>800</option>
-                                                    <option value="900">900</option>
-                                                </select>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <span class="sleekfin-hero-setting-label">Title case</span>
-                                                <div class="sleekfin-choice-group">
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleCase" value="Original" /><span>Original</span></label>
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleCase" value="Uppercase" checked /><span>Uppercase</span></label>
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroTitleColor">Title color</label>
-                                                <input id="sleekFinHeroTitleColor" class="sleekfin-input sleekfin-hero-setting-control" type="text" value="#FFFFFF" />
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Content alignment</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroContentAlignment" value="Left" checked /><span>Left</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroContentAlignment" value="Center" /><span>Center</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroContentAlignment" value="Right" /><span>Right</span></label>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--4">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroDescriptionSize">Description size (px)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroDescriptionSize" type="number" min="10" max="32" value="15" />
-                                                </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Vertical alignment</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroVerticalAlignment" value="Top" /><span>Top</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroVerticalAlignment" value="Center" /><span>Center</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroVerticalAlignment" value="Bottom" checked /><span>Bottom</span></label>
                                             </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroDescriptionWeight">Description weight</label>
-                                                <select id="sleekFinHeroDescriptionWeight" class="sleekfin-input sleekfin-hero-setting-control">
-                                                    <option value="100">100</option>
-                                                    <option value="200">200</option>
-                                                    <option value="300">300</option>
-                                                    <option value="400" selected>400</option>
-                                                    <option value="500">500</option>
-                                                    <option value="600">600</option>
-                                                    <option value="700">700</option>
-                                                    <option value="800">800</option>
-                                                    <option value="900">900</option>
-                                                </select>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Title treatment</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleTreatment" value="Auto" checked /><span>Auto</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleTreatment" value="Logo" /><span>Logo</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleTreatment" value="Text" /><span>Text</span></label>
                                             </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroDescriptionColor">Description color</label>
-                                                <input id="sleekFinHeroDescriptionColor" class="sleekfin-input sleekfin-hero-setting-control" type="text" value="rgba(255, 255, 255, 0.88)" />
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Title case</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleCase" value="Original" /><span>Original</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTitleCase" value="Uppercase" checked /><span>Uppercase</span></label>
                                             </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroDescriptionLines">Description lines</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroDescriptionLines">Max lines in description</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
                                                     <input id="sleekFinHeroDescriptionLines" type="number" min="1" max="8" value="3" />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </details>
-
                                 <details class="sleekfin-hero-accordion">
-                                    <summary>Actions</summary>
+                                    <summary>Other settings</summary>
                                     <div class="sleekfin-hero-settings">
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--3">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroPrimaryButtonTextColor">Primary text</label>
-                                                <input id="sleekFinHeroPrimaryButtonTextColor" class="sleekfin-input sleekfin-hero-setting-control" type="text" value="#05070A" />
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroPrimaryButtonBackgroundColor">Primary background</label>
-                                                <input id="sleekFinHeroPrimaryButtonBackgroundColor" class="sleekfin-input sleekfin-hero-setting-control" type="text" value="#F1F2F4" />
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroPrimaryButtonOpacity">Primary opacity (%)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroPrimaryButtonOpacity" type="number" min="0" max="100" value="100" />
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroMobileHeight">Mobile height (% of viewport)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroMobileHeight" type="number" min="40" max="100" value="70" />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--3">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroSecondaryButtonTextColor">Secondary text</label>
-                                                <input id="sleekFinHeroSecondaryButtonTextColor" class="sleekfin-input sleekfin-hero-setting-control" type="text" value="#F1F2F4" />
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroSecondaryButtonBackgroundColor">Secondary background</label>
-                                                <input id="sleekFinHeroSecondaryButtonBackgroundColor" class="sleekfin-input sleekfin-hero-setting-control" type="text" value="#161618" />
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroSecondaryButtonOpacity">Secondary opacity (%)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroSecondaryButtonOpacity" type="number" min="0" max="100" value="82" />
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroDesktopHeight">Desktop height (% of viewport)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroDesktopHeight" type="number" min="40" max="100" value="85" />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--2">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroButtonHeight">Button height (px)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroButtonHeight" type="number" min="32" max="72" value="44" />
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroContentMaxWidth">Content max width (px)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroContentMaxWidth" type="number" min="280" max="1200" value="560" />
                                                 </div>
                                             </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <span class="sleekfin-hero-setting-label">Corner radius</span>
-                                                <div class="sleekfin-choice-group">
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroButtonCornerStyle" value="Square" /><span>Square</span></label>
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroButtonCornerStyle" value="Rounded" /><span>Rounded</span></label>
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroButtonCornerStyle" value="Pill" checked /><span>Pill</span></label>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><span class="sleekfin-toggle-label">Backdrop fit</span></div>
+                                            <div class="sleekfin-toggle-actions sleekfin-choice-group">
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroBackdropFit" value="Cover" checked /><span>Cover</span></label>
+                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroBackdropFit" value="Contain" /><span>Contain</span></label>
+                                            </div>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroBackdropFocusX">Horizontal backdrop focus (%)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroBackdropFocusX" type="number" min="0" max="100" value="50" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroBackdropFocusY">Vertical backdrop focus (%)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroBackdropFocusY" type="number" min="0" max="100" value="28" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroBackdropOpacity">Backdrop opacity (%)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroBackdropOpacity" type="number" min="0" max="100" value="100" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroVignetteStrength">Vignette strength (%)</label></div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <div class="sleekfin-input sleekfin-hero-number-field">
+                                                    <input id="sleekFinHeroVignetteStrength" type="number" min="0" max="100" value="72" />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </details>
-
-                                <details class="sleekfin-hero-accordion">
-                                    <summary>Motion &amp; blending</summary>
-                                    <div class="sleekfin-hero-settings">
-                                        <div class="sleekfin-hero-setting-grid sleekfin-hero-setting-grid--3">
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroAutoRotateSeconds">Change every (s)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroAutoRotateSeconds" type="number" min="1" max="120" value="10" />
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <span class="sleekfin-hero-setting-label">Transition</span>
-                                                <div class="sleekfin-choice-group">
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTransitionStyle" value="Slide" /><span>Slide</span></label>
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTransitionStyle" value="Fade" /><span>Fade</span></label>
-                                                    <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroTransitionStyle" value="SlideFade" checked /><span>Slide + fade</span></label>
-                                                </div>
-                                            </div>
-                                            <div class="sleekfin-hero-setting-cell">
-                                                <label class="sleekfin-hero-setting-label" for="sleekFinHeroTransitionDurationMs">Transition time (ms)</label>
-                                                <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                    <input id="sleekFinHeroTransitionDurationMs" type="number" min="100" max="2000" value="380" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="sleekfin-hero-setting-row">
-                                            <span class="sleekfin-hero-setting-label">Swipe navigation</span>
-                                            <div class="sleekfin-choice-group">
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroSwipeEnabled" value="false" /><span>Off</span></label>
-                                                <label class="sleekfin-choice"><input type="radio" name="sleekFinHeroSwipeEnabled" value="true" checked /><span>On</span></label>
-                                            </div>
-                                        </div>
-                                        <div class="sleekfin-hero-setting-row">
-                                            <label class="sleekfin-hero-setting-label" for="sleekFinHeroVignetteStrength">Vignette strength (%)</label>
-                                            <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control">
-                                                <input id="sleekFinHeroVignetteStrength" type="number" min="0" max="100" value="72" />
-                                            </div>
-                                        </div>
+                                <div class="sleekfin-input-group">
+                                    <label class="sleekfin-label" for="sleekFinHeroLayoutStylesheet">Layout CSS</label>
+                                    <div class="sleekfin-css-editor">
+                                        <textarea id="sleekFinHeroLayoutStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="14" wrap="off" spellcheck="false"></textarea>
                                     </div>
-                                </details>
-
+                                </div>
+                                <div class="sleekfin-input-group">
+                                    <label class="sleekfin-label" for="sleekFinHeroArtworkStylesheet">Artwork CSS</label>
+                                    <div class="sleekfin-css-editor">
+                                        <textarea id="sleekFinHeroArtworkStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="14" wrap="off" spellcheck="false"></textarea>
+                                    </div>
+                                </div>
+                                <div class="sleekfin-input-group">
+                                    <label class="sleekfin-label" for="sleekFinHeroTypeStylesheet">Typography CSS</label>
+                                    <div class="sleekfin-css-editor">
+                                        <textarea id="sleekFinHeroTypeStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="12" wrap="off" spellcheck="false"></textarea>
+                                    </div>
+                                </div>
+                                <div class="sleekfin-input-group">
+                                    <label class="sleekfin-label" for="sleekFinHeroActionsStylesheet">Action buttons CSS</label>
+                                    <div class="sleekfin-css-editor">
+                                        <textarea id="sleekFinHeroActionsStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="13" wrap="off" spellcheck="false"></textarea>
+                                    </div>
+                                </div>
                                 <div class="sleekfin-hero-editor-footer">
                                     <button class="sleekfin-builder-config-button" type="button" data-sleekfin-config-action="enter" data-sleekfin-config-builder="hero">Enter configuration</button>
                                     <button class="sleekfin-builder-config-button" type="button" data-sleekfin-config-action="view" data-sleekfin-config-builder="hero">View configuration</button>
@@ -1567,20 +1541,20 @@
                         </div>
                         <div class="sleekfin-input-group">
                             <label class="sleekfin-label" for="sleekFinHeaderBrandStylesheet">Logo and server name CSS</label>
-                            <div class="sleekfin-header-css-editor">
-                                <textarea id="sleekFinHeaderBrandStylesheet" disabled class="sleekfin-input sleekfin-header-css" rows="7" wrap="off" spellcheck="false"></textarea>
+                            <div class="sleekfin-css-editor">
+                                <textarea id="sleekFinHeaderBrandStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="7" wrap="off" spellcheck="false"></textarea>
                             </div>
                         </div>
                         <div class="sleekfin-input-group">
                             <label class="sleekfin-label" for="sleekFinHeaderStylesheet">Header CSS</label>
-                            <div class="sleekfin-header-css-editor">
-                                <textarea id="sleekFinHeaderStylesheet" disabled class="sleekfin-input sleekfin-header-css" rows="13" wrap="off" spellcheck="false"></textarea>
+                            <div class="sleekfin-css-editor">
+                                <textarea id="sleekFinHeaderStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="13" wrap="off" spellcheck="false"></textarea>
                             </div>
                         </div>
                         <div class="sleekfin-input-group">
                             <label class="sleekfin-label" for="sleekFinHeaderItemStylesheet">Item CSS</label>
-                            <div class="sleekfin-header-css-editor">
-                                <textarea id="sleekFinHeaderItemStylesheet" disabled class="sleekfin-input sleekfin-header-css" rows="14" wrap="off" spellcheck="false"></textarea>
+                            <div class="sleekfin-css-editor">
+                                <textarea id="sleekFinHeaderItemStylesheet" disabled class="sleekfin-input sleekfin-css-input" rows="14" wrap="off" spellcheck="false"></textarea>
                             </div>
                         </div>
                         <div class="sleekfin-header-editor-footer">
@@ -1603,7 +1577,7 @@
                 <div class="sleekfin-page-panel" data-sleekfin-panel="ui-builder" data-sleekfin-builder-panel="user-modal">
                     <div class="sleekfin-section-container">
                         <div class="sleekfin-config-section-title">User modal</div>
-                        <div class="sleekfin-hero-builder-shell">
+                        <div class="sleekfin-builder-shell">
                             <div class="sleekfin-user-modal-builder-preview">
                                 <div id="sleekFinUserModalPreview"></div>
                                 <p class="sleekfin-hero-preview-caption">↑ THIS IS A LIVE PREVIEW OF YOUR USER MODAL</p>
@@ -1658,6 +1632,8 @@
             };
             var randomizedInput = document.getElementById('sleekFinHeroRandomized');
             var sources = document.getElementById('sleekFinHeroSources');
+            var sourceAdd = document.getElementById('sleekFinHeroSourceAdd');
+            var sourceDrag = null;
             var dependencyStatus = document.getElementById('sleekFinDependencyStatus');
             var userModalEnabledInput = document.getElementById('sleekFinUserModalEnabled');
             var userModalFields = document.getElementById('sleekFinUserModalFields');
@@ -1730,8 +1706,14 @@
                         if (!currentLoad(mountRequest)) return null;
                         detailsBuilder = window.SleekFin.detailsBuilder.mount(document.getElementById('sleekFinDetailsBuilder'), {
                             onSharedChange: function (key, value) {
-                                if (key === 'dropdownStyle') dropdownStyleInput.value = value;
-                                if (key === 'trailerBackgroundEnabled') detailsTrailerBackgroundInput.checked = value;
+                                if (key === 'dropdownStyle') {
+                                    dropdownStyleInput.value = value;
+                                    syncSourceDropdown();
+                                }
+                                if (key === 'trailerBackgroundEnabled') {
+                                    detailsTrailerBackgroundInput.checked = value;
+                                    updateHeroPreview();
+                                }
                             }
                         });
                         detailsBuilder.setProviders(detailsProviderAvailability);
@@ -1820,86 +1802,34 @@
             var previewOverflowToggle = null;
             var previewDrawerOpen = false;
             var previewOverflowItems = [];
-            var heroDefaults = {
-                HeroSlidesShown: 5,
-                HeroContentAlignment: 'Left',
-                HeroVerticalAlignment: 'Bottom',
-                HeroMobileHeight: 70,
-                HeroDesktopHeight: 85,
-                HeroContentMaxWidth: 560,
-                HeroTitleTreatment: 'Auto',
-                HeroBackdropFit: 'Cover',
-                HeroBackdropFocusX: 50,
-                HeroBackdropFocusY: 28,
-                HeroBackdropOpacity: 100,
-                HeroTitleSize: 48,
-                HeroTitleWeight: 800,
-                HeroTitleCase: 'Uppercase',
-                HeroDescriptionSize: 15,
-                HeroDescriptionWeight: 400,
-                HeroDescriptionColor: 'rgba(255, 255, 255, 0.88)',
-                HeroDescriptionLines: 3,
-                HeroTitleColor: '#FFFFFF',
-                HeroButtonHeight: 44,
-                HeroPrimaryButtonBackgroundColor: '#F1F2F4',
-                HeroPrimaryButtonTextColor: '#05070A',
-                HeroPrimaryButtonOpacity: 100,
-                HeroSecondaryButtonBackgroundColor: '#161618',
-                HeroSecondaryButtonOpacity: 82,
-                HeroButtonCornerStyle: 'Pill',
-                HeroSecondaryButtonTextColor: '#F1F2F4',
-                HeroAutoRotateSeconds: 10,
-                HeroTransitionStyle: 'SlideFade',
-                HeroTransitionDurationMs: 380,
-                HeroSwipeEnabled: true,
-                HeroVignetteStrength: 72
-            };
-            var heroFields = {
-                HeroSlidesShown: document.getElementById('sleekFinHeroSlidesShown'),
-                HeroMobileHeight: document.getElementById('sleekFinHeroMobileHeight'),
-                HeroDesktopHeight: document.getElementById('sleekFinHeroDesktopHeight'),
-                HeroContentMaxWidth: document.getElementById('sleekFinHeroContentMaxWidth'),
-                HeroBackdropFocusX: document.getElementById('sleekFinHeroBackdropFocusX'),
-                HeroBackdropFocusY: document.getElementById('sleekFinHeroBackdropFocusY'),
-                HeroBackdropOpacity: document.getElementById('sleekFinHeroBackdropOpacity'),
-                HeroTitleSize: document.getElementById('sleekFinHeroTitleSize'),
-                HeroTitleWeight: document.getElementById('sleekFinHeroTitleWeight'),
-                HeroDescriptionSize: document.getElementById('sleekFinHeroDescriptionSize'),
-                HeroDescriptionWeight: document.getElementById('sleekFinHeroDescriptionWeight'),
-                HeroDescriptionColor: document.getElementById('sleekFinHeroDescriptionColor'),
-                HeroDescriptionLines: document.getElementById('sleekFinHeroDescriptionLines'),
-                HeroTitleColor: document.getElementById('sleekFinHeroTitleColor'),
-                HeroButtonHeight: document.getElementById('sleekFinHeroButtonHeight'),
-                HeroPrimaryButtonBackgroundColor: document.getElementById('sleekFinHeroPrimaryButtonBackgroundColor'),
-                HeroPrimaryButtonTextColor: document.getElementById('sleekFinHeroPrimaryButtonTextColor'),
-                HeroPrimaryButtonOpacity: document.getElementById('sleekFinHeroPrimaryButtonOpacity'),
-                HeroSecondaryButtonBackgroundColor: document.getElementById('sleekFinHeroSecondaryButtonBackgroundColor'),
-                HeroSecondaryButtonOpacity: document.getElementById('sleekFinHeroSecondaryButtonOpacity'),
-                HeroSecondaryButtonTextColor: document.getElementById('sleekFinHeroSecondaryButtonTextColor'),
-                HeroAutoRotateSeconds: document.getElementById('sleekFinHeroAutoRotateSeconds'),
-                HeroTransitionDurationMs: document.getElementById('sleekFinHeroTransitionDurationMs'),
-                HeroVignetteStrength: document.getElementById('sleekFinHeroVignetteStrength')
-            };
-            var heroBounds = {
-                HeroSlidesShown: [1, 10],
-                HeroMobileHeight: [40, 100],
-                HeroDesktopHeight: [40, 100],
-                HeroContentMaxWidth: [280, 1200],
-                HeroBackdropFocusX: [0, 100],
-                HeroBackdropFocusY: [0, 100],
-                HeroBackdropOpacity: [0, 100],
-                HeroTitleSize: [16, 96],
-                HeroTitleWeight: [100, 900],
-                HeroDescriptionSize: [10, 32],
-                HeroDescriptionWeight: [100, 900],
-                HeroDescriptionLines: [1, 8],
-                HeroButtonHeight: [32, 72],
-                HeroPrimaryButtonOpacity: [0, 100],
-                HeroSecondaryButtonOpacity: [0, 100],
-                HeroAutoRotateSeconds: [1, 120],
-                HeroTransitionDurationMs: [100, 2000],
-                HeroVignetteStrength: [0, 100]
-            };
+            var heroFields = Object.fromEntries(Array.from(document.querySelectorAll('#sleekFinConfigurationPage .sleekfin-hero-number-field input'), function (input) {
+                return [input.id.slice('sleekFin'.length), input];
+            }));
+            var heroRadioDefaults = Object.fromEntries(Array.from(document.querySelectorAll('#sleekFinConfigurationPage input[name^="sleekFinHero"][checked]'), function (input) {
+                return [input.name.slice('sleekFin'.length), input.value];
+            }));
+            var heroCssFields = ['HeroLayoutStylesheet', 'HeroArtworkStylesheet', 'HeroTypeStylesheet', 'HeroActionsStylesheet'];
+            var heroCssDefaults = [];
+            var heroLoadingSelector = 'html:is(.sleekfin-hero-boot-loading, .sleekfin-hero-loading) #indexPage #homeTab.is-active > .sections';
+            var heroCssTargets = Object.assign(Object.create(null), {
+                carousel: '.sleekfin-hero',
+                'hero-loading': heroLoadingSelector,
+                slide: '.sleekfin-hero-slide',
+                backdrop: '.sleekfin-hero-backdrop',
+                vignette: '.sleekfin-hero-vignette',
+                'backdrop-seam': '.sleekfin-hero-seam',
+                'hero-content': '.sleekfin-hero-content',
+                'hero-stack': '.sleekfin-hero-stack',
+                'title-box': '.sleekfin-hero-title-box',
+                'title-logo': '.sleekfin-hero-title-logo',
+                'hero-title': '.sleekfin-hero-title',
+                'hero-facts': '.sleekfin-hero-facts',
+                'hero-description': '.sleekfin-hero-description',
+                'hero-actions': '.sleekfin-hero-actions',
+                'hero-button': '.sleekfin-hero-button',
+                'play-button': '.sleekfin-hero-play-button',
+                'info-button': '.sleekfin-hero-info-button'
+            });
             var builderDefaults = {
                 HeaderBrandDisplay: 'Both',
                 HeaderBrandPosition: 'Left',
@@ -1921,19 +1851,32 @@
                 'header-item-list': '[data-sleekfin-header-item-list]',
                 'active-item': activeItem
             });
-            var headerCssAliases = Object.create(null);
-            Object.keys(headerCssTargets).forEach(function (alias) {
-                headerCssAliases[headerCssTargets[alias]] = alias;
-            });
-            var builderStyleEditors = builderCssFields.map(function (name) {
-                var input = document.getElementById('sleekFin' + name);
-                return { input: input, style: document.createElement('style'), value: '' };
-            });
+            function cssSelectors(targets, prefix, expandedGroup, compactGroup) {
+                var aliases = Object.create(null);
+                Object.keys(targets).forEach(function (alias) { aliases[targets[alias]] = alias; });
+                return { targets: targets, aliases: aliases, prefix: prefix, expandedGroup: expandedGroup, compactGroup: compactGroup };
+            }
 
-            var missingHeroField = Object.keys(heroFields).some(function (name) { return !heroFields[name]; });
+            var heroSelectors = cssSelectors(heroCssTargets, '');
+            var headerSelectors = cssSelectors(headerCssTargets, themeSelector, headerRowSelectors, 'header-row');
+
+            function cssEditors(fields, selectors, previewStyles) {
+                return fields.map(function (name) {
+                    return {
+                        input: document.getElementById('sleekFin' + name),
+                        selectors: selectors,
+                        style: previewStyles ? document.createElement('style') : null
+                    };
+                });
+            }
+
+            var heroStyleEditors = cssEditors(heroCssFields, heroSelectors, false);
+            var builderStyleEditors = cssEditors(builderCssFields, headerSelectors, true);
+            var styleEditors = heroStyleEditors.concat(builderStyleEditors);
+
             var missingShapeInput = Object.keys(shapeInputs).some(function (name) { return !shapeInputs[name]; });
 
-            if (!page || !form || !bannerTitle || !enabledInput || !heroEnabledInput || !detailsEnabledInput || !detailsTrailerBackgroundInput || !detailsSeasonPostersInput || !detailsCompactEpisodeGridCardsInput || !dropdownStyleInput || !accentInput || !randomizedInput || !sources || !dependencyStatus || !preview || !previewBar || !palette || !previewBrand || !previewMenu || !previewDrawer || !heroPreview || !heroReset || !headerReset || missingHeroField || missingShapeInput || page.dataset.sleekfinBound === 'true') {
+            if (!page || !form || !bannerTitle || !enabledInput || !heroEnabledInput || !detailsEnabledInput || !detailsTrailerBackgroundInput || !detailsSeasonPostersInput || !detailsCompactEpisodeGridCardsInput || !dropdownStyleInput || !accentInput || !randomizedInput || !sources || !sourceAdd || !dependencyStatus || !preview || !previewBar || !palette || !previewBrand || !previewMenu || !previewDrawer || !heroPreview || !heroReset || !headerReset || styleEditors.some(function (editor) { return !editor.input; }) || missingShapeInput || page.dataset.sleekfinBound === 'true') {
                 return;
             }
 
@@ -1951,14 +1894,10 @@
             }
 
             function boundedHeroValue(name) {
-                var bounds = heroBounds[name];
-                var rawValue = heroFields[name].value.trim();
-                var value = rawValue === '' ? heroDefaults[name] : Number(rawValue);
-                if (!isFinite(value)) {
-                    value = heroDefaults[name];
-                }
+                var input = heroFields[name];
+                var value = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : Number(input.defaultValue);
                 if (name === 'HeroSlidesShown' && value === -1) return value;
-                return Math.min(bounds[1], Math.max(bounds[0], Math.round(value)));
+                return Math.min(Number(input.max), Math.max(name === 'HeroSlidesShown' ? 1 : Number(input.min), Math.round(value)));
             }
 
             function validColor(value) {
@@ -1987,31 +1926,6 @@
                 return !hasAlpha || /^(?:0|1|0?\.\d+|1\.0+)$/.test(parts[3]);
             }
 
-            function validateColors() {
-                var colorFields = [
-                    heroFields.HeroTitleColor,
-                    heroFields.HeroDescriptionColor,
-                    heroFields.HeroPrimaryButtonBackgroundColor,
-                    heroFields.HeroPrimaryButtonTextColor,
-                    heroFields.HeroSecondaryButtonBackgroundColor,
-                    heroFields.HeroSecondaryButtonTextColor
-                ];
-                var invalid = null;
-                var index;
-                for (index = 0; index < colorFields.length; index++) {
-                    if (!validColor(colorFields[index].value)) {
-                        invalid = colorFields[index];
-                        break;
-                    }
-                }
-                if (!invalid) {
-                    return true;
-                }
-                Dashboard.alert('Use transparent, a 3, 4, 6, or 8-digit hex color, or valid rgb()/rgba() values.');
-                invalid.focus();
-                return false;
-            }
-
             function currentLoad(request) {
                 return request === loadRequest && document.documentElement.contains(page);
             }
@@ -2022,7 +1936,10 @@
             }
 
             function setRadio(name, value, fallback) {
-                var input = form.querySelector('input[name="' + name + '"][value="' + value + '"]') || form.querySelector('input[name="' + name + '"][value="' + fallback + '"]');
+                var inputs = Array.from(form.querySelectorAll('input[name="' + name + '"]'));
+                var selectedValue = String(value).trim().toLowerCase();
+                var input = inputs.find(function (option) { return option.value.toLowerCase() === selectedValue; })
+                    || inputs.find(function (option) { return option.value === fallback; });
                 if (input) {
                     input.checked = true;
                 }
@@ -2032,8 +1949,14 @@
                 var active = Boolean(page.querySelector('.sleekfin-page-panel.is-active[data-sleekfin-builder-panel="home"]'));
                 if (homeHeroBuilder) {
                     var configuration = {};
-                    saveHeroConfiguration(configuration, selectedSources());
-                    homeHeroBuilder.update(configuration, accentInput.value, active);
+                    saveHeroControls(configuration, selectedSources());
+                    var details = detailsBuilder && detailsBuilder.write({});
+                    homeHeroBuilder.update(configuration, heroStyleEditors.map(editorCss), accentInput.value, active, {
+                        trailerBackgroundEnabled: detailsTrailerBackgroundInput.checked,
+                        trailerStartDelaySeconds: readValue(details, 'DetailsTrailerStartDelaySeconds'),
+                        trailerAudio: readValue(details, 'DetailsTrailerAudio'),
+                        trailerEndBehavior: readValue(details, 'DetailsTrailerEndBehavior')
+                    });
                 } else if (active && !homeHeroBuilderPromise) {
                     var request = loadRequest;
                     homeHeroBuilderPromise = Promise.all(['sleekfin-hero-builder-preview.css', 'sleekfin-hero.css', 'sleekfin-hero-slide.css', 'sleekfin-hero-carousel.css'].map(function (name) { return loadConfigurationAsset(name, true); }))
@@ -2054,46 +1977,22 @@
             function applyHeroConfiguration(configuration) {
                 var contentOrder = readValue(configuration, 'HeroContentOrder');
                 randomizedInput.checked = readValue(configuration, 'HeroRandomized') === true;
-                renderSources(contentOrder === undefined ? defaultSourceOrder.join(',') : contentOrder);
+                renderSources(contentOrder === undefined ? defaultSourceOrder : String(contentOrder || '').split(','));
                 Object.keys(heroFields).forEach(function (name) {
                     var input = heroFields[name];
                     var value = readValue(configuration, name);
-                    input.value = value === undefined ? heroDefaults[name] : value;
-                    if (input.type === 'number') {
-                        value = boundedHeroValue(name);
-                        input.defaultValue = String(value);
-                        input.value = String(value);
-                    }
-                    if (input.tagName === 'SELECT' && !input.value) {
-                        input.value = heroDefaults[name];
-                    }
+                    input.value = value === undefined ? input.defaultValue : value;
+                    input.value = String(boundedHeroValue(name));
                 });
-                setRadio('sleekFinHeroContentAlignment', readValue(configuration, 'HeroContentAlignment'), heroDefaults.HeroContentAlignment);
-                setRadio('sleekFinHeroVerticalAlignment', readValue(configuration, 'HeroVerticalAlignment'), heroDefaults.HeroVerticalAlignment);
-                setRadio('sleekFinHeroTitleTreatment', readValue(configuration, 'HeroTitleTreatment'), heroDefaults.HeroTitleTreatment);
-                setRadio('sleekFinHeroBackdropFit', readValue(configuration, 'HeroBackdropFit'), heroDefaults.HeroBackdropFit);
-                setRadio('sleekFinHeroTitleCase', readValue(configuration, 'HeroTitleCase'), heroDefaults.HeroTitleCase);
-                setRadio('sleekFinHeroButtonCornerStyle', readValue(configuration, 'HeroButtonCornerStyle'), heroDefaults.HeroButtonCornerStyle);
-                setRadio('sleekFinHeroTransitionStyle', readValue(configuration, 'HeroTransitionStyle'), heroDefaults.HeroTransitionStyle);
-                setRadio('sleekFinHeroSwipeEnabled', String(readValue(configuration, 'HeroSwipeEnabled') !== false), String(heroDefaults.HeroSwipeEnabled));
+                Object.keys(heroRadioDefaults).forEach(function (name) {
+                    setRadio('sleekFin' + name, readValue(configuration, name), heroRadioDefaults[name]);
+                });
+                loadCssEditors(heroStyleEditors, heroCssFields, heroCssDefaults, configuration);
                 updateHeroPreview();
             }
 
             function resetHeroDefaults() {
-                randomizedInput.checked = false;
-                renderSources(defaultSourceOrder.join(','));
-                Object.keys(heroFields).forEach(function (name) {
-                    heroFields[name].value = heroDefaults[name];
-                });
-                setRadio('sleekFinHeroContentAlignment', heroDefaults.HeroContentAlignment, heroDefaults.HeroContentAlignment);
-                setRadio('sleekFinHeroVerticalAlignment', heroDefaults.HeroVerticalAlignment, heroDefaults.HeroVerticalAlignment);
-                setRadio('sleekFinHeroTitleTreatment', heroDefaults.HeroTitleTreatment, heroDefaults.HeroTitleTreatment);
-                setRadio('sleekFinHeroBackdropFit', heroDefaults.HeroBackdropFit, heroDefaults.HeroBackdropFit);
-                setRadio('sleekFinHeroTitleCase', heroDefaults.HeroTitleCase, heroDefaults.HeroTitleCase);
-                setRadio('sleekFinHeroButtonCornerStyle', heroDefaults.HeroButtonCornerStyle, heroDefaults.HeroButtonCornerStyle);
-                setRadio('sleekFinHeroTransitionStyle', heroDefaults.HeroTransitionStyle, heroDefaults.HeroTransitionStyle);
-                setRadio('sleekFinHeroSwipeEnabled', String(heroDefaults.HeroSwipeEnabled), String(heroDefaults.HeroSwipeEnabled));
-                updateHeroPreview();
+                applyHeroConfiguration({});
                 updateUnsavedChanges();
             }
 
@@ -2583,77 +2482,113 @@
                 });
             }
 
-            function moveSource(row, direction) {
-                var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
-                if (!sibling) {
-                    return;
+            function syncSourceDropdown() {
+                var style = dropdownStyleInput.value;
+                var jellyfin = style === 'Jellyfin' || (style === 'Native' && document.documentElement.classList.contains('layout-tv'));
+                if (jellyfin !== (sourceAdd.getAttribute('is') === 'emby-select')) {
+                    var template = document.createElement('template');
+                    template.innerHTML = jellyfin ? '<select is="emby-select" class="sleekfin-source-add emby-select"></select>' : '<select class="sleekfin-source-add"></select>';
+                    var select = template.content.firstElementChild;
+                    select.id = sourceAdd.id;
+                    select.setAttribute('aria-label', sourceAdd.getAttribute('aria-label'));
+                    select.disabled = sourceAdd.disabled;
+                    select.replaceChildren(...sourceAdd.options);
+                    select.value = '';
+                    sourceAdd.replaceWith(select);
+                    sourceAdd = select;
+                    if (jellyfin) window.CustomElements?.upgradeSubtree?.(sources);
                 }
-
-                sources.insertBefore(direction < 0 ? row : sibling, direction < 0 ? sibling : row);
-                updateHeroPreview();
-                updateUnsavedChanges();
+                sourceAdd.dataset.sleekfinSelectStyle = style;
             }
 
-            function renderSources(savedOrder) {
-                var saved = String(savedOrder || '').split(',');
-                var ordered = saved.filter(function (id, index, values) {
-                    return sourceLabels[id] && values.indexOf(id) === index;
+            function prepareJellyfinSourceSheet(event) {
+                var sheet = event.target;
+                if (document.activeElement !== sourceAdd || !sheet.matches?.('.dialog.actionSheet')) return;
+                var placeholder = sheet.querySelector('.actionSheetMenuItem[data-id="sleekfin-hero-source-placeholder"]');
+                if (!placeholder) return;
+                // Jellyfin v12's action sheet does not copy option visibility or disabled states.
+                sheet.classList.add('sleekfin-hero-source-sheet');
+                sheet.setAttribute('data-sleekfin-native-menu', '');
+                placeholder.hidden = placeholder.disabled = true;
+                placeholder.removeAttribute('autofocus');
+                var order = selectedSources();
+                sheet.querySelectorAll('.actionSheetMenuItem[data-id]').forEach(function (item) {
+                    if (order.indexOf(item.dataset.id) !== -1) item.disabled = true;
                 });
-                defaultSourceOrder.forEach(function (id) {
-                    if (ordered.indexOf(id) === -1) {
-                        ordered.push(id);
-                    }
-                });
-                sources.textContent = '';
-                ordered.forEach(function (id) {
-                    var row = document.createElement('div');
-                    var copy = document.createElement('div');
-                    var checkbox = document.createElement('input');
-                    var text = document.createElement('label');
-                    var actions = document.createElement('div');
-                    var toggle = document.createElement('label');
-                    var slider = document.createElement('span');
-                    var up = document.createElement('button');
-                    var down = document.createElement('button');
+            }
 
-                    row.className = 'sleekfin-source-row sleekfin-toggle-row';
-                    row.dataset.source = id;
-                    copy.className = 'sleekfin-toggle-copy';
-                    checkbox.type = 'checkbox';
-                    checkbox.id = 'sleekFinHeroSource-' + id;
-                    checkbox.checked = saved.indexOf(id) !== -1;
-                    text.className = 'sleekfin-toggle-label';
-                    text.htmlFor = checkbox.id;
-                    text.textContent = sourceLabels[id];
-                    actions.className = 'sleekfin-toggle-actions';
-                    toggle.className = 'sleekfin-toggle';
-                    slider.className = 'sleekfin-toggle-slider';
-                    copy.appendChild(text);
-                    toggle.appendChild(checkbox);
-                    toggle.appendChild(slider);
-                    up.type = down.type = 'button';
-                    up.className = down.className = 'sleekfin-source-move';
-                    up.textContent = '↑';
-                    down.textContent = '↓';
-                    up.setAttribute('aria-label', 'Move ' + sourceLabels[id] + ' up');
-                    down.setAttribute('aria-label', 'Move ' + sourceLabels[id] + ' down');
-                    up.addEventListener('click', function () { moveSource(row, -1); });
-                    down.addEventListener('click', function () { moveSource(row, 1); });
-                    actions.appendChild(up);
-                    actions.appendChild(down);
-                    actions.appendChild(toggle);
-                    row.appendChild(copy);
-                    row.appendChild(actions);
-                    sources.appendChild(row);
+            function renderSources(sourceOrder) {
+                var ordered = sourceOrder.filter(function (id, index, values) {
+                    return defaultSourceOrder.indexOf(id) !== -1 && values.indexOf(id) === index;
                 });
+
+                sourceDrag = null;
+                sources.querySelectorAll('[data-source]').forEach(function (item) { item.remove(); });
+                ordered.forEach(function (id) {
+                    var item = document.createElement('button');
+                    var label = document.createElement('span');
+                    item.type = 'button';
+                    item.className = 'sleekfin-source-item';
+                    item.dataset.source = id;
+                    item.title = 'Click to remove or drag to reorder';
+                    label.textContent = sourceLabels[id];
+                    item.appendChild(label);
+                    sources.insertBefore(item, sourceAdd);
+                });
+
+                var placeholder = new Option('+', '', true, true);
+                placeholder.id = 'sleekfin-hero-source-placeholder';
+                placeholder.hidden = placeholder.disabled = true;
+                sourceAdd.replaceChildren(placeholder, ...defaultSourceOrder.map(function (id) {
+                    var option = new Option(sourceLabels[id], id);
+                    option.disabled = ordered.indexOf(id) !== -1;
+                    return option;
+                }));
+                syncSourceDropdown();
             }
 
             function selectedSources() {
-                return Array.prototype.filter.call(sources.children, function (row) {
-                    return row.querySelector('input').checked;
-                }).map(function (row) {
-                    return row.dataset.source;
-                });
+                return Array.prototype.map.call(sources.querySelectorAll('[data-source]'), function (item) { return item.dataset.source; });
+            }
+
+            function moveSourcePointer(event) {
+                if (!sourceDrag || event.pointerId !== sourceDrag.pointerId) return;
+                if (!(event.buttons & 1)) {
+                    finishSourcePointer(event);
+                    return;
+                }
+
+                if (!sourceDrag.moved) {
+                    if (Math.max(Math.abs(event.clientX - sourceDrag.x), Math.abs(event.clientY - sourceDrag.y)) <= 6) return;
+                    sourceDrag.moved = true;
+                    sourceDrag.item.classList.add('is-dragging');
+                    try { sources.setPointerCapture(event.pointerId); } catch (error) {}
+                }
+
+                var bounds = sources.getBoundingClientRect();
+                if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+                var layout = getComputedStyle(sources);
+                var vertical = layout.gridAutoFlow === 'row';
+                var items = Array.from(sources.querySelectorAll('[data-source]'));
+                var reference = items.find(function (item) {
+                    if (item === sourceDrag.item) return false;
+                    if (vertical) return event.clientY - bounds.top < item.offsetTop + item.offsetHeight / 2;
+                    var before = event.clientX - bounds.left < item.offsetLeft + item.offsetWidth / 2;
+                    return layout.direction === 'rtl' ? !before : before;
+                }) || sourceAdd;
+                if (reference !== sourceDrag.item.nextElementSibling) {
+                    animateOrderMove(items, vertical ? 'Y' : 'X', function () { sources.insertBefore(sourceDrag.item, reference); });
+                    sourceDrag.changed = true;
+                    updateUnsavedChanges();
+                }
+            }
+
+            function finishSourcePointer(event) {
+                if (!sourceDrag || event.pointerId !== sourceDrag.pointerId) return;
+                sourceDrag.item.classList.remove('is-dragging');
+                if (sourceDrag.changed) updateHeroPreview();
+                if (sourceDrag.moved) sourceDrag.pointerId = null;
+                else sourceDrag = null;
             }
 
             function builderItem(id) {
@@ -2743,9 +2678,9 @@
                 }
             }
 
-            function animateBuilderMove(change) {
-                var items = Array.prototype.slice.call(previewBar.querySelectorAll('.sleekfin-builder-preview-item'));
-                var positions = items.map(function (element) { return element.getBoundingClientRect().left; });
+            function animateOrderMove(items, axis, change) {
+                var edge = axis === 'Y' ? 'top' : 'left';
+                var positions = items.map(function (element) { return element.getBoundingClientRect()[edge]; });
                 var index;
                 var distance;
                 change();
@@ -2753,11 +2688,11 @@
                     if (!items[index].isConnected || typeof items[index].animate !== 'function') {
                         continue;
                     }
-                    distance = positions[index] - items[index].getBoundingClientRect().left;
+                    distance = positions[index] - items[index].getBoundingClientRect()[edge];
                     if (distance) {
                         items[index].animate([
-                            { transform: 'translateX(' + distance + 'px)' },
-                            { transform: 'translateX(0)' }
+                            { transform: 'translate' + axis + '(' + distance + 'px)' },
+                            { transform: 'translate' + axis + '(0)' }
                         ], { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
                     }
                 }
@@ -2798,7 +2733,7 @@
                     }
                 }
                 if (reference !== draggedBuilderElement.nextElementSibling && !(reference === null && draggedBuilderElement.nextElementSibling === previewOverflowToggle)) {
-                    animateBuilderMove(function () { previewBar.insertBefore(draggedBuilderElement, reference || previewOverflowToggle); });
+                    animateOrderMove(Array.from(items), 'X', function () { previewBar.insertBefore(draggedBuilderElement, reference || previewOverflowToggle); });
                 }
             }
 
@@ -3078,10 +3013,10 @@
                 updateUnsavedChanges();
             }
 
-            function rewriteHeaderSelector(selector, compact, nested) {
-                if (!nested) {
-                    if (compact && selector.replace(/\s+/g, ' ').replace(/ *, */g, ', ') === headerRowSelectors.replace('\n', ' ')) return 'header-row';
-                    if (!compact && selector === 'header-row') return headerRowSelectors;
+            function rewriteCssSelector(selector, compact, nested, selectors) {
+                if (!nested && selectors.expandedGroup) {
+                    if (compact && selector.replace(/\s+/g, ' ').replace(/ *, */g, ', ') === selectors.expandedGroup.replace('\n', ' ')) return selectors.compactGroup;
+                    if (!compact && selector === selectors.compactGroup) return selectors.expandedGroup;
                 }
 
                 var atRule = /^@([\w-]+)/.exec(selector);
@@ -3113,21 +3048,35 @@
                     if (context === 'nth' && token.toLowerCase() === 'of') contexts[contexts.length - 1] = true;
                     if (context !== true) continue;
 
-                    var replacement = (compact ? headerCssAliases : headerCssTargets)[token];
-                    if (!replacement) continue;
                     var previous = selector.charAt(start - 1);
+                    var replacement;
+                    if (compact) {
+                        if (previous === '.' && selectors.aliases['.' + token]) {
+                            replacement = selectors.aliases['.' + token];
+                            start--;
+                            previous = selector.charAt(start - 1);
+                        } else if (selectors === heroSelectors && token === 'html' && selector.slice(start, start + heroLoadingSelector.length) === heroLoadingSelector) {
+                            replacement = 'hero-loading';
+                            tokens.lastIndex = start + heroLoadingSelector.length;
+                        } else {
+                            replacement = selectors.aliases[token];
+                        }
+                    } else {
+                        replacement = selectors.targets[token];
+                    }
+                    if (!replacement) continue;
                     var next = selector.charAt(tokens.lastIndex);
                     if (compact && (previous && !/[\s,(>+~|]/.test(previous) || /[-\w\\\u0080-\uFFFF]/.test(next))) continue;
                     var before = contexts.length ? '' : selector.slice(branch, start);
-                    if (compact && !contexts.length && !nested) {
-                        if (before.trim() === themeSelector.trim()) start = branch + /^\s*/.exec(before)[0].length;
+                    if (compact && selectors.prefix && !contexts.length && !nested) {
+                        if (before.trim() === selectors.prefix.trim()) start = branch + /^\s*/.exec(before)[0].length;
                         else if (!before.trim()) continue;
                     }
                     if (!compact) {
                         // A name replaces a type selector. Classes, IDs, pseudo names and namespaces stay literal.
                         if (/[.#:@]/.test(previous) || previous === '|' && selector.charAt(start - 2) !== '|'
                             || next === '|' && selector.charAt(tokens.lastIndex + 1) !== '|') continue;
-                        if (!contexts.length && !nested && !before.trim()) replacement = themeSelector + replacement;
+                        if (!contexts.length && !nested && !before.trim()) replacement = selectors.prefix + replacement;
                     }
                     parts.push(selector.slice(copied, start), replacement);
                     copied = tokens.lastIndex;
@@ -3135,7 +3084,7 @@
                 return parts.join('') + selector.slice(copied);
             }
 
-            function rewriteHeaderCssSelectors(css, compact) {
+            function rewriteCssSelectors(css, compact, selectors) {
                 var tokens = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|[()[\]{};]/g;
                 var parts = [];
                 var start = 0;
@@ -3165,10 +3114,15 @@
                             valueDepth = 1;
                         } else {
                             var nested = styleRules[styleRules.length - 1];
-                            var replacement = rewriteHeaderSelector(selector, compact, nested);
+                            var replacement = rewriteCssSelector(selector, compact, nested, selectors);
+                            var heroDisplay = compact && selectors === heroSelectors;
                             if (replacement !== selector) {
                                 parts.push(css.slice(copied, start + leading), replacement);
                                 copied = start + leading + selector.length;
+                            }
+                            if (heroDisplay && selector === '@media (min-width: 768px)' && !/^\s*\/\* Styles for desktop \*\//.test(css.slice(tokens.lastIndex))) {
+                                parts.push(css.slice(copied, tokens.lastIndex), ' /* Styles for desktop */');
+                                copied = tokens.lastIndex;
                             }
                             styleRules.push(nested || selector.charAt(0) !== '@');
                         }
@@ -3178,8 +3132,8 @@
                 return parts.join('') + css.slice(copied);
             }
 
-            function headerEditorCss(editor) {
-                return editor.input.value === editor.originalText ? editor.originalCss : rewriteHeaderCssSelectors(editor.input.value, false);
+            function editorCss(editor) {
+                return editor.input.value === editor.originalText ? editor.originalCss : rewriteCssSelectors(editor.input.value, false, editor.selectors);
             }
 
             function updatePreviewStyles() {
@@ -3189,7 +3143,7 @@
                 builderStyleEditors.forEach(function (editor) {
                     if (editor.value === editor.input.value) return;
                     editor.value = editor.input.value;
-                    editor.style.textContent = headerEditorCss(editor);
+                    editor.style.textContent = editorCss(editor);
                 });
                 updatePreviewMeasurements();
             }
@@ -3306,10 +3260,15 @@
                 setRadio('sleekFinHeaderBrandDisplay', readValue(configuration, 'HeaderBrandDisplay'), builderDefaults.HeaderBrandDisplay);
                 setRadio('sleekFinHeaderBrandPosition', readValue(configuration, 'HeaderBrandPosition'), builderDefaults.HeaderBrandPosition);
                 setRadio('sleekFinHeaderBarPosition', readValue(configuration, 'HeaderBarPosition'), builderDefaults.HeaderBarPosition);
-                builderStyleEditors.forEach(function (editor, index) {
-                    var css = readValue(configuration, builderCssFields[index]);
-                    editor.originalCss = rewriteHeaderCssSelectors(typeof css === 'string' ? css : builderCssDefaults[index] || '', false);
-                    editor.input.value = rewriteHeaderCssSelectors(editor.originalCss, true);
+                loadCssEditors(builderStyleEditors, builderCssFields, builderCssDefaults, configuration);
+                refreshBuilderCatalog();
+            }
+
+            function loadCssEditors(editors, fields, defaults, configuration) {
+                editors.forEach(function (editor, index) {
+                    var css = readValue(configuration, fields[index]);
+                    editor.originalCss = rewriteCssSelectors(typeof css === 'string' ? css : defaults[index] || '', false, editor.selectors);
+                    editor.input.value = rewriteCssSelectors(editor.originalCss, true, editor.selectors);
                     editor.originalText = editor.input.value;
                     editor.value = null;
                     if (editor.view && editor.view.getValue() !== editor.input.value) {
@@ -3317,7 +3276,6 @@
                         editor.view.clearHistory();
                     }
                 });
-                refreshBuilderCatalog();
             }
 
             function resetHeaderDefaults() {
@@ -3385,8 +3343,9 @@
                 userModalPreview.update(userModalCatalog.filter(function (field) { return document.getElementById('sleekFinUserModal-' + field.id).checked; }), configuration);
             }
 
-            function mountCssEditor(codeMirror, input) {
-                var aliases = Object.keys(headerCssTargets);
+            function mountCssEditor(codeMirror, editor) {
+                var input = editor.input;
+                var aliases = Object.keys(editor.selectors.targets);
                 var view = codeMirror.fromTextArea(input, {
                     mode: 'css', theme: 'ayu-dark', lineNumbers: true, indentUnit: 4, tabSize: 4,
                     autoCloseBrackets: true, leaveSubmitMethodAlone: true, screenReaderLabel: input.labels[0].textContent,
@@ -3428,15 +3387,17 @@
 
             function setConfigurationReady(ready, codeMirror) {
                 saveButton.disabled = !ready;
+                sourceAdd.disabled = !ready;
                 headerReset.disabled = !ready || !builderCssDefaults.length;
-                builderStyleEditors.forEach(function (editor) {
+                heroReset.disabled = !ready || !heroCssDefaults.length;
+                styleEditors.forEach(function (editor) {
                     editor.input.disabled = !ready;
                     if (!ready && editor.view) {
                         editor.view.toTextArea();
                         editor.view = null;
                     } else if (ready && codeMirror && !editor.view) {
                         try {
-                            editor.view = mountCssEditor(codeMirror, editor.input);
+                            editor.view = mountCssEditor(codeMirror, editor);
                         } catch (error) {
                             console.warn('[SleekFin] CSS editor could not start. Using the textarea.', error);
                         }
@@ -3460,6 +3421,10 @@
                         console.warn('[SleekFin] Header defaults could not load. Reload this page to use Reset.');
                         return null;
                     });
+                    var heroDefaultsReady = ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('SleekFin/Hero/DefaultStyles') }).catch(function () {
+                        console.warn('[SleekFin] Hero defaults could not load. Reload this page to use Reset.');
+                        return null;
+                    });
                     var cssEditorReady = Promise.all([
                         loadConfigurationAsset('sleekfin-codemirror.css', true),
                         window.SleekFin && window.SleekFin.CodeMirror ? null : loadConfigurationAsset('sleekfin-codemirror.js', false)
@@ -3469,7 +3434,7 @@
                     return Promise.all([
                         ApiClient.getPluginConfiguration(PLUGIN_ID), loadPlugins(),
                         ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('SleekFin/UserSettings/Fields') }).catch(function () { return null; }),
-                        loadConfigurationAsset('sleekfin-form-controls.css', true), loadHeaderCatalog(), loadBuilderLibraries(), defaults, layoutReady, cssEditorReady
+                        loadConfigurationAsset('sleekfin-form-controls.css', true), loadHeaderCatalog(), loadBuilderLibraries(), defaults, layoutReady, cssEditorReady, heroDefaultsReady
                     ]);
                 })
                     .then(function (results) {
@@ -3484,6 +3449,11 @@
                             results[6].every(function (css) { return typeof css === 'string'; }) ? results[6] : [];
                         if (!builderCssDefaults.length && builderCssFields.some(function (name) { return typeof readValue(configuration, name) !== 'string'; })) {
                             throw new Error('Header styles could not load.');
+                        }
+                        heroCssDefaults = Array.isArray(results[9]) && results[9].length === heroCssFields.length &&
+                            results[9].every(function (css) { return typeof css === 'string'; }) ? results[9] : [];
+                        if (!heroCssDefaults.length && heroCssFields.some(function (name) { return typeof readValue(configuration, name) !== 'string'; })) {
+                            throw new Error('Hero styles could not load.');
                         }
                         userModalEnabledInput.checked = readValue(configuration, 'UserModalEnabled') !== false;
                         renderUserModalFields(configuration, results[2]);
@@ -3512,6 +3482,7 @@
                                 if (!builder || !currentLoad(request)) return;
                                 builder.load(configuration);
                                 if (page.querySelector('.sleekfin-page-panel.is-active[data-sleekfin-builder-panel="details"]')) builder.show();
+                                updateHeroPreview();
                             }).catch(function (error) {
                                 console.warn('[SleekFin] Details preview could not load.', error);
                             })
@@ -3534,26 +3505,23 @@
                     });
             }
 
-            function saveHeroConfiguration(configuration, contentOrder) {
+            function saveHeroControls(configuration, contentOrder) {
                 configuration.HeroRandomized = randomizedInput.checked;
                 configuration.HeroContentOrder = contentOrder.join(',');
-                Object.keys(heroBounds).forEach(function (name) {
+                Object.keys(heroFields).forEach(function (name) {
                     configuration[name] = boundedHeroValue(name);
                 });
-                configuration.HeroTitleColor = heroFields.HeroTitleColor.value.trim();
-                configuration.HeroDescriptionColor = heroFields.HeroDescriptionColor.value.trim();
-                configuration.HeroPrimaryButtonBackgroundColor = heroFields.HeroPrimaryButtonBackgroundColor.value.trim();
-                configuration.HeroPrimaryButtonTextColor = heroFields.HeroPrimaryButtonTextColor.value.trim();
-                configuration.HeroSecondaryButtonBackgroundColor = heroFields.HeroSecondaryButtonBackgroundColor.value.trim();
-                configuration.HeroSecondaryButtonTextColor = heroFields.HeroSecondaryButtonTextColor.value.trim();
-                configuration.HeroContentAlignment = selectedRadio('sleekFinHeroContentAlignment', heroDefaults.HeroContentAlignment);
-                configuration.HeroVerticalAlignment = selectedRadio('sleekFinHeroVerticalAlignment', heroDefaults.HeroVerticalAlignment);
-                configuration.HeroTitleTreatment = selectedRadio('sleekFinHeroTitleTreatment', heroDefaults.HeroTitleTreatment);
-                configuration.HeroBackdropFit = selectedRadio('sleekFinHeroBackdropFit', heroDefaults.HeroBackdropFit);
-                configuration.HeroTitleCase = selectedRadio('sleekFinHeroTitleCase', heroDefaults.HeroTitleCase);
-                configuration.HeroButtonCornerStyle = selectedRadio('sleekFinHeroButtonCornerStyle', heroDefaults.HeroButtonCornerStyle);
-                configuration.HeroTransitionStyle = selectedRadio('sleekFinHeroTransitionStyle', heroDefaults.HeroTransitionStyle);
-                configuration.HeroSwipeEnabled = selectedRadio('sleekFinHeroSwipeEnabled', String(heroDefaults.HeroSwipeEnabled)) === 'true';
+                Object.keys(heroRadioDefaults).forEach(function (name) {
+                    var value = selectedRadio('sleekFin' + name, heroRadioDefaults[name]);
+                    configuration[name] = name === 'HeroSwipeEnabled' ? value === 'true' : value;
+                });
+            }
+
+            function saveHeroConfiguration(configuration, contentOrder) {
+                saveHeroControls(configuration, contentOrder);
+                heroStyleEditors.forEach(function (editor, index) {
+                    configuration[heroCssFields[index]] = editorCss(editor);
+                });
             }
 
             function saveBuilderConfiguration(configuration) {
@@ -3563,7 +3531,7 @@
                 configuration.HeaderBrandPosition = selectedRadio('sleekFinHeaderBrandPosition', builderDefaults.HeaderBrandPosition);
                 configuration.HeaderBarPosition = selectedRadio('sleekFinHeaderBarPosition', builderDefaults.HeaderBarPosition);
                 builderStyleEditors.forEach(function (editor, index) {
-                    configuration[builderCssFields[index]] = headerEditorCss(editor);
+                    configuration[builderCssFields[index]] = editorCss(editor);
                 });
             }
 
@@ -3624,25 +3592,57 @@
                 var settings = builder === 'header' ? migrateHeaderShare(payload.settings) : payload.settings;
                 var keys = Object.keys(settings);
                 if (!keys.length) throw new Error('The configuration has no settings.');
+                var legacyStyles = {};
                 keys.forEach(function (name) {
                     var value = settings[name];
-                    if (!Object.prototype.hasOwnProperty.call(configuration, name)) throw new Error('Unknown setting: ' + name);
+                    if (!Object.prototype.hasOwnProperty.call(configuration, name)) {
+                        if (builder !== 'hero' || !/^Hero[A-Z][A-Za-z]+$/.test(name)) throw new Error('Unknown setting: ' + name);
+                        legacyStyles[name] = value;
+                        return;
+                    }
                     if (typeof value !== typeof configuration[name] || typeof value === 'number' && !isFinite(value)) throw new Error('Invalid value for ' + name + '.');
                     if (/Color$/.test(name) && !validColor(value) && !(builder === 'details' && /^theme (accent|muted)$/i.test(value.trim()))) throw new Error('Invalid color for ' + name + '.');
                     configuration[name] = value;
                 });
-                if (builder === 'details') {
-                    configuration.AccentColor = accentInput.value;
-                    detailsBuilder.load(configuration);
-                    configuration = detailsBuilder.write({});
-                    dropdownStyleInput.value = configuration.DropdownStyle;
-                    detailsTrailerBackgroundInput.checked = configuration.DetailsTrailerBackgroundEnabled;
-                } else if (builder === 'hero') {
-                    applyHeroConfiguration(configuration);
-                } else {
-                    applyBuilderConfiguration(configuration);
+                if (builder === 'hero' && typeof settings.HeroActionsStylesheet === 'string'
+                    && (Object.prototype.hasOwnProperty.call(legacyStyles, 'HeroButtonCornerStyle') || Object.prototype.hasOwnProperty.call(legacyStyles, 'HeroButtonHeight'))) {
+                    legacyStyles.HeroActionsStylesheet = settings.HeroActionsStylesheet;
                 }
-                updateUnsavedChanges();
+                var request = loadRequest;
+                var dialog = configurationDialog;
+                var conversion = Object.keys(legacyStyles).length ? ApiClient.ajax({
+                    type: 'POST',
+                    url: ApiClient.getUrl('SleekFin/Hero/ConvertStyles'),
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    data: JSON.stringify(legacyStyles)
+                }).then(function (styles) {
+                    if (!Array.isArray(styles) || styles.length !== heroCssFields.length) throw new Error();
+                    return styles;
+                }).catch(function () {
+                    throw new Error('The older hero styling settings could not be imported.');
+                }) : Promise.resolve(null);
+                return conversion.then(function (styles) {
+                    if (!currentLoad(request) || configurationDialog !== dialog) return;
+                    if (styles) {
+                        heroCssFields.forEach(function (name, index) {
+                            if (typeof styles[index] === 'string' && (!Object.prototype.hasOwnProperty.call(settings, name) || Object.prototype.hasOwnProperty.call(legacyStyles, name))) configuration[name] = styles[index];
+                        });
+                    }
+                    if (builder === 'details') {
+                        configuration.AccentColor = accentInput.value;
+                        detailsBuilder.load(configuration);
+                        configuration = detailsBuilder.write({});
+                        dropdownStyleInput.value = configuration.DropdownStyle;
+                        syncSourceDropdown();
+                        detailsTrailerBackgroundInput.checked = configuration.DetailsTrailerBackgroundEnabled;
+                    } else if (builder === 'hero') {
+                        applyHeroConfiguration(configuration);
+                    } else {
+                        applyBuilderConfiguration(configuration);
+                    }
+                    updateUnsavedChanges();
+                });
             }
 
             function openBuilderConfiguration(event) {
@@ -3672,16 +3672,18 @@
                 action.addEventListener('click', function () {
                     error.hidden = true;
                     if (!viewing) {
-                        try {
+                        action.disabled = true;
+                        Promise.resolve().then(function () {
                             var payload;
                             try { payload = JSON.parse(text.value); }
                             catch (parseError) { throw new Error('Enter valid JSON configuration.'); }
-                            applyBuilderShare(builder, payload);
-                            helper.close(dlg);
-                        } catch (failure) {
+                            return applyBuilderShare(builder, payload);
+                        }).then(function () {
+                            if (configurationDialog === dlg) helper.close(dlg);
+                        }).catch(function (failure) {
                             error.textContent = failure.message;
                             error.hidden = false;
-                        }
+                        }).finally(function () { action.disabled = false; });
                         return;
                     }
                     function copied() { if (configurationDialog === dlg) action.textContent = 'Copied'; }
@@ -3713,9 +3715,6 @@
                 var client = ApiClient;
                 if (heroEnabledInput.checked && !contentOrder.length) {
                     Dashboard.alert('Select at least one hero content source.');
-                    return;
-                }
-                if (!validateColors()) {
                     return;
                 }
                 if (detailsBuilder && !detailsBuilder.validate()) return;
@@ -3767,7 +3766,7 @@
             }
 
             function configurationState(contentOrder) {
-                var inputs = Array.prototype.map.call(form.querySelectorAll('input[id^="sleekFin"]:not([id^="sleekFinHeroSource-"]), input[name^="sleekFin"], select[id^="sleekFin"], textarea[id^="sleekFin"]'), function (input) {
+                var inputs = Array.prototype.map.call(form.querySelectorAll('input[id^="sleekFin"], input[name^="sleekFin"], select[id^="sleekFin"]:not(#sleekFinHeroSourceAdd), textarea[id^="sleekFin"]'), function (input) {
                     return [input.id || input.name, input.type === 'checkbox' || input.type === 'radio' ? input.checked : input.value];
                 });
                 return JSON.stringify([inputs, contentOrder || selectedSources(), builderCustomized ? selectedBuilderItems : [], builderCustomized ? hiddenBuilderItems : []]);
@@ -3783,7 +3782,7 @@
                     element.classList.toggle('is-active', element.dataset.sleekfinBuilderPanel === panel);
                 });
                 if (panel === 'home') {
-                    builderStyleEditors.forEach(function (editor) { if (editor.view) editor.view.refresh(); });
+                    styleEditors.forEach(function (editor) { if (editor.view) editor.view.refresh(); });
                     updatePreviewMeasurements();
                 }
                 updateHeroPreview();
@@ -3826,15 +3825,58 @@
 
             Object.keys(heroFields).forEach(function (name) {
                 var input = heroFields[name];
-                input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', updateHeroPreview);
+                input.addEventListener('input', updateHeroPreview);
+                input.addEventListener('invalid', function () { input.closest('details').open = true; });
             });
 
-            sources.addEventListener('change', updateHeroPreview);
+            sources.addEventListener('change', function (event) {
+                if (event.target !== sourceAdd) return;
+                var id = sourceAdd.value;
+                sourceAdd.value = '';
+                var order = selectedSources();
+                if (defaultSourceOrder.indexOf(id) === -1 || order.indexOf(id) !== -1) return;
+                renderSources(order.concat(id));
+                updateHeroPreview();
+                updateUnsavedChanges();
+            }, true);
+            sources.addEventListener('mousedown', function (event) {
+                // The Jellyfin TV picker opens before the browser focuses the select.
+                if (event.target === sourceAdd && !event.button && sourceAdd.getAttribute('is') === 'emby-select') sourceAdd.focus({ preventScroll: true });
+            }, true);
+            sources.addEventListener('click', function (event) {
+                var item = event.target.closest('[data-source]');
+                if (!item) return;
+                if (sourceDrag && sourceDrag.moved && (event.detail || event.pointerType)) {
+                    sourceDrag = null;
+                    return;
+                }
+                renderSources(selectedSources().filter(function (id) { return id !== item.dataset.source; }));
+                sourceAdd.focus({ preventScroll: true });
+                updateHeroPreview();
+                updateUnsavedChanges();
+            });
+            sources.addEventListener('pointerdown', function (event) {
+                var item = event.target.closest('[data-source]');
+                if (event.button !== 0 || !event.isPrimary || !item) return;
+                sourceDrag = { item: item, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+            });
+            sources.addEventListener('lostpointercapture', function (event) {
+                if (event.target === sources) finishSourcePointer(event);
+            });
+            page.addEventListener('pointermove', moveSourcePointer);
+            page.addEventListener('pointerup', finishSourcePointer);
+            page.addEventListener('pointercancel', finishSourcePointer);
             randomizedInput.addEventListener('change', updateHeroPreview);
             heroReset.addEventListener('click', resetHeroDefaults);
             headerReset.addEventListener('click', resetHeaderDefaults);
-            dropdownStyleInput.addEventListener('change', function () { if (detailsBuilder) detailsBuilder.setSharedSetting('dropdownStyle', dropdownStyleInput.value); });
-            detailsTrailerBackgroundInput.addEventListener('change', function () { if (detailsBuilder) detailsBuilder.setSharedSetting('trailerBackgroundEnabled', detailsTrailerBackgroundInput.checked); });
+            dropdownStyleInput.addEventListener('change', function () {
+                if (detailsBuilder) detailsBuilder.setSharedSetting('dropdownStyle', dropdownStyleInput.value);
+                else syncSourceDropdown();
+            });
+            detailsTrailerBackgroundInput.addEventListener('change', function () {
+                if (detailsBuilder) detailsBuilder.setSharedSetting('trailerBackgroundEnabled', detailsTrailerBackgroundInput.checked);
+                else updateHeroPreview();
+            });
             accentInput.addEventListener('input', function () { if (detailsBuilder) detailsBuilder.setAccent(accentInput.value); updateHeroPreview(); });
 
             Array.prototype.forEach.call(form.querySelectorAll('input[name^="sleekFinHeader"]'), function (input) {
@@ -3843,6 +3885,9 @@
 
             builderStyleEditors.forEach(function (editor) {
                 editor.input.addEventListener('input', updatePreviewStyles);
+            });
+            heroStyleEditors.forEach(function (editor) {
+                editor.input.addEventListener('input', updateHeroPreview);
             });
 
             previewBar.addEventListener('dragover', function (event) {
@@ -3926,6 +3971,7 @@
             function showConfigurationPage() {
                 window.addEventListener('sleekfin:header-catalog-changed', handleHeaderCatalogChanged);
                 window.addEventListener('focus', handleProviderRefresh);
+                document.addEventListener('open', prepareJellyfinSourceSheet, true);
                 document.addEventListener('kefinTweaksLoaded', handleHeaderCatalogChanged);
                 document.addEventListener('load', handleKefinHomeConfigLoad, true);
                 document.addEventListener('visibilitychange', handleProviderRefresh);
@@ -3936,6 +3982,7 @@
             function hideConfigurationPage() {
                 window.removeEventListener('sleekfin:header-catalog-changed', handleHeaderCatalogChanged);
                 window.removeEventListener('focus', handleProviderRefresh);
+                document.removeEventListener('open', prepareJellyfinSourceSheet, true);
                 document.removeEventListener('kefinTweaksLoaded', handleHeaderCatalogChanged);
                 document.removeEventListener('load', handleKefinHomeConfigLoad, true);
                 document.removeEventListener('visibilitychange', handleProviderRefresh);

@@ -6,9 +6,16 @@ export function fitHeroPreview(viewport, hero, canFit = () => true) {
     const width = viewport.clientWidth;
     if (!width) return;
     viewport.style.setProperty('--sleekfin-preview-frame-width', `${width}px`);
-    const height = hero.offsetHeight;
+    let height = hero.offsetHeight;
     if (!height) return;
-    const scale = width / hero.offsetWidth;
+    const widthScale = width / hero.offsetWidth;
+    const maxHeight = Number.parseFloat(getComputedStyle(viewport).maxHeight);
+    const scale = Math.min(widthScale, Number.isNaN(maxHeight) ? Infinity : maxHeight / height);
+    // Let the responsive scenes fill the frame even when its height limits the scale.
+    if (scale > 0 && scale < widthScale) {
+      viewport.style.setProperty('--sleekfin-preview-frame-width', `${width / scale}px`);
+      height = hero.offsetHeight;
+    }
     hero.style.setProperty('--sleekfin-preview-scale', scale);
     viewport.style.setProperty('--sleekfin-preview-frame-height', `${height * scale}px`);
   }
@@ -25,13 +32,14 @@ export function fitHeroPreview(viewport, hero, canFit = () => true) {
   if (observer) {
     observer.observe(viewport);
     observer.observe(hero);
-  } else window.addEventListener('resize', queueFit);
+  }
+  window.addEventListener('resize', queueFit);
   return {
     fit,
     destroy() {
       window.cancelAnimationFrame(resizeFrame);
-      if (observer) observer.disconnect();
-      else window.removeEventListener('resize', queueFit);
+      observer?.disconnect();
+      window.removeEventListener('resize', queueFit);
     },
   };
 }

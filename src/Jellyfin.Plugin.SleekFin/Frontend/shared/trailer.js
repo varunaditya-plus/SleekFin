@@ -1,4 +1,4 @@
-import { dom } from '../../shared/runtime.js';
+import { dom } from './runtime.js';
 import { createYoutubePreview, youtubeId } from './youtube.js';
 
 const START_TIMEOUT_MS = 12000;
@@ -51,7 +51,14 @@ function remoteUrl(value) {
   }
 }
 
-export function createTrailerPreview(page, nativeBackdrop, actions) {
+function stopEncoding(encoding) {
+  if (!encoding?.playSessionId) return;
+  const { client, playSessionId } = encoding;
+  // Never stop a foreground transcode that belongs to the same device.
+  client.ajax({ type: 'DELETE', url: client.getUrl('Videos/ActiveEncodings', { deviceId: client.deviceId(), playSessionId }) }).catch(() => console.warn('[SleekFin] Trailer encoding cleanup failed.'));
+}
+
+export function createTrailerPreview(page, backdrop, { className, canPlay, stopOnAction }) {
   let currentItem = null;
   let enabled = false;
   let generation = 0;
@@ -61,6 +68,7 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
   let candidates = [];
   let encoding = null;
   let youtube = null;
+  let resizeObserver = null;
   let settings = null;
 
   function isCurrent(token) {
@@ -69,12 +77,14 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
 
   function pageCanPlayPreview() {
     return document.visibilityState !== 'hidden'
-      && !document.documentElement.classList.contains('sleekfin-details-concealed')
+      && canPlay?.() !== false
       && !Array.from(document.querySelectorAll('audio, video')).some((media) => media !== video && !media.paused && !media.ended)
       && dom.isVisible(page);
   }
 
   function removeLayer() {
+    resizeObserver?.disconnect();
+    resizeObserver = null;
     window.removeEventListener('resize', sizeYoutube);
     youtube?.destroy();
     youtube = null;
@@ -85,12 +95,8 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
     }
     video?.remove();
     video = null;
-    if (encoding) {
-      const { client, playSessionId } = encoding;
-      encoding = null;
-      // Never stop a foreground transcode that belongs to the same device.
-      client.ajax({ type: 'DELETE', url: client.getUrl('Videos/ActiveEncodings', { deviceId: client.deviceId(), playSessionId }) }).catch(() => console.warn('[SleekFin] Trailer encoding cleanup failed.'));
-    }
+    stopEncoding(encoding);
+    encoding = null;
   }
 
   function clearAttempt() {
@@ -118,12 +124,13 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
     window.clearTimeout(attemptTimer);
     attemptTimer = 0;
     video.dataset.playing = 'true';
+    video.dataset.loaded = 'true';
   }
 
   function playVideo(url, token) {
     const element = document.createElement('video');
     video = element;
-    element.className = 'sleekfin-details-trailer';
+    element.className = className;
     element.autoplay = true;
     element.defaultMuted = settings.trailerAudio !== 'Sound';
     element.muted = element.defaultMuted;
@@ -134,7 +141,7 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
     element.addEventListener('playing', () => markPlaying(token));
     element.addEventListener('ended', () => finish(token));
     element.addEventListener('error', () => nextCandidate(token));
-    nativeBackdrop.appendChild(element);
+    backdrop.appendChild(element);
     element.src = url;
     const failed = (error) => {
       if (!isCurrent(token) || element.dataset.playing === 'true') return;
@@ -150,25 +157,34 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
   function playYoutube(id, token) {
     const iframe = document.createElement('iframe');
     video = iframe;
-    iframe.className = 'sleekfin-details-trailer';
+    iframe.className = className;
     iframe.allow = 'autoplay';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=0&controls=0&fs=0&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`;
-    nativeBackdrop.appendChild(iframe);
+    backdrop.appendChild(iframe);
     sizeYoutube();
-    window.addEventListener('resize', sizeYoutube);
+    if (typeof ResizeObserver === 'function') {
+      resizeObserver = new ResizeObserver(sizeYoutube);
+      resizeObserver.observe(backdrop);
+    } else window.addEventListener('resize', sizeYoutube);
     youtube = createYoutubePreview(iframe, { muted: settings.trailerAudio !== 'Sound', loop: settings.trailerEndBehavior === 'Loop', onPlaying: () => markPlaying(token), onEnded: () => finish(token), onError: () => nextCandidate(token) });
   }
 
   function sizeYoutube() {
     if (video?.tagName !== 'IFRAME') return;
-    const bounds = nativeBackdrop.getBoundingClientRect();
-    const fit = settings.backdropFit === 'Contain' ? Math.min : Math.max;
-    const width = Math.ceil(fit(bounds.width, bounds.height * 16 / 9));
+    const { clientWidth, clientHeight } = backdrop;
+    const { objectFit, objectPosition } = window.getComputedStyle(video);
+    // Both CSS properties use the same position grammar, including edge offsets and calc().
+    const position = document.createElement('span').style;
+    position.backgroundPosition = objectPosition;
+    const offset = (axis, remaining, fallback) => (axis || `${fallback}%`).replace(/(-?(?:\d*\.)?\d+(?:e[+-]?\d+)?)%/gi, (_, value) => `${remaining * Number(value) / 100}px`);
+    const fit = objectFit === 'contain' ? Math.min : Math.max;
+    const width = objectFit === 'fill' ? clientWidth : Math.ceil(fit(clientWidth, clientHeight * 16 / 9));
+    const height = objectFit === 'fill' ? clientHeight : width * 9 / 16;
     video.style.width = `${width}px`;
-    video.style.height = `${width * 9 / 16}px`;
-    video.style.left = `${(bounds.width - width) * settings.backdropFocusX / 100}px`;
-    video.style.top = `${(bounds.height - width * 9 / 16) * settings.backdropFocusY / 100}px`;
+    video.style.height = `${height}px`;
+    video.style.left = offset(position.backgroundPositionX, clientWidth - width, settings.backdropFocusX ?? 50);
+    video.style.top = offset(position.backgroundPositionY, clientHeight - height, settings.backdropFocusY ?? 28);
   }
 
   function nextCandidate(token) {
@@ -187,13 +203,16 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
       return;
     }
     trailerSource(candidate.client, candidate.item, candidate.forceTranscode).then((source) => {
-      if (!isCurrent(nextToken)) return;
+      if (!isCurrent(nextToken)) {
+        stopEncoding(source);
+        return;
+      }
       if (!source) {
         nextCandidate(nextToken);
         return;
       }
       if (!source.playSessionId && !candidate.forceTranscode) candidates.unshift({ ...candidate, forceTranscode: true });
-      encoding = source.playSessionId ? source : null;
+      encoding = source;
       playVideo(source.url, nextToken);
     }).catch(() => nextCandidate(nextToken));
   }
@@ -229,8 +248,8 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
   }
 
   function schedule() {
-    if (!enabled || !currentItem) return;
     const token = clearAttempt();
+    if (!currentItem) return;
     candidates = (currentItem.RemoteTrailers || []).map((trailer) => ({ url: remoteUrl(trailer.Url) })).filter((candidate) => candidate.url);
     if (!(Number(currentItem.LocalTrailerCount) > 0) && !candidates.length) return;
     const delay = settings.trailerStartDelaySeconds * 1000;
@@ -243,10 +262,7 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
     const wasEnabled = enabled;
     const playbackChanged = settings && ['trailerStartDelaySeconds', 'trailerAudio', 'trailerEndBehavior'].some((key) => settings[key] !== nextSettings[key]);
     settings = nextSettings;
-    if (itemChanged) {
-      clearAttempt();
-      currentItem = item;
-    }
+    if (itemChanged) currentItem = item;
 
     enabled = settings.trailerBackgroundEnabled === true;
     if (!enabled) {
@@ -259,8 +275,7 @@ export function createTrailerPreview(page, nativeBackdrop, actions) {
   }
 
   function onActionClick(event) {
-    const action = event.target.closest('.btnPlay, .btnReplay, .btnPlayTrailer');
-    if (action && actions.contains(action)) finish(generation);
+    if (stopOnAction(event.target)) finish(generation);
   }
 
   function onMediaPlay(event) {

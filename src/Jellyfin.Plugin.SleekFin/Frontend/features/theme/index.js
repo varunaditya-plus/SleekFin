@@ -58,12 +58,11 @@ function createThemeFeature() {
       if (dropdownsEnabled) {
         document.documentElement.classList.add('sleekfin-menu-ui');
         menus.start();
-        selects.start();
       } else {
         menus.stop();
-        selects.stop();
         document.documentElement.classList.remove('sleekfin-menu-ui');
       }
+      selects.refresh();
     }
     syncEnhancedTheme(active);
     if (!enhancedTimer && !window.JellyfinEnhanced?.initialized && document.querySelector('script[src*="/JellyfinEnhanced/"]')) {
@@ -84,6 +83,7 @@ function createThemeFeature() {
 
     started = true;
     WINDOW_EVENTS.forEach((eventName) => window.addEventListener(eventName, reconcile));
+    selects.start();
     reconcile();
     scroll.start();
   }

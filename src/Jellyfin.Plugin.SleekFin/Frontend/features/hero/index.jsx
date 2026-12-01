@@ -1,6 +1,6 @@
 import { dom, h, render } from '../../shared/runtime.js';
 import { Hero } from './Hero.jsx';
-import { applySettings } from './settings.js';
+import { applyHeroControls, applyHeroStyles } from './settings.js';
 import { loadEntries, loadSettings } from './source.js';
 
 const WINDOW_EVENTS = ['hashchange', 'popstate', 'pageshow'];
@@ -90,7 +90,7 @@ function createRoot(host) {
 function renderHero(root, entries, settings) {
   if (state.mount !== root || !dom.isConnected(root) || !isHomeRoute()) return;
 
-  render(h(Hero, { entries, root, settings }), root);
+  render(h(Hero, { entries, root, settings, canPlayTrailer: isHomeRoute }), root);
   state.readyFrame = window.requestAnimationFrame(() => {
     state.readyFrame = 0;
     if (state.mount === root && dom.isConnected(root)) root.dataset.state = 'ready';
@@ -104,13 +104,15 @@ function mount(host) {
   const root = createRoot(host);
   loadSettings(client)
     .then((settings) => {
-      if (generation !== state.generation || scope !== currentScope() || state.mount !== root || !dom.isConnected(root)) return null;
+      if (generation !== state.generation || scope !== currentScope() || state.mount !== root || !dom.isConnected(root) || !isHomeRoute()) return null;
       state.enabled = settings.enabled;
       if (!settings.enabled) {
+        applyHeroStyles(document.head, []);
         removeMount();
         return null;
       }
-      applySettings(root, settings);
+      applyHeroControls(root, settings);
+      applyHeroStyles(document.head, settings.styles);
       return loadEntries(client, settings).then((entries) => ({ entries, settings }));
     })
     .then((result) => {
@@ -119,12 +121,14 @@ function mount(host) {
         renderHero(root, result.entries, result.settings);
       } else {
         state.failedHost = host;
+        applyHeroStyles(document.head, []);
         removeMount();
       }
     })
     .catch(() => {
       if (generation === state.generation && scope === currentScope()) {
         state.failedHost = host;
+        applyHeroStyles(document.head, []);
         removeMount();
       }
     });
@@ -147,6 +151,7 @@ function reconcile() {
     if (document.documentElement.classList.contains('layout-tv') && state.mount?.dataset.state === 'ready'
       && dom.isConnected(state.mount.closest('#indexPage[data-dom-cache="true"]'))
       && (isHomeRoute() || /^#\/details(?:[?&]|$)/.test(window.location.hash))) return;
+    if (!isHomeRoute()) applyHeroStyles(document.head, []);
     unmount();
     return;
   }
@@ -203,6 +208,7 @@ function stop() {
   state.stopWatching?.();
   state.stopWatching = null;
   window.removeEventListener(SETTINGS_EVENT, reloadSettings);
+  applyHeroStyles(document.head, []);
   unmount();
   finishLoading();
 }

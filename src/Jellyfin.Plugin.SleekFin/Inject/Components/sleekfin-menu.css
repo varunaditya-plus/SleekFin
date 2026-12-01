@@ -292,8 +292,13 @@ html:root .sleekfin-menu-input {
     color: inherit;
     font: inherit;
     min-width: 0;
-    padding: 6px 10px;
+    padding: 6px var(--sleekfin-input-padding-inline);
     width: 100%;
+}
+
+html:root .sleekfin-menu-input:is(select, input:is([type="text"], [type="search"], [type="number"], [type="email"], [type="password"], [type="tel"], [type="url"])) {
+    height: var(--sleekfin-input-height);
+    padding-block: 0;
 }
 
 html:root .sleekfin-menu-separator {

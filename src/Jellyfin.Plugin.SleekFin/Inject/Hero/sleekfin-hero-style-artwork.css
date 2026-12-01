@@ -1,0 +1,31 @@
+.sleekfin-hero-vignette::after {
+    background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.7244) 16%, rgba(0, 0, 0, 0.4739) 32%, rgba(0, 0, 0, 0.2614) 46%, rgba(0, 0, 0, 0.1253) 57%, rgba(0, 0, 0, 0.0436) 64%, transparent 70%); /* Side artwork shading. */
+}
+
+.sleekfin-hero-vignette {
+    background: linear-gradient(#0000 50%, #0000001f 64%, #00000047 76%, #00000075 86%, #000000a3 94%, #000000c7 100%); /* Lower artwork shading. */
+}
+
+.sleekfin-hero-seam {
+    background: linear-gradient(180deg, #0000 0%, #0000001f 20%, #0000004d 42%, #0000008c 65%, #000000cc 84%, #000 100%); /* Fade into the page below. */
+}
+
+.sleekfin-hero-title-box {
+    min-height: 96px; /* Mobile title area height. */
+    width: min(340px, calc(var(--sleekfin-preview-scene-width, 100vw) * 0.7)); /* Mobile title area width. */
+}
+
+.sleekfin-hero-title-logo {
+    height: 96px; /* Mobile logo height. */
+}
+
+@media (min-width: 768px) { /* Styles for desktop */
+    .sleekfin-hero-title-box {
+        min-height: 140px; /* Desktop title area height. */
+        width: 420px; /* Desktop title area width. */
+    }
+
+    .sleekfin-hero-title-logo {
+        height: 140px; /* Desktop logo height. */
+    }
+}

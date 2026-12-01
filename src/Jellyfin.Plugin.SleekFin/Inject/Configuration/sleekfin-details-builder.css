@@ -5,7 +5,11 @@
 .sleekfin-details-builder-preview {
     background: #101010;
     overflow: hidden;
-    position: relative;
+}
+
+.sleekfin-details-builder-sample {
+    /* Leave room for the preview selectors above the hero. */
+    --sleekfin-preview-controls-height: 50px;
 }
 
 .sleekfin-details-builder-selectors {

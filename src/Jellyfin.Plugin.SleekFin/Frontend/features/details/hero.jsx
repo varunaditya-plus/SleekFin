@@ -1,7 +1,7 @@
 import { Facts, h, IconButton, item, dom, render } from '../../shared/runtime.js';
 import { applySettings } from './presentation.js';
 import { DEFAULT_SETTINGS, DETAIL_TYPE_LABELS } from './settings.js';
-import { createTrailerPreview } from './trailer.js';
+import { createTrailerPreview } from '../../shared/trailer.js';
 
 const ARTWORK_FALLBACK_TYPES = ['Trailer', 'Video', 'BoxSet', 'Playlist'];
 
@@ -71,7 +71,11 @@ export function createHero(page, { preview = false } = {}) {
   const factsRoot = stack.querySelector('.sleekfin-details-facts');
   const factsValuesRoot = factsRoot.firstElementChild;
   const lifeFacts = stack.querySelector('.sleekfin-details-life-facts');
-  const trailerPreview = createTrailerPreview(page, nativeBackdrop, actions);
+  const trailerPreview = createTrailerPreview(page, nativeBackdrop, {
+    className: 'sleekfin-details-trailer',
+    canPlay: () => !document.documentElement.classList.contains('sleekfin-details-concealed'),
+    stopOnAction: (target) => actions.contains(target.closest('.btnPlay, .btnReplay, .btnPlayTrailer')),
+  });
   const logo = page.querySelector('.detailLogo');
   const name = page.querySelector('.nameContainer');
   const overview = page.querySelector('.overview');

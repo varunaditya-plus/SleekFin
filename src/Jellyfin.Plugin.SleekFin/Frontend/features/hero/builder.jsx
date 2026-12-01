@@ -1,7 +1,7 @@
 import { dom, h, render } from '../../shared/runtime.js';
 import { fitHeroPreview } from '../../shared/heroPreview.js';
 import { Hero } from './Hero.jsx';
-import { applySettings, normalizeSettings } from './settings.js';
+import { applyHeroControls, applyHeroStyles, normalizeSettings } from './settings.js';
 import { loadEntries } from './source.js';
 
 function mount(viewport) {
@@ -16,6 +16,7 @@ function mount(viewport) {
   });
   const frame = fitHeroPreview(viewport, hero);
   let scope;
+  let includesTrailers = false;
   let entries;
   let settings;
   let active;
@@ -30,18 +31,21 @@ function mount(viewport) {
   }
 
   return {
-    update(configuration, accent, shown) {
+    update(configuration, styles, accent, shown, trailerSettings) {
       const client = window.ApiClient;
       active = shown;
-      settings = normalizeSettings(Object.fromEntries(Object.entries(configuration).map(([key, value]) => [
+      const currentSettings = Object.fromEntries(Object.entries(configuration).map(([key, value]) => [
         key[4].toLowerCase() + key.slice(5), value,
-      ])));
+      ]));
+      settings = normalizeSettings({ ...currentSettings, ...trailerSettings });
       hero.style.setProperty('--sleekfin-accent', accent);
-      applySettings(hero, settings);
+      applyHeroControls(hero, settings);
+      applyHeroStyles(viewport, active ? styles : []);
       const userId = client?.getCurrentUserId?.();
       const next = JSON.stringify([client?.serverId?.(), userId, settings.contentOrder, settings.randomized, settings.slidesShown]);
-      if (active && next !== scope) {
+      if (active && (next !== scope || settings.trailerBackgroundEnabled && !includesTrailers)) {
         scope = next;
+        includesTrailers = settings.trailerBackgroundEnabled;
         entries = undefined;
         const request = ++generation;
         const load = userId ? loadEntries(client, settings) : Promise.resolve([]);

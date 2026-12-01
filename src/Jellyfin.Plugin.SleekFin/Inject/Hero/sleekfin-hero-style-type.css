@@ -1,0 +1,23 @@
+.sleekfin-hero-title {
+    color: #fff; /* Title color. */
+    font-size: 48px; /* Title size. */
+    font-weight: 800; /* Title weight. */
+}
+
+.sleekfin-hero-description {
+    color: rgba(255, 255, 255, 0.88); /* Description color. */
+    font-size: 15px; /* Description size. */
+    font-weight: 400; /* Description weight. */
+}
+
+.sleekfin-hero-facts {
+    color: rgba(255, 255, 255, 0.92); /* Metadata text color. */
+    font-size: 14px; /* Mobile metadata text size. */
+    font-weight: 500; /* Metadata text weight. */
+}
+
+@media (min-width: 768px) { /* Styles for desktop */
+    .sleekfin-hero-facts {
+        font-size: 15px; /* Desktop metadata text size. */
+    }
+}

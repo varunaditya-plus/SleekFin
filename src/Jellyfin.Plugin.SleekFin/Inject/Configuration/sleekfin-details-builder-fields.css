@@ -20,8 +20,8 @@
     box-sizing: border-box;
     cursor: pointer;
     flex: 0 0 42px;
-    height: 44px;
-    padding: 4px;
+    height: var(--sleekfin-input-height);
+    padding: 2px 4px;
     width: 42px;
 }
 

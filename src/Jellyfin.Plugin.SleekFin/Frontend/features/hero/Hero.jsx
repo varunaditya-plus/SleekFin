@@ -1,7 +1,7 @@
 import { h, useEffect, useRef, useState } from '../../shared/runtime.js';
 import { HeroSlide } from './HeroSlide.jsx';
 
-function DeferredSlide({ entry, active, settings, onReady }) {
+function DeferredSlide({ entry, active, settings, canPlayTrailer, onReady }) {
   const [prepared, setPrepared] = useState(null);
   useEffect(() => {
     let mounted = true;
@@ -13,10 +13,10 @@ function DeferredSlide({ entry, active, settings, onReady }) {
   useEffect(() => {
     if (prepared) onReady();
   }, [prepared]);
-  return prepared && <HeroSlide entry={prepared} active={active} settings={settings} />;
+  return prepared && <HeroSlide entry={prepared} active={active} settings={settings} canPlayTrailer={canPlayTrailer} />;
 }
 
-export function Hero({ entries, root, settings }) {
+export function Hero({ entries, root, settings, canPlayTrailer }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const pointerStartX = useRef(null);
   const rotationTimer = useRef(0);
@@ -120,8 +120,8 @@ export function Hero({ entries, root, settings }) {
     const key = entry.play.Id || index;
     const active = index === activeIndex;
     return entry.load
-      ? <DeferredSlide key={key} entry={entry} active={active} settings={settings} onReady={focusPendingButton} />
-      : <HeroSlide key={key} entry={entry} active={active} settings={settings} />;
+      ? <DeferredSlide key={key} entry={entry} active={active} settings={settings} canPlayTrailer={canPlayTrailer} onReady={focusPendingButton} />
+      : <HeroSlide key={key} entry={entry} active={active} settings={settings} canPlayTrailer={canPlayTrailer} />;
   }
 
   if (settings.slidesShown !== -1 || entries.length <= 3) return entries.map(renderSlide);

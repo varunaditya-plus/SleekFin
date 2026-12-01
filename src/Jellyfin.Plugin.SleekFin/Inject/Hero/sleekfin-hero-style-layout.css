@@ -1,0 +1,9 @@
+.sleekfin-hero-content {
+    padding: calc(24px + var(--sleekfin-hero-header-offset, 0px)) var(--sleekfin-page-gutter) 64px; /* Space above, beside, and below the content. */
+}
+
+@media (min-width: 768px) { /* Styles for desktop */
+    .sleekfin-hero-content {
+        padding-bottom: calc(14 * var(--sleekfin-preview-vh, 1vh)); /* Space below the desktop content. */
+    }
+}

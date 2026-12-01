@@ -105,6 +105,20 @@ public sealed class PluginConfiguration : BasePluginConfiguration
 
     public int HeroSlidesShown { get; set; } = HeroConfiguration.DefaultSlidesShown;
 
+    public string HeroTitleTreatment { get; set; } = HeroConfiguration.DefaultTitleTreatment;
+
+    public int HeroAutoRotateSeconds { get; set; } = HeroConfiguration.DefaultAutoRotateSeconds;
+
+    public bool HeroSwipeEnabled { get; set; } = HeroConfiguration.DefaultSwipeEnabled;
+
+    public string? HeroLayoutStylesheet { get; set; }
+
+    public string? HeroArtworkStylesheet { get; set; }
+
+    public string? HeroTypeStylesheet { get; set; }
+
+    public string? HeroActionsStylesheet { get; set; }
+
     public string HeroContentAlignment { get; set; } = HeroConfiguration.DefaultContentAlignment;
 
     public string HeroVerticalAlignment { get; set; } = HeroConfiguration.DefaultVerticalAlignment;
@@ -114,8 +128,6 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public int HeroDesktopHeight { get; set; } = HeroConfiguration.DefaultDesktopHeight;
 
     public int HeroContentMaxWidth { get; set; } = HeroConfiguration.DefaultContentMaxWidth;
-
-    public string HeroTitleTreatment { get; set; } = HeroConfiguration.DefaultTitleTreatment;
 
     public string HeroBackdropFit { get; set; } = HeroConfiguration.DefaultBackdropFit;
 
@@ -141,7 +153,7 @@ public sealed class PluginConfiguration : BasePluginConfiguration
 
     public string HeroTitleColor { get; set; } = HeroConfiguration.DefaultTitleColor;
 
-    public int HeroButtonHeight { get; set; } = HeroConfiguration.DefaultButtonHeight;
+    public int? HeroButtonHeight { get; set; }
 
     public string HeroPrimaryButtonBackgroundColor { get; set; } = HeroConfiguration.DefaultPrimaryButtonBackgroundColor;
 
@@ -153,17 +165,13 @@ public sealed class PluginConfiguration : BasePluginConfiguration
 
     public int HeroSecondaryButtonOpacity { get; set; } = HeroConfiguration.DefaultSecondaryButtonOpacity;
 
-    public string HeroButtonCornerStyle { get; set; } = HeroConfiguration.DefaultButtonCornerStyle;
+    public string? HeroButtonCornerStyle { get; set; }
 
     public string HeroSecondaryButtonTextColor { get; set; } = HeroConfiguration.DefaultSecondaryButtonTextColor;
-
-    public int HeroAutoRotateSeconds { get; set; } = HeroConfiguration.DefaultAutoRotateSeconds;
 
     public string HeroTransitionStyle { get; set; } = HeroConfiguration.DefaultTransitionStyle;
 
     public int HeroTransitionDurationMs { get; set; } = HeroConfiguration.DefaultTransitionDurationMs;
-
-    public bool HeroSwipeEnabled { get; set; } = HeroConfiguration.DefaultSwipeEnabled;
 
     public int HeroVignetteStrength { get; set; } = HeroConfiguration.DefaultVignetteStrength;
 

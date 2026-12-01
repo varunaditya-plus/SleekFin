@@ -1,11 +1,14 @@
 .sleekfin-hero-preview-frame {
+    --sleekfin-preview-target-height: clamp(440px, 73vh, 550px);
+    --sleekfin-preview-fallback-height: min(42vw, var(--sleekfin-preview-target-height));
     --sleekfin-preview-scene-width: max(1280px, var(--sleekfin-preview-frame-width, 0px));
-    /* The default 85vh hero occupies a 21:9 desktop frame. */
-    --sleekfin-preview-vh: calc(var(--sleekfin-preview-scene-width) * 9 / 21 / 85);
+    /* The default 85vh hero maps to the target height. */
+    --sleekfin-preview-vh: calc(var(--sleekfin-preview-target-height) / 85);
     --sleekfin-page-gutter: 96px;
-    aspect-ratio: 21 / 9;
     background: var(--sleekfin-background, #000);
-    height: var(--sleekfin-preview-frame-height, auto);
+    height: var(--sleekfin-preview-frame-height, var(--sleekfin-preview-fallback-height));
+    margin-inline: auto;
+    max-height: max(0px, calc(var(--sleekfin-builder-preview-limit, 100vh) - var(--sleekfin-preview-controls-height, 0px)));
     overflow: hidden;
     overflow: clip;
     position: relative;
@@ -13,20 +16,19 @@
 }
 
 .sleekfin-hero-preview-frame .sleekfin-hero-preview-scene {
-    inset: 0 auto auto 0;
+    inset: 0 auto auto 50%;
     margin: 0 !important;
     position: absolute;
-    transform: scale(var(--sleekfin-preview-scale, 0));
-    transform-origin: top left;
+    transform: translateX(-50%) scale(var(--sleekfin-preview-scale, 0));
+    transform-origin: center top;
     width: var(--sleekfin-preview-scene-width);
 }
 
 .sleekfin-hero-preview-frame[data-mobile="true"] {
+    --sleekfin-preview-fallback-height: 478px;
     --sleekfin-preview-scene-width: 390px;
     --sleekfin-preview-vh: 8.44px;
     --sleekfin-page-gutter: 24px;
-    aspect-ratio: 390 / 717;
-    margin-inline: auto;
     max-width: 260px;
 }
 
@@ -46,8 +48,6 @@
 
 .sleekfin-hero-builder-preview .sleekfin-hero-preview-scene:not([hidden]) {
     display: grid;
-    height: auto;
-    min-height: var(--sleekfin-hero-desktop-height);
 }
 
 .sleekfin-hero-builder-preview .sleekfin-hero-slide {
@@ -57,19 +57,9 @@
 
 @media (max-width: 767px) {
     .sleekfin-hero-builder-preview {
-        --sleekfin-preview-scene-width: 390px;
+        --sleekfin-preview-fallback-height: 394px;
+        --sleekfin-preview-scene-width: max(390px, var(--sleekfin-preview-frame-width, 0px));
         --sleekfin-preview-vh: 8.44px;
         --sleekfin-page-gutter: 24px;
-        aspect-ratio: 390 / 591;
-        margin-inline: auto;
-        max-width: 260px;
-    }
-
-    .sleekfin-hero-builder-preview .sleekfin-hero-preview-scene:not([hidden]) {
-        min-height: var(--sleekfin-hero-mobile-height);
-    }
-
-    .sleekfin-hero-builder-preview .sleekfin-hero-title-box {
-        width: 273px;
     }
 }

@@ -19,7 +19,9 @@ export function createSelectFeature() {
   let session = 0;
 
   function usable(select) {
-    return started && document.documentElement.classList.contains('sleekfin-menu-ui') && select?.tagName === 'SELECT' && !select.multiple && select.size <= 1 && !select.matches(':disabled') && !select.hidden && !select.closest('[data-sleekfin-details-preview], [aria-hidden="true"], [inert]') && isVisible(select);
+    if (!started || select?.tagName !== 'SELECT') return false;
+    const style = select.dataset.sleekfinSelectStyle;
+    return (style ? style === 'SleekFin' : document.documentElement.classList.contains('sleekfin-menu-ui')) && !select.multiple && select.size <= 1 && !select.matches(':disabled') && !select.hidden && !select.closest('[data-sleekfin-details-preview], [aria-hidden="true"], [inert]') && isVisible(select);
   }
 
   function consume(event) {
@@ -211,7 +213,7 @@ export function createSelectFeature() {
       menu.focus({ preventScroll: true });
     }
     syncSelection();
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'inert', 'aria-hidden', 'disabled', 'multiple', 'size', 'selected', 'value', 'label'], childList: true, characterData: true, subtree: true });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'inert', 'aria-hidden', 'disabled', 'multiple', 'size', 'selected', 'value', 'label', 'data-sleekfin-select-style'], childList: true, characterData: true, subtree: true });
     // Assigning select.value does not emit an event or mutate its option attributes.
     timer = window.setInterval(() => {
       if (!usable(select)) close();
@@ -392,5 +394,5 @@ export function createSelectFeature() {
     pointerSelect = null;
   }
 
-  return { start, stop };
+  return { start, stop, refresh() { if (current && !usable(current.select)) close(); } };
 }

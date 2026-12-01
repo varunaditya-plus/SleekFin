@@ -105,10 +105,8 @@
 .sleekfin-user-setting > .sleekfin-input {
     color-scheme: dark;
     font: 500 13px/18px var(--sleekfin-font-family, sans-serif);
-    height: 26px;
     margin: 0;
     max-width: 180px;
-    padding: 0 12px;
 }
 
 .sleekfin-user-setting > .sleekfin-input:focus-within {
@@ -118,10 +116,6 @@
 
 .sleekfin-user-settings-dialog .sleekfin-hero-number-field {
     width: 90px;
-}
-
-.sleekfin-user-setting > .sleekfin-hero-number-field input {
-    padding: 0;
 }
 
 .sleekfin-user-setting .sleekfin-color-swatch input {
