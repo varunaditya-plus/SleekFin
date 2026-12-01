@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Fixed Home hero and Detail page hero UI Builders' previews to live artwork, text, and controls, and fixed any inconsistencies with the previews and live heroes",
+  "changelog": "Added CSS editors to Hero carousel UI Builder, reorganized settings with draggable content sources boxes, added Home trailer backgrounds, made all builder previews sticky, expanded hero previews to fill their panels on wider displays, and standardized input sizing across SleekFin",
   "description": "The ultimate Jellyfin Web revamp, with new elements, styles, plus compatible with the most popular plugins.",
   "guid": "da36c4ef-1d10-4169-8a68-26b194d5301a",
   "name": "SleekFin",
   "overview": "The ultimate Jellyfin Web revamp, with new elements, styles, plus compatible with the most popular plugins.",
   "owner": "varunaditya-plus",
   "targetAbi": "12.0.0.0",
-  "timestamp": "2026-11-30T12:42:04.0000000Z",
-  "version": "1.8.8.0",
+  "timestamp": "2026-12-01T21:01:45.0000000Z",
+  "version": "1.8.9.0",
   "status": "Active",
   "autoUpdate": true,
   "assemblies": [
