@@ -1,4 +1,5 @@
 import { dom } from '../../shared/runtime.js';
+import { kefinHomeCategory } from '../../shared/kefin.js';
 
 export const KEFIN_SOURCE_SELECTOR = '[data-kefin-custom-menu-link], [data-kefin-custom-menu-top-link], [data-kefin-custom-menu-top-right], [data-kefin-custom-user-menu-link], [data-kefintweaks-user-menu-config-button], [data-kefin-custom-menu-more], [data-kefin-desktop-hamburger], .kefin-home-category-btn, .kefin-home-create-section-btn, .kefinTweaks-breadcrumb-element, .btnRecommendations, .btnAdmin';
 export const HEADER_CONTROL_SELECTOR = 'button, a[href], [role="button"], [role="link"], [role="tab"]';
@@ -714,7 +715,7 @@ export function legacyAlias(key, records) {
 export function currentSource(record) {
   if (record.source.hasAttribute('data-kefin-custom-menu-top-right')) return false;
   if (record.key.startsWith('kt:') || kefinKey(record.source)) return record.source.classList.contains('is-active') || record.source.classList.contains('active') || record.source.getAttribute('aria-pressed') === 'true';
-  if (record.key === 'jellyfin:home') return /^#\/(?:home(?:\.html)?)?(?:\?tab=0)?$/.test(window.location.hash.toLowerCase());
+  if (record.key === 'jellyfin:home') return kefinHomeCategory() === 'none' && /^#\/(?:home(?:\.html)?)?(?:\?tab=0)?$/.test(window.location.hash.toLowerCase());
   if (record.key === 'jellyfin:search') return /#?\/search(?:[?/#]|$)/.test((window.location.hash || window.location.pathname).toLowerCase());
   if (record.key === 'jellyfin:favorites') return /[?&]tab=1(?:&|$)/.test((window.location.hash || '').toLowerCase());
   if (record.key.startsWith('sf:')) return new RegExp(`[?&]seerrfintab=${record.key.slice(3)}(?:&|$)`).test((window.location.hash || '').toLowerCase());

@@ -1,0 +1,138 @@
+html.sleekfin-main-ui #kefin-home-category-rail {
+    --theme-primary-color: var(--sleekfin-accent);
+}
+
+html.sleekfin-main-ui #kefin-home-category-rail .kefin-home-category-rail {
+    background: rgba(16, 17, 19, 0.88) !important;
+    backdrop-filter: var(--sleekfin-glass-filter);
+    box-shadow: var(--sleekfin-glass-shadow) !important;
+}
+
+html.sleekfin-main-ui #kefin-home-category-rail .kefin-home-category-btn {
+    color: var(--sleekfin-text);
+    opacity: 1;
+}
+
+html.sleekfin-main-ui #kefin-home-category-rail .kefin-home-category-btn.is-active,
+html.sleekfin-main-ui #kefin-home-category-rail .kefin-home-category-item.is-active .kefin-home-category-btn {
+    background: rgb(var(--sleekfin-accent-channel) / 0.18);
+    color: var(--sleekfin-accent);
+}
+
+html.sleekfin-main-ui .spotlight-section .spotlight-nav-buttons-container {
+    background: var(--sleekfin-surface-raised);
+    border: var(--sleekfin-glass-border);
+    border-radius: 999px;
+}
+
+html.sleekfin-main-ui .spotlight-section .spotlight-dot.active {
+    background-color: var(--sleekfin-accent);
+}
+
+html.sleekfin-main-ui #kefinTweaks-popover-container .kefinTweaks-popover,
+html.sleekfin-main-ui [data-kefin-custom-overflow-menu] .MuiPaper-root {
+    background: var(--sleekfin-surface);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: 12px;
+    box-shadow: var(--sleekfin-glass-shadow);
+    color: var(--sleekfin-text);
+    max-width: calc(100vw - 16px);
+}
+
+html.sleekfin-main-ui [data-kefin-desktop-drawer] .MuiDrawer-paper {
+    background: var(--sleekfin-surface);
+    border-inline-end: 1px solid var(--sleekfin-border);
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui #searchPage:has(#smart-search-wrapper) .searchFieldsInner {
+    max-width: 100%;
+}
+
+html.sleekfin-main-ui #smart-search-wrapper .smart-search-input {
+    min-height: 44px;
+}
+
+html.sleekfin-main-ui #smart-search-wrapper .smart-search-btn,
+html.sleekfin-main-ui .sections.watchlist :is(.watchlist-tabs button, .layout-toggle-btn, .sort-button, .pagination-btn, .stats-range-chip) {
+    background: var(--sleekfin-surface-raised);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: 999px;
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui #smart-search-wrapper .smart-search-btn.active,
+html.sleekfin-main-ui .sections.watchlist :is(.watchlist-tabs button.active, .layout-toggle-btn.active, .pagination-btn.active, .stats-range-chip.is-active) {
+    background: rgb(var(--sleekfin-accent-channel) / 0.18);
+    border-color: rgb(var(--sleekfin-accent-channel) / 0.34);
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui .sections.watchlist {
+    --theme-primary-color: var(--sleekfin-accent);
+}
+
+html.sleekfin-main-ui .sections.watchlist :is(.progress-card, .stat-card, .stats-chart-card, .stats-list-card, .stats-detail-card) {
+    background: var(--sleekfin-surface);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: var(--sleekfin-compact-card-radius);
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui :is(.watchlist-button, .watchlist-icon)[data-active="true"],
+html.sleekfin-main-ui :is(.watchlist-button, .watchlist-icon)[data-active="true"] span {
+    color: var(--sleekfin-accent) !important;
+}
+
+html.sleekfin-main-ui .mus-watch-together-avatar.is-enabled .mus-avatar-circle {
+    color: var(--sleekfin-accent);
+    border-color: var(--sleekfin-accent);
+}
+
+html.sleekfin-main-ui .card .cardOverlayButton-br > [data-sleekfin-kefin-remove] {
+    position: relative !important;
+    inset: auto !important;
+    z-index: auto !important;
+    border-radius: var(--sleekfin-card-button-radius) !important;
+    transform: none !important;
+}
+
+html.sleekfin-main-ui .card:focus-within .cardOverlayButton-br > [data-sleekfin-kefin-remove]:not(:disabled) {
+    opacity: 1 !important;
+}
+
+@media (hover: none) {
+    html.sleekfin-main-ui .card .cardOverlayButton-br > [data-sleekfin-kefin-remove]:not(:disabled) {
+        opacity: 1 !important;
+    }
+}
+
+html.sleekfin-main-ui #kefinTweaksConfigModal .feature-card {
+    background: var(--sleekfin-surface-raised) !important;
+    border: 1px solid var(--sleekfin-border) !important;
+    border-radius: var(--sleekfin-card-radius) !important;
+}
+
+html.sleekfin-main-ui #subtitleSearchResultsDialog .dialog {
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui #subtitleSearchResults .subtitleFeaturePillow {
+    background-color: var(--sleekfin-surface-raised);
+    border-radius: 999px;
+}
+
+html.sleekfin-main-ui .kefin-scrubber-popover {
+    background: var(--sleekfin-surface);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: var(--sleekfin-card-radius);
+    color: var(--sleekfin-text);
+}
+
+html.sleekfin-main-ui .kefin-scrubber-progress-fill {
+    background: var(--sleekfin-accent);
+}
+
+html.sleekfin-main-ui .kefin-custom-page-games {
+    color: var(--sleekfin-text);
+}

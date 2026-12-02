@@ -86,7 +86,7 @@ export function createActions(container, page, initialSettings) {
   container.append(spacer, trigger, overflow);
 
   function observe() {
-    observer.observe(page, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'title', 'disabled', 'data-isfavorite', 'data-played', 'data-sleekfin-can-download', 'data-sleekfin-playlist-empty'] });
+    observer.observe(page, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'title', 'disabled', 'data-active', 'data-isfavorite', 'data-played', 'data-sleekfin-can-download', 'data-sleekfin-playlist-empty'] });
   }
 
   function queue() {
@@ -160,6 +160,7 @@ export function createActions(container, page, initialSettings) {
   function available(record) {
     const { control, unit, id } = record;
     if (control.hidden || unit.hidden) return false;
+    if (id.startsWith('kt:') && control.style.display === 'none') return false;
     if (id === 'download' && container.dataset.sleekfinCanDownload === 'true') return true;
     return !control.classList.contains('hide') && !unit.classList.contains('hide');
   }
@@ -284,7 +285,7 @@ export function createActions(container, page, initialSettings) {
         const index = left.indexOf(record.id);
         const rightIndex = right.indexOf(record.id);
         record.side = index >= 0 || rightIndex < 0 ? 'left' : 'right';
-        const emptyPlayback = emptyPlaylist && ['play', 'replay', 'shuffle'].includes(record.id);
+        const emptyPlayback = emptyPlaylist && ['play', 'replay', 'shuffle', 'kt:playlist-sort', 'kt:playlist-resume'].includes(record.id);
         const configuredHidden = hidden.includes(record.id);
         setAttribute(record.unit, 'data-sleekfin-action-hidden', emptyPlayback || configuredHidden);
         const order = index >= 0 ? index : rightIndex >= 0 ? 10000 + rightIndex : unlisted++;

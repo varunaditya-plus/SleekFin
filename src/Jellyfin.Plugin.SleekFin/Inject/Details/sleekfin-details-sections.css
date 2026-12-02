@@ -38,6 +38,16 @@ html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details].sleekfin-de
     margin: 0 !important;
 }
 
+#itemDetailPage[data-sleekfin-details][data-sleekfin-item-type="Series"]:is(.sleekfin-details-season-posters, :has(.sleekfin-details-episodes[data-state="ready"])) .series-episodes-section,
+#itemDetailPage[data-sleekfin-details][data-sleekfin-item-type="Series"]:has(.series-episodes-section .card) .sleekfin-details-episodes:not([data-state="ready"]) {
+    display: none !important;
+}
+
+#itemDetailPage[data-sleekfin-details].sleekfin-details-season-posters[data-series-episodes-processed="true"] :is(#childrenCollapsible, #listChildrenCollapsible):not(.hide):has(.card[data-type="Season"]),
+#itemDetailPage[data-sleekfin-details].sleekfin-details-season-posters[data-series-episodes-processed="true"] .nextUpSection:not(.hide):has(.card[data-type="Episode"]) {
+    display: block !important;
+}
+
 .sleekfin-details-season-actions {
     margin: 24px 0 0;
 }
@@ -366,7 +376,7 @@ html.layout-tv .sleekfin-details-playlist-items > .listItem:focus > .listItemIma
         opacity: 0;
     }
 
-    #itemDetailPage[data-sleekfin-details] .sleekfin-details-playlist-items > .listItem:not(:is(:hover, :focus-within)) .listItemButton {
+    #itemDetailPage[data-sleekfin-details] .sleekfin-details-playlist-items > .listItem:not(:is(:hover, :focus-within)) :is(.listItemButton, .playlist-play-button) {
         pointer-events: none;
     }
 }
@@ -389,7 +399,7 @@ html.layout-tv .sleekfin-details-playlist-items > .listItem:focus > .listItemIma
     display: none;
 }
 
-#itemDetailPage[data-sleekfin-details] .sleekfin-details-playlist-items .listItemButton.sleekfin-icon-button {
+#itemDetailPage[data-sleekfin-details] .sleekfin-details-playlist-items :is(.listItemButton, .playlist-play-button).sleekfin-icon-button {
     border-radius: var(--sleekfin-card-button-radius);
     height: 32px;
     padding: 0;
@@ -397,7 +407,7 @@ html.layout-tv .sleekfin-details-playlist-items > .listItem:focus > .listItemIma
     width: 32px;
 }
 
-#itemDetailPage[data-sleekfin-details] .sleekfin-details-playlist-items .listItemButton > .material-icons {
+#itemDetailPage[data-sleekfin-details] .sleekfin-details-playlist-items :is(.listItemButton, .playlist-play-button) > .material-icons {
     font-size: 18px;
 }
 

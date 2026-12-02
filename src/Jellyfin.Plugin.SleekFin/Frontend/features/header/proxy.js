@@ -1,6 +1,7 @@
 import { dom, h, render } from '../../shared/runtime.js';
 import { HeaderOverflowDrawer } from './HeaderOverflowDrawer.jsx';
 import { getPopupViewport } from '../../shared/popupPosition.js';
+import { kefinHomeCategory } from '../../shared/kefin.js';
 import { HEADER_CONTROL_SELECTOR, JE_LAUNCHER_SELECTOR, KEFIN_HOME_SELECTOR, LABELS, cloneSourceTemplate, currentSource, discoverHeaderControls, legacyAlias, refreshRecordVisual, sourceDisabled, sourceNativeHidden } from './inventory.js';
 import { isTvLayout, mark, setStyle } from './shared.js';
 
@@ -61,6 +62,10 @@ function renderProxyVisual(record) {
 
 function activateSource(mount, record) {
   if (record.key === 'jellyfin:home') {
+    if (kefinHomeCategory() !== 'none') {
+      document.querySelector('#kefin-home-category-rail .kefin-home-category-btn[data-category-id="none"]')?.click();
+      if (/^#\/(?:home(?:\.html)?)?(?:\?tab=0)?$/i.test(window.location.hash)) return;
+    }
     window.location.hash = '#/';
     return;
   }
@@ -387,6 +392,7 @@ function syncPopupAnchors(mount, activeRecord, activeAnchor) {
       const popover = document.getElementById('kefinTweaks-popover-container');
       setStyle(mount, popover, '--sleekfin-header-breadcrumb-top', `${Math.round(rectangle.top)}px`);
       setStyle(mount, popover, '--sleekfin-header-breadcrumb-bottom', `${Math.round(rectangle.bottom)}px`);
+      setStyle(mount, popover, '--sleekfin-header-breadcrumb-left', `${Math.round(rectangle.left)}px`);
     }
   });
 }

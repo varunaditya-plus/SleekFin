@@ -517,3 +517,7 @@ html.layout-tv .sleekfin-details-episode:focus-within .sleekfin-details-episode-
         display: none;
     }
 }
+.sleekfin-details-next-up {
+    color: var(--sleekfin-accent);
+    font: 600 12px/18px var(--sleekfin-font-family);
+}

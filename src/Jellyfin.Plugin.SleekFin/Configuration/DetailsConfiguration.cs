@@ -127,6 +127,7 @@ internal static class DetailsConfiguration
     private static readonly string[] MobileActionGroupsOptions = ["Inline", "Stack"];
     private static readonly string[] ButtonOverflowOptions = ["Wrap", "More"];
     private static readonly string[] NativeActions = ["play", "replay", "download", "favorite", "trailer", "shuffle", "watched", "info", "more", "splitVersions"];
+    private static readonly string[] KefinActions = ["kt:watchlist", "kt:playlist-sort", "kt:playlist-resume"];
 
     public static void Normalize(PluginConfiguration configuration)
     {
@@ -238,6 +239,7 @@ internal static class DetailsConfiguration
         foreach (string candidate in (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             string? action = NativeActions.FirstOrDefault(native => string.Equals(native, candidate, StringComparison.OrdinalIgnoreCase));
+            action ??= KefinActions.FirstOrDefault(kefin => string.Equals(kefin, candidate, StringComparison.OrdinalIgnoreCase));
             if (action is null && candidate.StartsWith("je:", StringComparison.OrdinalIgnoreCase)
                 && candidate.Length is > 3 and <= 256
                 && candidate.AsSpan(3).ToArray().All(character => char.IsAsciiLetterOrDigit(character) || character is ':' or '-' or '_' or '.' or '%'))

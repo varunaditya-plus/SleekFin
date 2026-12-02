@@ -68,6 +68,7 @@ public static class FrontendAssets
         new("sleekfin-details-dropdown.css", "Details", Feature.Details),
         new("sleekfin-details-track-picker.css", "Details", Feature.Details),
         new("sleekfin-card.css", "Components"),
+        new("sleekfin-kefin-tweaks.css", "KefinTweaks"),
         new("sleekfin-details-boot.js", "Details", Feature.Details, IsBlockingScript: true),
         new("sleekfin-runtime.js", "Build"),
         new("sleekfin-theme.js", "Build"),

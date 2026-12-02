@@ -1,4 +1,5 @@
 import { decorateNativeButton, item as itemHelpers } from '../../shared/runtime.js';
+import { kefinFeatureEnabled } from '../../shared/kefin.js';
 
 const CACHE_KEY = 'sleekfin-details-action-catalog';
 const MEDIA_TYPES = ['Movie', 'Series', 'Season', 'Episode'];
@@ -27,6 +28,11 @@ const PROVIDERS = [
   ['je:spoiler', 'Spoiler Guard', 'je-spoiler-blur-btn', 'blur_on'],
   ['je:report', 'Report issue', 'jellyseerr-report-issue-icon', 'warning'],
   ['je:request-more', 'Request More', 'je-series-request-more-btn', 'download'],
+];
+const KEFIN_ACTIONS = [
+  ['kt:watchlist', 'watchlist-icon', 'watchlist'],
+  ['kt:playlist-sort', 'kt-playlist-sort-btn', 'playlist'],
+  ['kt:playlist-resume', 'kt-playlist-resume-btn', 'playlist'],
 ];
 
 function currentScope() {
@@ -83,6 +89,8 @@ function scopedState() {
 }
 
 export function identifyAction(control) {
+  const kefin = KEFIN_ACTIONS.find((entry) => control.classList.contains(entry[1]));
+  if (kefin) return kefin[0];
   const native = NATIVE.find((entry) => control.classList.contains(entry[2]));
   if (native) return native[0];
   if (control.matches('.arr-tag-link')) return `je:tag:${encodeURIComponent(control.dataset.tag || control.dataset.tagName || control.textContent.trim())}`;
@@ -129,9 +137,9 @@ export function publishActionCatalog(records, mediaType, itemId) {
   records.forEach(({ control, id, available }) => {
     const previous = catalog.get(id);
     const label = actionLabel(control, id);
-    const state = id === 'favorite' ? control.getAttribute('data-isfavorite') === 'true' || control.classList.contains('ratingbutton-withrating') : id === 'watched' ? control.getAttribute('data-played') === 'true' || control.classList.contains('playstatebutton-played') : null;
+    const state = id === 'favorite' ? control.getAttribute('data-isfavorite') === 'true' || control.classList.contains('ratingbutton-withrating') : id === 'watched' ? control.getAttribute('data-played') === 'true' || control.classList.contains('playstatebutton-played') : id === 'kt:watchlist' ? control.dataset.active === 'true' : null;
     const labels = state === null ? previous?.labels : { ...previous?.labels, [String(state)]: label };
-    const entry = { id, label, labels, provider: id.startsWith('je:') ? 'Jellyfin Enhanced' : 'Jellyfin', visual: captureVisual(control, id), itemId: String(itemId || ''), mediaType: mediaType || '', available: Boolean(available) };
+    const entry = { id, label, labels, provider: id.startsWith('je:') ? 'Jellyfin Enhanced' : id.startsWith('kt:') ? 'KefinTweaks' : 'Jellyfin', visual: captureVisual(control, id), itemId: String(itemId || ''), mediaType: mediaType || '', available: Boolean(available) };
     if (JSON.stringify(previous) !== JSON.stringify(entry)) {
       catalog.set(id, entry);
       changed = true;
@@ -244,19 +252,23 @@ export function getActionCatalog(item = null, actionIds = []) {
   return definitions.map((definition) => {
     const entry = captured.get(definition.id);
     const native = NATIVE.some(([id]) => id === definition.id);
+    const kefin = KEFIN_ACTIONS.find(([id]) => id === definition.id);
     const fullSample = item && typeof item === 'object';
     const providerTypes = providerAvailability.get(definition.id) || (definition.id.startsWith('je:tag:') ? providerAvailability.get('je:tag:*') : undefined);
     const providerEnabled = providerTypes ? providerTypes.length > 0 && (!type || providerTypes.includes(type)) : providerAvailable(definition.id, mediaItem);
-    const explicitlyDisabled = providerTypes && !providerEnabled || providerDisabled(definition.id) || !providerMatchesItem(definition.id, mediaItem);
+    const explicitlyDisabled = providerTypes && !providerEnabled || providerDisabled(definition.id) || !providerMatchesItem(definition.id, mediaItem) || (kefin && !kefinFeatureEnabled(kefin[2]));
     const capturedHere = mediaItem?.Id && entry?.itemId === String(mediaItem.Id) && entry.mediaType === type ? entry.available : undefined;
     const preferSample = fullSample && native && !(type === 'BoxSet' && ['play', 'shuffle'].includes(definition.id));
-    const defaultAvailability = definition.id.startsWith('je:') ? providerEnabled : native && nativeAvailable(definition.id, mediaItem);
+    const defaultAvailability = kefin
+      ? Boolean(entry?.available && (!type || entry.mediaType === type) && (definition.id !== 'kt:watchlist' || !mediaItem?.UserData?.Played))
+      : definition.id.startsWith('je:') ? providerEnabled : native && nativeAvailable(definition.id, mediaItem);
     const available = definition.provider !== 'Unavailable action' && !explicitlyDisabled && (preferSample ? defaultAvailability : capturedHere ?? defaultAvailability);
     let label = entry?.label || definition.label;
     if (mediaItem?.UserData) {
       if (definition.id === 'play') label = mediaItem.UserData.PlaybackPositionTicks > 0 ? 'Resume' : 'Play';
       if (definition.id === 'favorite') label = entry?.labels?.[String(Boolean(mediaItem.UserData.IsFavorite))] || (mediaItem.UserData.IsFavorite ? 'Favorite' : 'Add to favorites');
       if (definition.id === 'watched') label = entry?.labels?.[String(Boolean(mediaItem.UserData.Played))] || (mediaItem.UserData.Played ? 'Watched' : 'Mark played');
+      if (definition.id === 'kt:watchlist') label = entry?.labels?.[String(Boolean(mediaItem.UserData.Likes))] || label;
     }
     return { id: definition.id, label, provider: definition.provider, available, visual: entry?.visual };
   });

@@ -150,6 +150,7 @@ html.sleekfin-header-mounted #kefinTweaks-breadcrumbs-wrapper[data-sleekfin-head
 html.sleekfin-header-mounted #kefinTweaks-breadcrumbs-wrapper[data-sleekfin-header-all-proxied="true"] #kefinTweaks-popover-container {
     bottom: auto !important;
     left: 0 !important;
+    pointer-events: none;
     position: fixed !important;
     top: var(--sleekfin-header-breadcrumb-bottom) !important;
     z-index: 1111;
@@ -158,6 +159,14 @@ html.sleekfin-header-mounted #kefinTweaks-breadcrumbs-wrapper[data-sleekfin-head
 html.sleekfin-header-mounted #kefinTweaks-breadcrumbs-wrapper[data-sleekfin-header-all-proxied="true"] #kefinTweaks-popover-container.kefinTweaks-popover-container--above {
     bottom: calc(100vh - var(--sleekfin-header-breadcrumb-top)) !important;
     top: auto !important;
+}
+
+html.sleekfin-header-mounted #kefinTweaks-breadcrumbs-wrapper[data-sleekfin-header-all-proxied="true"] #kefinTweaks-popover-container .kefinTweaks-popover {
+    --sleekfin-breadcrumb-menu-width: min(320px, calc(100vw - 16px));
+    box-sizing: border-box;
+    left: clamp(8px, var(--sleekfin-header-breadcrumb-left, 8px), calc(100vw - var(--sleekfin-breadcrumb-menu-width) - 8px)) !important;
+    pointer-events: auto;
+    width: var(--sleekfin-breadcrumb-menu-width);
 }
 
 html.sleekfin-header-mounted [data-sleekfin-header-bar],

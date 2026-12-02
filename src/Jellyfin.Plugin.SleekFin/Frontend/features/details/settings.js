@@ -175,6 +175,7 @@ function normalizeActions(value, fallback = []) {
     const candidate = String(entry || '').trim();
     let action = NATIVE_ACTIONS.find((native) => native.toLowerCase() === candidate.toLowerCase());
     if (!action && /^je:[a-z\d:_.%\-]{1,253}$/i.test(candidate)) action = `je:${candidate.slice(3)}`;
+    if (!action && /^kt:(?:watchlist|playlist-sort|playlist-resume)$/i.test(candidate)) action = candidate.toLowerCase();
     if (!action && candidate.length <= 256 && /^native:btn[A-Z][A-Za-z0-9]*$/.test(candidate)) action = candidate;
     if (action && !seen.has(action)) {
       seen.add(action);

@@ -2,7 +2,7 @@ import { dom, h, item, Meta, render, SectionHeading, useEffect, useRef } from '.
 import { cardFacts, fitMetadata } from '../media/metadata.jsx';
 import { EpisodeCard } from './episodes.jsx';
 
-const POSTER_TYPES = new Set(['Series', 'Season', 'BoxSet', 'Book', 'Person']);
+const POSTER_TYPES = new Set(['Movie', 'Series', 'Season', 'BoxSet', 'Book', 'Person']);
 const MOVIE_CARD_CLASSES = ['sleekfin-details-playlist-movie', 'card', 'card-hoverable', 'card-withuserdata'];
 const SORT_OPTIONS = { handle: '.listItemImage, .sleekfin-details-episode-action, .sleekfin-details-playlist-movie .cardImageContainer', delayOnTouchOnly: true, delay: 180, touchStartThreshold: 5 };
 
@@ -91,6 +91,7 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
   let sortableTv;
   let nativeSortOptions;
   let items = null;
+  let kefinRows = false;
   let requested = false;
   let destroyed = false;
 
@@ -104,6 +105,26 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
   const resizeObserver = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(fitMovieMetadata) : null;
   resizeObserver?.observe(list);
   if (!resizeObserver) window.addEventListener('resize', fitMovieMetadata);
+  const sortObserver = new MutationObserver(reconcile);
+  sortObserver.observe(list, { attributes: true, attributeFilter: ['data-sort-key'] });
+
+  function playRepeatedEntry(event) {
+    if (!kefinRows || typeof window.apiHelper?.playItem !== 'function') return;
+    const row = event.target.closest('.playlist-play-button')?.closest('.listItem[data-playlistitemid]');
+    if (row?.parentElement !== list) return;
+    const entries = Array.from(list.querySelectorAll(':scope > .listItem[data-playlistitemid]:not(.sortable-fallback)'));
+    const index = entries.indexOf(row);
+    if (index <= 0 || !entries.slice(0, index).some((entry) => entry.dataset.playlistitemid === row.dataset.playlistitemid)) return;
+    
+    // Jellyfin 12 can repeat a media ID, so Kefin's lookup by ID always selects its first occurrence.
+    event.preventDefault();
+    event.stopPropagation();
+    const ids = entries.slice(index, index + 200).map((entry) => entry.dataset.id);
+    const options = row.dataset.positionticks ? { startPositionTicks: row.dataset.positionticks } : {};
+    window.apiHelper.playItem(ids, options).catch(() => console.warn('[SleekFin] Could not play the selected playlist entry.'));
+  }
+
+  list.addEventListener('click', playRepeatedEntry, true);
 
   function fetchItems(options) {
     return client.getJSON(client.getUrl(`Playlists/${playlistId}/Items`, {
@@ -170,16 +191,27 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
   function reconcile() {
     if (!page.contains(list)) return;
     attachFetch();
+    const nativeRows = Boolean(document.querySelector('style[data-kefin-playlist-css]'));
+    if (nativeRows !== kefinRows) {
+      rows.forEach((record, row) => restoreRow(row, record));
+      rows.clear();
+      kefinRows = nativeRows;
+    }
     const tv = document.documentElement.classList.contains('layout-tv');
     if (list.sortable !== sortable || tv !== sortableTv) {
       restoreSortOptions();
       sortable = list.sortable;
       sortableTv = tv;
       const editable = typeof sortable?.option === 'function' && !tv;
-      list.classList.toggle('sleekfin-details-playlist-editable', editable);
-      nativeSortOptions = editable ? Object.fromEntries(Object.keys(SORT_OPTIONS).map((name) => [name, sortable.option(name)])) : null;
+      nativeSortOptions = editable ? Object.fromEntries([...Object.keys(SORT_OPTIONS), 'disabled'].map((name) => [name, sortable.option(name)])) : null;
       if (editable) Object.entries(SORT_OPTIONS).forEach(([name, value]) => sortable.option(name, value));
     }
+    const sorted = kefinRows && list.hasAttribute('data-sort-key') && list.dataset.sortKey !== 'default';
+    if (nativeSortOptions) {
+      const disabled = sorted || nativeSortOptions.disabled;
+      if (sortable.option('disabled') !== disabled) sortable.option('disabled', disabled);
+    }
+    list.classList.toggle('sleekfin-details-playlist-editable', Boolean(nativeSortOptions && !sorted));
     const entries = list.querySelectorAll(':scope > .listItem:not(.sortable-fallback)');
     if (entries.length) {
       if (heading.nextElementSibling !== list) list.before(heading);
@@ -200,7 +232,7 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
     entries.forEach((row) => {
       const mediaItem = items?.get(row.dataset.id);
       let record = rows.get(row);
-      if (row.dataset.type === 'Movie') {
+      if (!kefinRows && row.dataset.type === 'Movie') {
         if (!mediaItem) return;
         if (!record) {
           const playlistControls = row.querySelector(':scope > .listViewUserDataButtons');
@@ -218,7 +250,7 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
         }
         return;
       }
-      if (row.dataset.type === 'Episode') {
+      if (!kefinRows && row.dataset.type === 'Episode') {
         if (!mediaItem) return;
         const restoreFocus = !record && row === document.activeElement;
         if (!record) {
@@ -288,7 +320,8 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
       button.classList.remove(...classes);
       controls.delete(button);
     });
-    list.querySelectorAll(':scope > .listItem:not([data-type="Movie"]) .listViewUserDataButtons > .listItemButton').forEach((button) => {
+    // Kefin inserts its queue handler into the native holder, which must stay attached to the row.
+    list.querySelectorAll(':scope > .listItem .listViewUserDataButtons > :is(.listItemButton, .playlist-play-button)').forEach((button) => {
       if (controls.has(button)) return;
       const classes = ['sleekfin-icon-button', 'sleekfin-control-3d'].filter((name) => !button.classList.contains(name));
       button.classList.add(...classes);
@@ -305,6 +338,8 @@ export function createPlaylist(page, { client, id: playlistId, compactEpisodes, 
       reconcile();
     },
     destroy() {
+      sortObserver.disconnect();
+      list.removeEventListener('click', playRepeatedEntry, true);
       destroyed = true;
       resizeObserver?.disconnect();
       if (!resizeObserver) window.removeEventListener('resize', fitMovieMetadata);

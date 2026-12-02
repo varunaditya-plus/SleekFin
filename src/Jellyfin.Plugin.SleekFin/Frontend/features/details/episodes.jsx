@@ -1,4 +1,5 @@
 import { Fragment, h, Icon, IconButton, item, dom, render, SectionHeading, useEffect, useMemo, useRef, useState } from '../../shared/runtime.js';
+import { kefinFeatureEnabled } from '../../shared/kefin.js';
 import { createDropdown } from './dropdown.js';
 
 function downloadEpisode(client, episode) {
@@ -10,7 +11,7 @@ function downloadEpisode(client, episode) {
   link.remove();
 }
 
-export function EpisodeCard({ client, episode, expanded, moreLabel, playlistControls }) {
+export function EpisodeCard({ client, episode, expanded, moreLabel, nextUpLabel, playlistControls }) {
   const playlist = Boolean(playlistControls);
   const tv = document.documentElement.classList.contains('layout-tv');
   const score = Number(episode.CommunityRating || 0);
@@ -65,6 +66,7 @@ export function EpisodeCard({ client, episode, expanded, moreLabel, playlistCont
         {!playlist && !expanded && number}
         {playlist ? <a class="sleekfin-details-episode-title sleekfin-details-playlist-title cardText itemAction" data-action="link" href={`#/details?id=${encodeURIComponent(episode.Id)}&serverId=${encodeURIComponent(action['data-serverid'] || '')}`}>{title}</a> : <span class="sleekfin-details-episode-title cardText">{title}</span>}
       </span>
+      {nextUpLabel && <span class="sleekfin-details-next-up">{nextUpLabel}</span>}
       <span class="sleekfin-details-episode-overview" ref={overview}>{episode.Overview || ''}</span>
       <span class="sleekfin-details-episode-footer">
         <span>
@@ -116,11 +118,12 @@ function seasonLabel(season) {
   return season.Name || `Season ${season.IndexNumber || ''}`;
 }
 
-function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: configuredDropdownStyle, list, mediaItem, moreLabel, seasons }) {
+function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: configuredDropdownStyle, list, mediaItem, moreLabel, nextUpLabel, seasons }) {
   const dropdownStyle = configuredDropdownStyle === 'Native' && document.documentElement.classList.contains('layout-tv') ? 'Jellyfin' : configuredDropdownStyle;
   const seasonPickerEnabled = dropdownStyle === 'SleekFin';
   const firstSeason = useMemo(() => seasons.filter((season) => Number(season.IndexNumber) > 0)[0] || seasons[0] || null, [seasons]);
   const [episodes, setEpisodes] = useState([]);
+  const [nextUpId, setNextUpId] = useState('');
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [selectedSeasonId, setSelectedSeasonId] = useState(firstSeason?.Id || '');
@@ -130,6 +133,7 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
   const [refresh, setRefresh] = useState(0);
   const [rowScroll, setRowScroll] = useState({ overflow: false, previous: false, next: false });
   const requestGeneration = useRef(0);
+  const seasonChosen = useRef(false);
   const searchInput = useRef(null);
   const seasonSelect = useRef(null);
   const seasonDropdown = useRef(null);
@@ -137,6 +141,29 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
   const selectedSeasonIndex = Math.max(0, seasons.map((season) => String(season.Id)).indexOf(String(selectedSeasonId)));
   const selectedSeason = seasons[selectedSeasonIndex];
   const selectedSeasonLabel = selectedSeason ? seasonLabel(selectedSeason) : 'Seasons';
+
+  function chooseSeason(id) {
+    seasonChosen.current = true;
+    setSelectedSeasonId(id);
+  }
+  
+  useEffect(() => {
+    if (mediaItem.Type !== 'Series' || !kefinFeatureEnabled('flattenSingleSeasonShows')) return undefined;
+    let active = true;
+    client.getNextUpEpisodes({ SeriesId: mediaItem.Id, UserId: client.getCurrentUserId(), Limit: 1 })
+      .then(({ Items }) => {
+        const next = Items?.[0];
+        if (!active || !next) return;
+        setNextUpId(next.Id);
+        if (!seasonChosen.current && seasons.some(({ Id }) => Id === next.SeasonId)) setSelectedSeasonId(next.SeasonId);
+      })
+      .catch(() => { /* The first season stays available if Next Up cannot load. */ });
+    return () => { active = false; };
+  }, [client, mediaItem.Id, seasons]);
+
+  useEffect(() => {
+    if (status !== 'loading') list.parentElement?.setAttribute('data-state', status === 'ready' && episodes.length ? 'ready' : 'empty');
+  }, [episodes, list, status]);
 
   useEffect(() => {
     // Native item menus request a container refresh after editing or deleting an episode.
@@ -177,7 +204,7 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
       });
 
       select.value = selectedSeasonId;
-      select.addEventListener('change', () => setSelectedSeasonId(select.value));
+      select.addEventListener('change', () => chooseSeason(select.value));
       root.appendChild(select);
       window.CustomElements?.upgradeSubtree?.(root);
       jellyfinSeasonSelect.current = select;
@@ -195,7 +222,7 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
       trigger,
       options: seasons.map((season) => ({ value: season.Id, label: seasonLabel(season) })),
       value: selectedSeasonId,
-      onSelect: (option) => setSelectedSeasonId(option.value),
+      onSelect: (option) => chooseSeason(option.value),
     });
     seasonDropdown.current = dropdown;
     return () => {
@@ -263,7 +290,7 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
     render(
       <Fragment>
         {visibleEpisodes.map((episode) => (
-          <EpisodeCard client={client} episode={episode} expanded={view === 'grid' && !compactEpisodeGridCardsEnabled} moreLabel={moreLabel} key={episode.Id} />
+          <EpisodeCard client={client} episode={episode} expanded={view === 'grid' && !compactEpisodeGridCardsEnabled} moreLabel={moreLabel} nextUpLabel={episode.Id === nextUpId ? nextUpLabel : ''} key={episode.Id} />
         ))}
       </Fragment>,
       list,
@@ -289,7 +316,7 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
       resizeObserver?.disconnect();
       if (!resizeObserver) window.removeEventListener('resize', updateScroll);
     };
-  }, [client, compactEpisodeGridCardsEnabled, list, moreLabel, view, visibleEpisodes]);
+  }, [client, compactEpisodeGridCardsEnabled, list, moreLabel, nextUpId, nextUpLabel, view, visibleEpisodes]);
 
   const subtitle = status === 'loading' ? 'Loading episodes' : status === 'error' ? 'Episodes unavailable' : `${visibleEpisodes.length}${visibleEpisodes.length === 1 ? ' episode' : ' episodes'}`;
   const scrollButtonClass = `emby-scrollbuttons-button paper-icon-button-light${document.documentElement.classList.contains('layout-tv') || document.body?.classList.contains('layout-tv') ? ' show-focus' : ''}`;
@@ -304,7 +331,7 @@ function Episodes({ client, compactEpisodeGridCardsEnabled, dropdownStyle: confi
       </span>
     ) : (
       <span class="sleekfin-details-season-select" ref={seasonSelect} data-dropdown-style={dropdownStyle}>
-        {dropdownStyle === 'Native' && <select class="sleekfin-details-season-native" value={selectedSeasonId} onChange={(event) => setSelectedSeasonId(event.currentTarget.value)}>
+        {dropdownStyle === 'Native' && <select class="sleekfin-details-season-native" value={selectedSeasonId} onChange={(event) => chooseSeason(event.currentTarget.value)}>
           {seasons.map((season) => (
             <option value={season.Id} key={season.Id}>
               {seasonLabel(season)}
@@ -375,7 +402,7 @@ export function createEpisodes(page, mediaItem, seasons, dropdownStyle, compactE
   const secondary = page.querySelector('.detailPageSecondaryContainer');
   if (!client || !wrapper || !secondary) return null;
 
-  const section = dom.element('<section class="sleekfin-details-episodes"><div class="sleekfin-details-episodes-header"></div></section>');
+  const section = dom.element('<section class="sleekfin-details-episodes" data-state="loading"><div class="sleekfin-details-episodes-header"></div></section>');
   const header = section.firstElementChild;
   if (document.documentElement.classList.contains('layout-tv')) header.classList.add('focuscontainer-x');
   const list = document.createElement('div', 'emby-itemscontainer');
@@ -387,7 +414,8 @@ export function createEpisodes(page, mediaItem, seasons, dropdownStyle, compactE
   let destroyed = false;
   let returnEpisode = null;
   const moreLabel = page.querySelector('.btnMoreCommands')?.title || '';
-  render(<Episodes client={client} compactEpisodeGridCardsEnabled={compactEpisodeGridCardsEnabled} dropdownStyle={dropdownStyle} list={list} mediaItem={mediaItem} moreLabel={moreLabel} seasons={seasons} />, header);
+  const nextUpLabel = page.querySelector('.nextUpSection .sectionTitle')?.textContent.trim() || 'Next Up';
+  render(<Episodes client={client} compactEpisodeGridCardsEnabled={compactEpisodeGridCardsEnabled} dropdownStyle={dropdownStyle} list={list} mediaItem={mediaItem} moreLabel={moreLabel} nextUpLabel={nextUpLabel} seasons={seasons} />, header);
   wrapper.insertBefore(section, secondary);
   window.CustomElements?.upgradeAll?.(section, true);
   page.classList.add('sleekfin-details-has-episodes');

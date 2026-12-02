@@ -70,6 +70,7 @@ export function createHero(page, { preview = false } = {}) {
   const episodeHeading = dom.element('<h3 class="itemName"></h3>');
   const factsRoot = stack.querySelector('.sleekfin-details-facts');
   const factsValuesRoot = factsRoot.firstElementChild;
+  const nativeFacts = page.querySelector('.itemMiscInfo-primary');
   const lifeFacts = stack.querySelector('.sleekfin-details-life-facts');
   const trailerPreview = createTrailerPreview(page, nativeBackdrop, {
     className: 'sleekfin-details-trailer',
@@ -175,6 +176,17 @@ export function createHero(page, { preview = false } = {}) {
   }
 
   function sync() {
+    if (nativeFacts) {
+      const displayed = new Set();
+      Array.from(nativeFacts.children).forEach((fact) => {
+        const text = fact.lastElementChild?.textContent.trim() || fact.textContent.trim();
+        const seriesTime = nativeFacts.matches('[data-series-info], [data-season-info]') && /^Ends at /i.test(text);
+        const progress = (page.dataset.kefinCollectionPage === 'true' || nativeFacts.hasAttribute('data-played-item-count')) && /^\d+ (?:un)?(?:watched|played|read)$|^\d+ (?:in)?complete$/i.test(text);
+        const show = settings.showRuntime && (seriesTime || progress) && !displayed.has(text);
+        if (show) displayed.add(text);
+        fact.toggleAttribute('data-sleekfin-kefin-fact', show);
+      });
+    }
     if (!preview) {
       const header = document.documentElement.classList.contains('sleekfin-header-mounted') ? Array.from(document.querySelectorAll('[data-sleekfin-header]')).find(dom.isVisible) : null;
       const menu = header?.querySelector('.mainDrawerButton, svg[data-testid="MenuIcon"]')?.closest('button');
@@ -202,7 +214,7 @@ export function createHero(page, { preview = false } = {}) {
   page.addEventListener('click', onHeroClick);
   move(logo, title);
   move(name, title);
-  move(page.querySelector('.itemMiscInfo-primary'), factsRoot);
+  move(nativeFacts, factsRoot);
   move(overview, stack);
   move(page.querySelector('.overview-controls'), stack);
   move(actions, stack);
@@ -226,6 +238,7 @@ export function createHero(page, { preview = false } = {}) {
       render(null, backRoot);
       backRoot.remove();
       render(null, factsValuesRoot);
+      nativeFacts?.querySelectorAll('[data-sleekfin-kefin-fact]').forEach((fact) => fact.removeAttribute('data-sleekfin-kefin-fact'));
       restoreMoved();
       hero.remove();
       artwork.remove();

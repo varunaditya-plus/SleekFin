@@ -3,7 +3,8 @@ import { cleanupInactiveMetadata, cleanupMetadata, renderMetadata } from './meta
 
 const MAIN_ROOT_CLASS = 'sleekfin-main-ui';
 const ROOT_CLASS = 'sleekfin-media-mounted';
-const PAGE_SELECTOR = '#indexPage, #moviesPage, #tvshowsPage, #tvRecommendedPage';
+const PAGE_SELECTOR = '#indexPage, #moviesPage, #tvshowsPage, #tvRecommendedPage, #smart-search-results, .sections.watchlist';
+const KEFIN_REMOVE = '[data-sleekfin-kefin-remove]';
 const features = (window.SleekFinFeatures = window.SleekFinFeatures || {});
 
 features.media?.stop?.();
@@ -86,6 +87,12 @@ function reconcile() {
   if (state.stopped || !document.documentElement.classList.contains(ROOT_CLASS)) return;
 
   syncUser();
+  document.querySelectorAll(`.card[data-type] .remove-continue-button:not(${KEFIN_REMOVE})`).forEach((button) => {
+    const group = button.closest('.cardOverlayContainer')?.querySelector(':scope > .cardOverlayButton-br:not(button)');
+    if (!group || !dom.isVisible(button.closest('.card'))) return;
+    button.setAttribute('data-sleekfin-kefin-remove', 'true');
+    group.appendChild(button);
+  });
   const activeCards = new Set();
   const missing = [];
   document.querySelectorAll(PAGE_SELECTOR).forEach((page) => {
@@ -112,6 +119,10 @@ function deactivate() {
   state.timer = 0;
   document.documentElement.classList.remove(ROOT_CLASS);
   cleanupMetadata(document);
+  document.querySelectorAll(KEFIN_REMOVE).forEach((button) => {
+    button.removeAttribute('data-sleekfin-kefin-remove');
+    button.parentElement.before(button);
+  });
   resetData();
 }
 

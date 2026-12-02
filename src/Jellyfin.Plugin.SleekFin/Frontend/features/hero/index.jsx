@@ -1,4 +1,5 @@
 import { dom, h, render } from '../../shared/runtime.js';
+import { kefinHomeCategory } from '../../shared/kefin.js';
 import { Hero } from './Hero.jsx';
 import { applyHeroControls, applyHeroStyles } from './settings.js';
 import { loadEntries, loadSettings } from './source.js';
@@ -18,6 +19,7 @@ const state = {
   generation: 0,
   loadingTimer: 0,
   mount: null,
+  observedHost: null,
   readyFrame: 0,
   reconcileTimer: 0,
   scope: '',
@@ -25,10 +27,15 @@ const state = {
   stopWatching: null,
 };
 
+const hostObserver = new MutationObserver((changes) => {
+  if (changes.some(({ oldValue, target }) => oldValue !== target.getAttribute('data-category'))) scheduleReconcile();
+});
+
 function finishLoading() {
   window.clearTimeout(state.loadingTimer);
   state.loadingTimer = 0;
-  document.documentElement.classList.remove(ROOT_BOOT_LOADING_CLASS, ROOT_LOADING_CLASS);
+  const classes = document.documentElement.classList;
+  if (classes.contains(ROOT_BOOT_LOADING_CLASS) || classes.contains(ROOT_LOADING_CLASS)) classes.remove(ROOT_BOOT_LOADING_CLASS, ROOT_LOADING_CLASS);
 }
 
 function prepareLoading() {
@@ -56,6 +63,30 @@ function isHomeRoute() {
 function findHost() {
   if (!isHomeRoute()) return null;
   return Array.from(document.querySelectorAll('#indexPage #homeTab.is-active .sections')).find(dom.isVisible) || null;
+}
+
+function kefinOwnsHero(host) {
+  if (!host?.matches('.homeSectionsContainer')) return false;
+  if (kefinHomeCategory(host) !== 'none') return true;
+  
+  const fullSpotlight = '.spotlight-section[data-size="full"]';
+  if (!host.querySelector(`:scope > ${fullSpotlight}`)) return false;
+  let leadingSection = null;
+  for (const section of host.children) {
+    if (section.hasAttribute('data-section-id') && (!leadingSection || Number(section.style.order) < Number(leadingSection.style.order)) && dom.isVisible(section)) leadingSection = section;
+  }
+  return Boolean(leadingSection?.matches(fullSpotlight));
+}
+
+function watchHost(host) {
+  if (state.observedHost === host) return;
+  hostObserver.disconnect();
+  state.observedHost = host;
+  if (host) hostObserver.observe(host, { attributes: true, attributeFilter: ['data-category'], attributeOldValue: true });
+}
+
+function canShowHero(host) {
+  return isHomeRoute() && !kefinOwnsHero(host);
 }
 
 function removeMount() {
@@ -87,10 +118,10 @@ function createRoot(host) {
   return root;
 }
 
-function renderHero(root, entries, settings) {
-  if (state.mount !== root || !dom.isConnected(root) || !isHomeRoute()) return;
+function renderHero(root, host, entries, settings) {
+  if (state.mount !== root || !dom.isConnected(root) || !canShowHero(host)) return;
 
-  render(h(Hero, { entries, root, settings, canPlayTrailer: isHomeRoute }), root);
+  render(h(Hero, { entries, root, settings, canPlayTrailer: () => canShowHero(host) }), root);
   state.readyFrame = window.requestAnimationFrame(() => {
     state.readyFrame = 0;
     if (state.mount === root && dom.isConnected(root)) root.dataset.state = 'ready';
@@ -104,7 +135,7 @@ function mount(host) {
   const root = createRoot(host);
   loadSettings(client)
     .then((settings) => {
-      if (generation !== state.generation || scope !== currentScope() || state.mount !== root || !dom.isConnected(root) || !isHomeRoute()) return null;
+      if (generation !== state.generation || scope !== currentScope() || state.mount !== root || !dom.isConnected(root) || !canShowHero(host)) return null;
       state.enabled = settings.enabled;
       if (!settings.enabled) {
         applyHeroStyles(document.head, []);
@@ -118,7 +149,7 @@ function mount(host) {
     .then((result) => {
       if (!result || generation !== state.generation || scope !== currentScope()) return;
       if (result.entries.length) {
-        renderHero(root, result.entries, result.settings);
+        renderHero(root, host, result.entries, result.settings);
       } else {
         state.failedHost = host;
         applyHeroStyles(document.head, []);
@@ -145,13 +176,15 @@ function reconcile() {
   }
 
   const host = findHost();
-  if (!host) {
+  watchHost(host);
+  const blocked = kefinOwnsHero(host);
+  if (!host || blocked) {
     document.documentElement.classList.remove(ROOT_MOUNTED_CLASS);
     // Jellyfin 12 restores the exact focused node from its cached Home page.
-    if (document.documentElement.classList.contains('layout-tv') && state.mount?.dataset.state === 'ready'
+    if (!blocked && document.documentElement.classList.contains('layout-tv') && state.mount?.dataset.state === 'ready'
       && dom.isConnected(state.mount.closest('#indexPage[data-dom-cache="true"]'))
       && (isHomeRoute() || /^#\/details(?:[?&]|$)/.test(window.location.hash))) return;
-    if (!isHomeRoute()) applyHeroStyles(document.head, []);
+    if (blocked || !isHomeRoute()) applyHeroStyles(document.head, []);
     unmount();
     return;
   }
@@ -171,11 +204,11 @@ function reconcile() {
 }
 
 function scheduleReconcile() {
-  const home = isHomeRoute();
-  const loading = home && state.enabled !== false && !dom.isConnected(state.mount) && (!state.failedHost || state.failedHost !== findHost());
+  if (state.reconcileTimer) return;
+  const host = findHost();
+  const loading = canShowHero(host) && state.enabled !== false && !dom.isConnected(state.mount) && (!state.failedHost || state.failedHost !== host);
   if (!loading) finishLoading();
   else prepareLoading();
-  if (state.reconcileTimer) return;
   state.reconcileTimer = window.setTimeout(() => {
     state.reconcileTimer = 0;
     reconcile();
@@ -207,6 +240,7 @@ function stop() {
   state.reconcileTimer = 0;
   state.stopWatching?.();
   state.stopWatching = null;
+  watchHost(null);
   window.removeEventListener(SETTINGS_EVENT, reloadSettings);
   applyHeroStyles(document.head, []);
   unmount();

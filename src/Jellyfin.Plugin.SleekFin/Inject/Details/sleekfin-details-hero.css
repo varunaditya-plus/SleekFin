@@ -391,7 +391,8 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
 }
 
 /* JE does language updates and deduplication inside the native primary container. */
-.sleekfin-details-facts .itemMiscInfo-primary > :not(.mediaInfoItem-audioLanguage) {
+.sleekfin-details-facts .itemMiscInfo-primary > :not(.mediaInfoItem-audioLanguage, [data-sleekfin-kefin-fact]),
+.sleekfin-details-facts .kt-season-info[data-sleekfin-kefin-fact] > :not(:last-child) {
     display: none !important;
 }
 
@@ -440,14 +441,15 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
 [data-sleekfin-details-show-title="false"] :is(.sleekfin-details-title, .sleekfin-details-child-title),
 [data-sleekfin-details-show-parent-title="false"] .sleekfin-details-child-title .parentName,
 [data-sleekfin-details-original-title-mode="Hide"] .sleekfin-details-hero .originalTitle,
-[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts .itemMiscInfo-primary,
+[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts .mediaInfoItem-audioLanguage,
 [data-sleekfin-details-show-description="false"] .sleekfin-details-stack > .overview,
-.sleekfin-details-facts .itemMiscInfo-primary:not(:has(> .mediaInfoItem-audioLanguage)),
-.sleekfin-details-facts:not(:has(.sleekfin-fact, .itemMiscInfo-primary:not(.hide) > .mediaInfoItem-audioLanguage)) {
+.sleekfin-details-facts .itemMiscInfo-primary:not(:has(> :is(.mediaInfoItem-audioLanguage, [data-sleekfin-kefin-fact]))),
+.sleekfin-details-facts:not(:has(.sleekfin-fact, .itemMiscInfo-primary:not(.hide) > :is(.mediaInfoItem-audioLanguage, [data-sleekfin-kefin-fact]))) {
     display: none !important;
 }
 
-[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts:not(:has(.sleekfin-fact)) {
+[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts:not(:has(.sleekfin-fact, [data-sleekfin-kefin-fact])),
+[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts .itemMiscInfo-primary:not(:has(> [data-sleekfin-kefin-fact])) {
     display: none;
 }
 
