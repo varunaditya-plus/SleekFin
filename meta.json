@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Fixed KefinTweaks compatibility and features like episodes on series page, playlist ux, remove continue, watchlist and enhanced search",
+  "changelog": "Reused and restyled native Jellyfin and KefinTweaks UI across menus, dropdowns, Details Info, playlist cards, episode browsers, default headers, and hero facts, with aligned pickers, consistent episode badges, and Material Icons",
   "description": "The ultimate Jellyfin Web revamp, with new elements, styles, plus compatible with the most popular plugins.",
   "guid": "da36c4ef-1d10-4169-8a68-26b194d5301a",
   "name": "SleekFin",
   "overview": "The ultimate Jellyfin Web revamp, with new elements, styles, plus compatible with the most popular plugins.",
   "owner": "varunaditya-plus",
   "targetAbi": "12.0.0.0",
-  "timestamp": "2026-12-02T12:11:01.0000000Z",
-  "version": "1.8.9.1",
+  "timestamp": "2026-12-03T11:59:53.0000000Z",
+  "version": "1.9.0.0",
   "status": "Active",
   "autoUpdate": true,
   "assemblies": [
