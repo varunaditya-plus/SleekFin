@@ -322,6 +322,7 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     justify-content: var(--sleekfin-details-content-align, flex-start);
     line-height: 1.29;
     margin-top: var(--sleekfin-details-title-metadata-spacing, 16px);
+    max-width: 100%;
     row-gap: 3px;
 }
 
@@ -346,66 +347,102 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
     display: none;
 }
 
-.sleekfin-details-facts .sleekfin-fact-group,
-.sleekfin-details-facts .itemMiscInfo-primary {
-    align-items: center;
-    display: inline-flex;
-    max-width: 100%;
-    min-width: 0;
+.sleekfin-details-fact-values,
+.sleekfin-details-facts .itemMiscInfo-primary:not(.hide, [hidden]),
+.sleekfin-details-facts .kt-season-info:not(.hide, [hidden]) {
+    display: contents !important;
+    font: inherit;
 }
 
-.sleekfin-details-genre {
-    color: var(--sleekfin-details-genres-color, currentColor);
+/* Jellyfin and its plugins still own the primary row and its children. */
+.sleekfin-details-facts .itemMiscInfo-primary > :not(.kt-season-info, [data-sleekfin-details-fact]),
+.sleekfin-details-facts .kt-season-info > :not([data-sleekfin-details-fact]),
+.sleekfin-details-facts:not(:has([data-sleekfin-details-fact])) {
+    display: none !important;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact] {
+    --sleekfin-fact-leading-gap: 8px;
+    --sleekfin-fact-separator-space: calc(var(--sleekfin-fact-leading-gap) + 8px + 0.35em);
+    align-items: center;
+    display: inline-flex;
+    gap: 4px;
+    justify-content: flex-start;
+    margin: 0 !important;
+    margin-inline-start: var(--sleekfin-fact-separator-space) !important;
+    max-width: calc(100% - var(--sleekfin-fact-separator-space));
     min-width: 0;
+    order: 7;
+    position: relative;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact-gap="start"] {
+    --sleekfin-fact-separator-space: 0px;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact-gap="genres"] {
+    --sleekfin-fact-leading-gap: var(--sleekfin-details-metadata-genres-spacing, 7px);
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact-gap]:not([data-sleekfin-details-fact-gap="start"])::before {
+    color: rgba(255, 255, 255, 0.42);
+    content: '·';
+    font-size: var(--sleekfin-details-metadata-size, 14px);
+    inset-inline-start: calc(-8px - 0.35em);
+    line-height: 1;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+[data-sleekfin-details-fact-separator="None"] .sleekfin-details-facts [data-sleekfin-details-fact-gap]::before {
+    visibility: hidden;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact="rating"] {
+    color: var(--sleekfin-text);
+    order: 0;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact="rating"] :is(.sleekfin-icon, .starIcon) {
+    color: var(--sleekfin-details-rating-color, var(--sleekfin-accent));
+    font-size: 13px;
+    margin: 0;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact="year"] {
+    order: 1;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact="type"] {
+    order: 2;
+}
+
+.sleekfin-details-facts [data-sleekfin-details-fact="genre"] {
+    color: var(--sleekfin-details-genres-color, currentColor);
+    order: 3;
     overflow-wrap: anywhere;
 }
 
-.sleekfin-details-fact-values > :not(:has(> .sleekfin-details-genre)) + :has(> .sleekfin-details-genre) > .sleekfin-fact-dot {
-    margin-inline-start: var(--sleekfin-details-metadata-genres-spacing, 7px);
+.sleekfin-details-facts [data-sleekfin-details-fact="count"] {
+    order: 4;
 }
 
-.sleekfin-details-score {
-    color: var(--sleekfin-text);
+.sleekfin-details-facts [data-sleekfin-details-fact="runtime"] {
+    order: 5;
 }
 
-.sleekfin-details-score .sleekfin-icon {
-    color: var(--sleekfin-details-rating-color, var(--sleekfin-accent));
+.sleekfin-details-facts [data-sleekfin-details-fact="certification"] {
+    order: 6;
 }
 
-.sleekfin-details-certification {
+.sleekfin-details-facts [data-sleekfin-details-fact="certification"].mediaInfoOfficialRating,
+.sleekfin-details-facts [data-sleekfin-details-fact="certification"] > .sleekfin-fact {
     border: 1px solid rgba(255, 255, 255, 0.42);
     border-radius: 4px;
     font-size: 0.79em;
     line-height: 1.64;
     padding: 0 5px;
-}
-
-.sleekfin-details-fact-values {
-    display: contents;
-}
-
-.sleekfin-details-facts .itemMiscInfo-primary {
-    flex-wrap: nowrap;
-    font: inherit;
-    margin: 0 !important;
-}
-
-/* JE does language updates and deduplication inside the native primary container. */
-.sleekfin-details-facts .itemMiscInfo-primary > :not(.mediaInfoItem-audioLanguage, [data-sleekfin-kefin-fact]),
-.sleekfin-details-facts .kt-season-info[data-sleekfin-kefin-fact] > :not(:last-child) {
-    display: none !important;
-}
-
-.sleekfin-details-fact-values:not(:empty) + .itemMiscInfo-primary::before {
-    color: rgba(255, 255, 255, 0.42);
-    content: '·';
-    margin: 0 8px;
-}
-
-.sleekfin-details-facts .mediaInfoItem-audioLanguage {
-    margin: 0;
-    max-width: 100%;
-    min-width: 0;
 }
 
 .sleekfin-details-facts .audio-languages-container {
@@ -441,21 +478,8 @@ html.sleekfin-details-mounted.sleekfin-header-mounted [data-sleekfin-header-menu
 [data-sleekfin-details-show-title="false"] :is(.sleekfin-details-title, .sleekfin-details-child-title),
 [data-sleekfin-details-show-parent-title="false"] .sleekfin-details-child-title .parentName,
 [data-sleekfin-details-original-title-mode="Hide"] .sleekfin-details-hero .originalTitle,
-[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts .mediaInfoItem-audioLanguage,
-[data-sleekfin-details-show-description="false"] .sleekfin-details-stack > .overview,
-.sleekfin-details-facts .itemMiscInfo-primary:not(:has(> :is(.mediaInfoItem-audioLanguage, [data-sleekfin-kefin-fact]))),
-.sleekfin-details-facts:not(:has(.sleekfin-fact, .itemMiscInfo-primary:not(.hide) > :is(.mediaInfoItem-audioLanguage, [data-sleekfin-kefin-fact]))) {
+[data-sleekfin-details-show-description="false"] .sleekfin-details-stack > .overview {
     display: none !important;
-}
-
-[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts:not(:has(.sleekfin-fact, [data-sleekfin-kefin-fact])),
-[data-sleekfin-details-show-audio-languages="false"] .sleekfin-details-facts .itemMiscInfo-primary:not(:has(> [data-sleekfin-kefin-fact])) {
-    display: none;
-}
-
-[data-sleekfin-details-fact-separator="None"] .sleekfin-details-facts .sleekfin-fact-dot,
-[data-sleekfin-details-fact-separator="None"] .sleekfin-details-facts .itemMiscInfo-primary::before {
-    visibility: hidden;
 }
 
 @media (max-width: 767px) {

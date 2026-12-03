@@ -101,21 +101,25 @@ export function createBrandController(isActive) {
     removeFallback();
   }
 
-  function updateOverlap(mount) {
+  function updateOverlap(mount, barBounds = mount.proxy?.getBoundingClientRect()) {
     const element = mount.brand || state.fallback;
     if (!element) return;
 
     mark(mount, element, 'data-sleekfin-header-overlap-hidden', 'false');
-    if (!mount.proxy || (window.innerWidth >= 1100 && mount.proxy.getAttribute('data-sleekfin-header-overflow-active') !== 'true' && !document.documentElement.classList.contains('sleekfin-details-mounted'))) return;
+    if (!barBounds || (mount.proxy && window.innerWidth >= 1100 && mount.proxy.getAttribute('data-sleekfin-header-overflow-active') !== 'true' && !document.documentElement.classList.contains('sleekfin-details-mounted'))) return;
 
     const brandBounds = element.getBoundingClientRect();
-    const barBounds = mount.proxy.getBoundingClientRect();
-    const overlaps = brandBounds.width > 0 && barBounds.width > 0 && brandBounds.left < barBounds.right && brandBounds.right > barBounds.left && brandBounds.top < barBounds.bottom && brandBounds.bottom > barBounds.top;
+    const overlaps = brandBounds.width > 0 && barBounds.right > barBounds.left && brandBounds.left < barBounds.right && brandBounds.right > barBounds.left && brandBounds.top < barBounds.bottom && brandBounds.bottom > barBounds.top;
     mark(mount, element, 'data-sleekfin-header-overlap-hidden', overlaps ? 'true' : 'false');
   }
 
   function updateOffset(mount) {
-    mark(mount, mount.brand || state.fallback, 'data-sleekfin-header-menu-offset', dom.isVisible(mount.menu) ? 'true' : 'false');
+    const element = mount.brand || state.fallback;
+    if (!element) return;
+    const menu = dom.isVisible(mount.menu) ? mount.menu.getBoundingClientRect() : null;
+    const side = !menu ? '' : menu.left + menu.width / 2 < document.documentElement.clientWidth / 2 ? 'left' : 'right';
+    mark(mount, element, 'data-sleekfin-header-menu-offset', menu ? 'true' : 'false');
+    mark(mount, element, 'data-sleekfin-header-menu-side', side);
   }
 
   return { ensureFallback, removeFallback, resetServer, updateOffset, updateOverlap, useNative };

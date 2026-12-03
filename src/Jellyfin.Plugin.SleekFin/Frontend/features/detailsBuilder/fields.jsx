@@ -1,5 +1,6 @@
 import { h } from '../../shared/runtime.js';
 import { DEFAULT_SETTINGS, SETTING_DEFINITIONS } from '../details/settings.js';
+import { upgradeNativeSelect } from '../theme/selects.js';
 
 const DEFINITIONS = {};
 SETTING_DEFINITIONS.forEach((definition) => { DEFINITIONS[definition.key] = definition; });
@@ -124,7 +125,7 @@ function ValueField({ definition, value, colorFallback, onChange }) {
     validateField(event.currentTarget, definition);
     onChange(definition.key, event.currentTarget.value);
   };
-  if (definition.type === 'weight') return <select id={id} class="sleekfin-input sleekfin-hero-setting-control" data-sleekfin-details-field={definition.key} value={value} onChange={change} onInvalid={revealField}>{[100, 200, 300, 400, 500, 600, 700, 800, 900].map((weight) => <option value={weight} key={weight}>{weight}</option>)}</select>;
+  if (definition.type === 'weight') return <select ref={upgradeNativeSelect} id={id} class="sleekfin-input sleekfin-hero-setting-control emby-select" data-sleekfin-details-field={definition.key} value={value} onChange={change} onInvalid={revealField}>{[100, 200, 300, 400, 500, 600, 700, 800, 900].map((weight) => <option value={weight} key={weight}>{weight}</option>)}</select>;
   if (definition.type === 'integer' || definition.type === 'number') return <div class="sleekfin-input sleekfin-hero-number-field sleekfin-hero-setting-control"><input id={id} type="number" data-sleekfin-details-field={definition.key} min={definition.min} max={definition.max} step={definition.type === 'number' ? 'any' : '1'} required value={value} onInput={change} onInvalid={revealField} /></div>;
   if (definition.type === 'color') return <div class="sleekfin-details-builder-color sleekfin-hero-setting-control"><input id={id} class="sleekfin-input" type="text" data-sleekfin-details-field={definition.key} required value={value} ref={(input) => { if (input) validateField(input, definition); }} onInput={change} onInvalid={revealField} /><input class="sleekfin-details-builder-color-picker" type="color" value={colorHex(value, colorFallback)} onInput={(event) => onChange(definition.key, event.currentTarget.value)} /></div>;
   return <input id={id} class="sleekfin-input sleekfin-hero-setting-control" type="text" data-sleekfin-details-field={definition.key} required value={value} ref={(input) => { if (input) validateField(input, definition); }} onInput={change} onInvalid={revealField} />;

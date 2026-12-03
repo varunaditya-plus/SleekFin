@@ -191,7 +191,7 @@ function reloadSettings() {
 }
 
 function applyDetailsSettings(settings) {
-  const episodesChanged = state.settings.compactEpisodeGridCardsEnabled !== settings.compactEpisodeGridCardsEnabled || state.settings.dropdownStyle !== settings.dropdownStyle;
+  const episodesChanged = state.settings.compactEpisodeGridCardsEnabled !== settings.compactEpisodeGridCardsEnabled || (state.item?.Type === 'Series' && state.settings.dropdownStyle !== settings.dropdownStyle);
   state.settings = settings;
   if (!state.mount) return;
   const seasonPosters = state.item.Type === 'Series' && settings.seasonPostersEnabled;
@@ -204,17 +204,20 @@ function applyDetailsSettings(settings) {
     state.mount.episodes.destroy();
     state.mount.episodes = null;
   }
-  if (!seasonPosters && !state.mount.episodes && ['Series', 'Season', 'Episode'].includes(state.item.Type) && state.seasons.length) {
-    state.mount.episodes = createEpisodes(state.page, state.item, state.seasons, settings.dropdownStyle, settings.compactEpisodeGridCardsEnabled);
-  }
+  if (!state.mount.episodes) state.mount.episodes = mountEpisodeBrowser();
+}
+
+function mountEpisodeBrowser() {
+  const { item: mediaItem, page, seasons, settings, currentServerId } = state;
+  if (!['Series', 'Season', 'Episode'].includes(mediaItem.Type) || (mediaItem.Type === 'Series' && settings.seasonPostersEnabled)) return null;
+  const client = routeClient(currentServerId);
+  return client ? createEpisodes(page, client, mediaItem, seasons, settings.dropdownStyle, settings.compactEpisodeGridCardsEnabled) : null;
 }
 
 function loadSeasons(client, userId, mediaItem, settingsPromise) {
   if (mediaItem.Type === 'Series') {
     return Promise.all([client.getSeasons(mediaItem.Id, { userId }), settingsPromise]).then(([seasons]) => seasons);
   }
-  if (mediaItem.Type === 'Season') return Promise.resolve({ Items: [mediaItem] });
-  if (mediaItem.Type === 'Episode' && mediaItem.SeasonId) return client.getItem(userId, mediaItem.SeasonId).then((season) => ({ Items: [season] }));
   return Promise.resolve({ Items: [] });
 }
 
@@ -236,7 +239,7 @@ function destroyMount() {
 
 function mount() {
   if (!state.page || !state.item || !SUPPORTED_TYPES.includes(state.item.Type)) return;
-  const hero = createHero(state.page);
+  const hero = createHero(state.page, { routeItemId: state.currentId });
   if (!hero) {
     // Jellyfin's template does not expose the nodes the hero is built from, so keep its page and wait
     // for the outgoing detail page to hide before revealing it.
@@ -250,7 +253,6 @@ function mount() {
   const mediaItem = state.item;
   const playlistOptions = mediaItem.Type === 'Playlist' ? {
     client: routeClient(state.currentServerId),
-    id: mediaItem.Id,
     compactEpisodes: state.settings.compactEpisodeGridCardsEnabled,
     onFacts: (count, runTimeTicks) => hero.setPlaylistFacts(mediaItem, count, runTimeTicks),
   } : null;
@@ -260,7 +262,7 @@ function mount() {
     if (!state.item?.MediaSources?.some((source) => source.Id === id)) return;
     if ((id !== state.item?.Id || state.loadingId) && id !== state.loadingId) load(id, state.currentServerId, state.page.querySelector('.selectSource'));
   });
-  const episodes = !seasonPosters && ['Series', 'Season', 'Episode'].includes(state.item.Type) && state.seasons.length ? createEpisodes(state.page, state.item, state.seasons, state.settings.dropdownStyle, state.settings.compactEpisodeGridCardsEnabled) : null;
+  const episodes = mountEpisodeBrowser();
 
   state.mount = {
     actions,
@@ -329,9 +331,7 @@ function load(id, serverId, sourceSelect = null) {
             const seasonPosters = state.item.Type === 'Series' && state.settings.seasonPostersEnabled;
             state.page.classList.toggle('sleekfin-details-season-posters', seasonPosters);
             state.mount.hero.render(state.item, state.seasons, state.settings);
-            if (!seasonPosters && !state.mount.episodes && ['Series', 'Season', 'Episode'].includes(state.item.Type) && state.seasons.length) {
-              state.mount.episodes = createEpisodes(state.page, state.item, state.seasons, state.settings.dropdownStyle, state.settings.compactEpisodeGridCardsEnabled);
-            }
+            state.mount.episodes?.updateSeasons(state.seasons);
           }
           scheduleReconcile();
         })
@@ -527,6 +527,7 @@ function reconcile() {
   state.mount.hero.sync();
   state.mount.actions.reconcile();
   state.mount.sections.reconcile(state.seasons);
+  state.mount.episodes?.reconcile();
   state.mount.similar.render();
   state.mount.trackPickers.reconcile();
 }

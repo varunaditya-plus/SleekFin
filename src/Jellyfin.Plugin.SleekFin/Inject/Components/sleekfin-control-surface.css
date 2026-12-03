@@ -1,4 +1,5 @@
 .sleekfin-control-3d,
+.sleekfin-native-episode[data-sleekfin-episode-number]::after,
 html.sleekfin-main-ui .card[data-type] :is(button.cardOverlayButton, button.je-hide-btn) {
     -webkit-backdrop-filter: var(--sleekfin-glass-filter);
     backdrop-filter: var(--sleekfin-glass-filter);

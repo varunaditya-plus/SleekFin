@@ -1,10 +1,10 @@
 import { dom } from '../../shared/runtime.js';
 import { createBrandController } from './FallbackBrand.jsx';
-import { HEADER_SOURCE_ROOT_SELECTOR, KEFIN_HOME_SELECTOR, KEFIN_SOURCE_SELECTOR, MODERN_USER_MENU_SELECTOR, appRoute, catalogDescriptors, catalogSignature, chromeSignature, cloneCatalogTemplate, cloneChromeTemplate, discoverHeaderChrome, discoverHeaderControls, isDashboardRoute, setHeaderUserViews, sourceDisabled } from './inventory.js';
+import { HEADER_SOURCE_ROOT_SELECTOR, KEFIN_HOME_SELECTOR, KEFIN_SOURCE_SELECTOR, MODERN_USER_MENU_SELECTOR, appRoute, catalogDescriptors, catalogSignature, chromeSignature, cloneCatalogTemplate, cloneChromeTemplate, discoverHeaderChrome, discoverHeaderControls, isDashboardRoute, setHeaderUserViews, sourceDisabled, sourceNativeHidden } from './inventory.js';
 import { createLegacyAdapter } from './legacy.js';
 import { createModernAdapter } from './modern.js';
 import { DEFAULT_SETTINGS, isItemId, normalizeSettings } from './settings.js';
-import { findSurface, layoutMode, measureHeaderStyles, setStyle } from './shared.js';
+import { findSurface, layoutMode, mark, measureHeaderStyles, setStyle } from './shared.js';
 
 const ROOT_BOOT_LOADING_CLASS = 'sleekfin-header-boot-loading';
 const ROOT_CLASSES = ['sleekfin-header-mounted', 'sleekfin-header-theme'];
@@ -62,6 +62,11 @@ function readSourceCache(storage, key, scope) {
   }
 }
 
+function menuNeedsOtherLayout(menu) {
+  const mode = layoutMode();
+  return (menu?.kind === 'modern' && mode === 'desktop') || (menu?.kind === 'kefin-desktop' && mode === 'compact');
+}
+
 function cachedHeaderSources(scope = currentScope()) {
   const catalog = new Map();
   const chrome = {};
@@ -96,7 +101,7 @@ function cachedHeaderSources(scope = currentScope()) {
       const template = sourceTemplate(record?.template);
       if (template) chrome[part] = { kind: record.kind || '', label: record.label || '', template };
     });
-    if (layoutMode() === 'desktop' && chrome.menu?.kind === 'modern') delete chrome.menu;
+    if (menuNeedsOtherLayout(chrome.menu)) delete chrome.menu;
   }
   return { catalog: [...catalog.values()], chrome, scopeKey: scope.key };
 }
@@ -144,6 +149,7 @@ function createHeaderFeature() {
     catalogSignature: catalogSignature(cached.catalog),
     chrome: cached.chrome,
     chromeSignature: chromeSignature(cached.chrome),
+    defaultOverflow: null,
     loadingTimer: 0,
     mount: null,
     publicSettings: PUBLIC_SETTINGS,
@@ -181,17 +187,6 @@ function createHeaderFeature() {
 
   function notifyCatalogChanged() {
     if (typeof window.CustomEvent === 'function') window.dispatchEvent(new CustomEvent('sleekfin:header-catalog-changed'));
-  }
-
-  function clearStaleDashboardMenu() {
-    if (!isDashboardRoute() || layoutMode() === 'compact' || state.chrome.menu?.kind !== 'modern') return;
-
-    const nextChrome = { ...state.chrome };
-    delete nextChrome.menu;
-    state.chrome = nextChrome;
-    state.chromeSignature = chromeSignature(nextChrome);
-    cacheHeaderSources(state.catalog, state.chrome);
-    notifyCatalogChanged();
   }
 
   function hydrateHeaderSourceCache(force = false) {
@@ -315,9 +310,10 @@ function createHeaderFeature() {
   }
 
   function captureHeaderSources(surface, dashboard = false) {
-    if ((!surface && !dashboard) || !currentScope().key) return;
+    if ((!surface && !dashboard) || !currentScope().key) return [];
 
-    let records = discoverHeaderControls(surface);
+    const sources = discoverHeaderControls(surface);
+    let records = sources;
     records.forEach((record) => {
       if (sourceDisabled(record.source)) record.nativeHidden = true;
     });
@@ -357,7 +353,7 @@ function createHeaderFeature() {
       const retained = state.catalog
         .filter((record) => !liveKeys.has(record.key))
         .map((record) => ({ ...record, current: false, inline: false, nativeHidden: record.dashboard || record.remembered ? undefined : true }));
-      records.push(...retained);
+      records = records.concat(retained);
     }
     const catalog = records.slice(0, MAX_CATALOG_ITEMS);
     const signature = catalogSignature(catalog);
@@ -381,7 +377,10 @@ function createHeaderFeature() {
 
     const discoveredChrome = discoverHeaderChrome(surface);
     const nextChrome = { ...state.chrome, ...discoveredChrome };
-    if (!discoveredChrome.menu && surface?.kind === 'modern' && layoutMode() === 'desktop') delete nextChrome.menu;
+    if (dashboard) {
+      const customized = state.settings.itemOrder.length || state.settings.hiddenItems.length;
+      if (menuNeedsOtherLayout(nextChrome.menu) || (customized && nextChrome.menu?.kind === 'kefin-desktop')) delete nextChrome.menu;
+    } else if (!discoveredChrome.menu && surface?.kind === 'modern' && layoutMode() === 'desktop') delete nextChrome.menu;
     const nextChromeSignature = chromeSignature(nextChrome);
     if (nextChromeSignature !== state.chromeSignature) {
       state.chrome = nextChrome;
@@ -393,6 +392,7 @@ function createHeaderFeature() {
       cacheHeaderSources(state.catalog, state.chrome, !dashboard);
       notifyCatalogChanged();
     }
+    return sources;
   }
 
   function cleanupMount() {
@@ -404,8 +404,51 @@ function createHeaderFeature() {
 
   function unmount() {
     cleanupMount();
+    state.defaultOverflow = null;
     brand.removeFallback();
     document.documentElement.classList.remove(...ROOT_CLASSES);
+  }
+
+  function headerFitSignature(header, sources) {
+    // Measure membership and labels independently of proxy hiding and live icon badges.
+    const items = sources.filter(({ fallback, separate, source }) => !fallback && !separate && header.contains(source) && !sourceNativeHidden(source));
+    return JSON.stringify(items.map(({ key, label, template }) => [key, template.dataset.sleekfinHeaderSourceVisual === 'icon-only' ? '' : label]).sort());
+  }
+
+  function checkNativeOverflow(mount, width, route, sources) {
+    const tabs = mount.header.dataset.sleekfinHeaderNativeHomeTabs === 'true' ? mount.nav.querySelector('.tabs-viewmenubar') : null;
+    const slider = tabs?.querySelector('.emby-tabs-slider');
+    const tabsVisible = dom.isVisible(tabs);
+    const tabsBounds = tabsVisible && mount.nav.getBoundingClientRect();
+    const tabsClipped = tabsVisible && slider?.scrollWidth > tabs.clientWidth + 1;
+    const bounds = Array.from(mount.toolbar.querySelectorAll('[data-sleekfin-header-native-item]')).filter((source) => source !== mount.menu && dom.isVisible(source)).map((source) => source.getBoundingClientRect());
+    const left = Math.min(...bounds.map((rect) => rect.left));
+    const right = Math.max(...bounds.map((rect) => rect.right));
+    const top = Math.min(...bounds.map((rect) => rect.top));
+    const bottom = Math.max(...bounds.map((rect) => rect.bottom));
+    const area = (mount.dock || mount.cluster)?.getBoundingClientRect();
+    const combined = tabsVisible && mount.layoutMode === 'desktop';
+    const pillWidth = combined ? tabsBounds.width + area.width : 0;
+    const toolbarStyle = combined && getComputedStyle(mount.toolbar);
+    const gutter = toolbarStyle ? parseFloat(toolbarStyle.paddingLeft) + parseFloat(toolbarStyle.paddingRight) : 0;
+    const drawerReserve = combined && dom.isVisible(mount.menu) ? mount.menu.getBoundingClientRect().width + 8 : 0;
+    const controlsClipped = combined ? pillWidth > width - gutter - drawerReserve + 1 : left < Math.max(0, area?.left ?? 0) - 1 || right > Math.min(width, area?.right ?? width) + 1;
+    if (tabsClipped || controlsClipped) {
+      state.defaultOverflow = { header: mount.header, mode: mount.layoutMode, route, width, signature: headerFitSignature(mount.header, sources) };
+      scheduleReconcile();
+      return;
+    }
+    if (mount.kind === 'legacy') mark(mount, mount.toolbar, 'data-sleekfin-header-measured', combined ? 'true' : 'false');
+    if (combined) {
+      setStyle(mount, mount.header, '--sleekfin-header-drawer-reserve', `${drawerReserve}px`);
+      setStyle(mount, mount.header, '--sleekfin-header-tabs-width', `${tabsBounds.width}px`);
+      setStyle(mount, mount.header, '--sleekfin-header-pill-width', `${pillWidth}px`);
+      const nav = mount.nav.getBoundingClientRect();
+      const cluster = mount.cluster.getBoundingClientRect();
+      mount.updateBrandOverlap({ left: Math.min(nav.left, cluster.left), right: Math.max(nav.right, cluster.right), top: nav.top, bottom: nav.bottom });
+      return;
+    }
+    mount.updateBrandOverlap(bounds.length ? { left: Math.max(0, left - 4), right: Math.min(width, right + 4), top, bottom } : null);
   }
 
   function reconcile() {
@@ -423,7 +466,7 @@ function createHeaderFeature() {
     }
     const surface = findSurface();
     watchSourceChanges(surface);
-    captureHeaderSources(surface);
+    const sources = captureHeaderSources(surface);
     if (!state.settings.enabled) {
       unmount();
       if (state.settingsResolved) finishLoading();
@@ -437,20 +480,26 @@ function createHeaderFeature() {
     }
 
     const adapter = adapters[surface.kind];
-    if (!state.mount || state.mount.kind !== surface.kind || adapter.needsReplacement(state.mount, surface, state.settings)) {
+    const width = document.documentElement.clientWidth;
+    const route = appRoute();
+    const overflow = state.defaultOverflow;
+    if (overflow && (overflow.header !== surface.header || overflow.mode !== layoutMode() || overflow.width !== width || overflow.route !== route || overflow.signature !== headerFitSignature(surface.header, sources))) state.defaultOverflow = null;
+    const nativeHeader = !state.defaultOverflow && !state.settings.itemOrder.length && !state.settings.hiddenItems.length;
+    if (!state.mount || state.mount.kind !== surface.kind || state.mount.nativeHeader !== nativeHeader || adapter.needsReplacement(state.mount, surface, state.settings)) {
       cleanupMount();
       brand.removeFallback();
-      state.mount = adapter.mount(surface.header, state.settings);
+      state.mount = adapter.mount(surface.header, state.settings, nativeHeader);
       document.documentElement.classList.add(...ROOT_CLASSES);
       finishLoading();
     }
     const mount = state.mount;
     const root = document.documentElement;
-    const bar = mount.layoutMode === 'compact' ? mount.proxy : mount.cluster || mount.proxy;
+    const bar = mount.nativeHeader ? mount.cluster || mount.toolbar : mount.layoutMode === 'compact' ? mount.proxy : mount.cluster || mount.proxy;
     measureHeaderStyles(mount.toolbar,
       mount.header.querySelector('[data-sleekfin-header-identity]') || document.querySelector('.sleekfin-header-fallback-brand'),
       bar, (name, value) => setStyle(mount, root, name, value));
-    adapter.refresh(mount);
+    adapter.refresh(mount, sources);
+    if (mount.nativeHeader) checkNativeOverflow(mount, width, route, sources);
     captureHeaderSources(surface);
   }
 
@@ -460,7 +509,7 @@ function createHeaderFeature() {
     const roots = [...new Set([surface?.header, isDashboardRoute() ? dashboardLegacyHeader() : null, ...external.filter((source) => !external.some((parent) => parent !== source && parent.contains(source)))])].filter(Boolean);
     roots.forEach((root) => state.sourceObserver.observe(root, { attributes: true, attributeOldValue: true, characterData: true, childList: true, subtree: true }));
     state.sourceObserver.observe(document.head, { attributes: true, attributeFilter: ['href', 'disabled', 'media'], attributeOldValue: true, childList: true, characterData: true, subtree: true });
-    [document.documentElement, document.body].forEach((root) => state.sourceObserver.observe(root, { attributes: true, attributeFilter: ['class', 'data-active-page'], attributeOldValue: true }));
+    [document.documentElement, document.body].forEach((root) => state.sourceObserver.observe(root, { attributes: true, attributeFilter: ['class', 'data-active-page', 'dir'], attributeOldValue: true }));
   }
 
   function scheduleReconcile() {
@@ -512,6 +561,7 @@ function createHeaderFeature() {
         state.publicSettings = normalizeSettings({ enabled: normalized.enabled });
         state.settingsResolved = true;
         state.settingsRetryDelay = 1000;
+        state.defaultOverflow = null;
         state.settings = normalized;
         scheduleReconcile();
       })
@@ -527,7 +577,6 @@ function createHeaderFeature() {
 
   function watchHeader(event) {
     const scopeChanged = syncServerScope();
-    clearStaleDashboardMenu();
     if (isExcludedRoute()) {
       unmount();
       finishLoading();

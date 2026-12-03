@@ -51,7 +51,7 @@ html.sleekfin-main-ui .dialog:not(.actionSheet, .je-launcher-panel).dialog-fulls
     }
 }
 
-html.sleekfin-main-ui :is(.dialogBackdrop, .MuiBackdrop-root, .je-hidden-management-overlay, .je-hide-confirm-overlay, .je-bm-library-modal-overlay, .je-bm-player-modal-overlay, .jellyseerr-season-modal, .je-more-info-modal, #streaming-settings-modal):not(.sleekfin-menu-backdrop, .MuiBackdrop-invisible) {
+html.sleekfin-main-ui :is(.dialogBackdrop, .MuiBackdrop-root, .je-hidden-management-overlay, .je-hide-confirm-overlay, .je-bm-library-modal-overlay, .je-bm-player-modal-overlay, .jellyseerr-season-modal, .je-more-info-modal, #streaming-settings-modal):not(.sleekfin-select-backdrop, .MuiBackdrop-invisible, :where(.sleekfin-menu-ui) .sleekfin-action-sheet-backdrop) {
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
     background-color: rgba(0, 0, 0, 0.65) !important;

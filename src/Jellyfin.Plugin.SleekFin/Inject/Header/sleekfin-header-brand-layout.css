@@ -47,9 +47,8 @@ html.sleekfin-header-mounted[data-sleekfin-header-brand-position="left"] .sleekf
     transform: none;
 }
 
-html.sleekfin-header-mounted[data-sleekfin-header-brand-position="left"] [data-sleekfin-header-menu-offset="true"] {
+html.sleekfin-header-mounted[data-sleekfin-header-brand-position="left"] [data-sleekfin-header-menu-side="left"] {
     left: calc(var(--sleekfin-page-gutter) + 56px) !important;
-    max-width: calc(32vw - 56px);
 }
 
 html.sleekfin-header-mounted[data-sleekfin-header-brand-position="center"] [data-sleekfin-header-brand],
@@ -64,6 +63,15 @@ html.sleekfin-header-mounted[data-sleekfin-header-brand-position="right"] .sleek
     left: auto !important;
     right: var(--sleekfin-page-gutter) !important;
     transform: none;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-brand-position="right"] [data-sleekfin-header-menu-side="right"] {
+    right: calc(var(--sleekfin-page-gutter) + 56px) !important;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-brand-position="left"] [data-sleekfin-header-menu-side="left"],
+html.sleekfin-header-mounted[data-sleekfin-header-brand-position="right"] [data-sleekfin-header-menu-side="right"] {
+    max-width: calc(32vw - 56px);
 }
 
 html.sleekfin-header-mounted [data-sleekfin-header-brand] .MuiButton-startIcon {
@@ -123,7 +131,8 @@ html.sleekfin-header-mounted[data-sleekfin-header-brand-display="servername"] .s
         max-width: 38vw;
     }
 
-    html.sleekfin-header-mounted[data-sleekfin-header-brand-position="left"] [data-sleekfin-header-menu-offset="true"] {
+    html.sleekfin-header-mounted[data-sleekfin-header-brand-position="left"] [data-sleekfin-header-menu-side="left"],
+    html.sleekfin-header-mounted[data-sleekfin-header-brand-position="right"] [data-sleekfin-header-menu-side="right"] {
         max-width: calc(38vw - 56px);
     }
 

@@ -123,7 +123,7 @@ html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] .detailPage
 
 /* Keep Jellyfin and plugin information in its original containers and hide only relocated UI. */
 html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] .detailPagePrimaryContainer > :is(.detailImageContainer, .detailRibbon),
-html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] .trackSelections {
+html.sleekfin-details-mounted #itemDetailPage[data-sleekfin-details] .detailPagePrimaryContent .trackSelections {
     display: none !important;
 }
 

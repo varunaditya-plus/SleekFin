@@ -18,9 +18,9 @@ function updateActiveControls(mount) {
   });
 }
 
-function findParts(toolbar) {
+function findParts(toolbar, nativeHeader) {
   const children = directChildren(toolbar);
-  const menu = children.find(isNativeMenu) || null;
+  const menu = children.find(isNativeMenu) || (nativeHeader && children.find((element) => element.hasAttribute('data-kefin-desktop-hamburger'))) || null;
   const nav = children.find((element) => element.classList.contains('MuiStack-root')) || null;
   const brand =
     nav &&
@@ -34,27 +34,32 @@ function findParts(toolbar) {
   return { actions, brand, menu, nav, profile };
 }
 
+function updateNativeCluster(mount) {
+  mount.clusterItems = directChildren(mount.toolbar).filter((child) => child !== mount.menu && (child.matches('[data-sleekfin-header-native-item]') ? dom.isVisible(child) :
+    Array.from(child.querySelectorAll('[data-sleekfin-header-native-item]')).some(dom.isVisible)));
+}
+
 function scheduleMeasurement(mount) {
   if (!mount.active || mount.animationFrame) return;
 
   mount.animationFrame = window.requestAnimationFrame(() => {
     mount.animationFrame = 0;
     if (!mount.active || !dom.isConnected(mount.toolbar)) return;
-    if (mount.layoutMode === 'compact') {
+    if (mount.layoutMode === 'compact' && !mount.nativeHeader) {
       mark(mount, mount.toolbar, 'data-sleekfin-header-measured', 'false');
       return;
     }
-    const candidates = mount.clusterItems.filter((element) => dom.isVisible(element) && element.getAttribute('data-sleekfin-header-all-proxied') !== 'true' && (element === mount.proxy || Array.from(element.querySelectorAll(HEADER_CONTROL_SELECTOR)).some((control) => control !== mount.brand && dom.isVisible(control))));
+    const candidates = mount.nativeHeader ? mount.clusterItems : mount.clusterItems.filter((element) => dom.isVisible(element) && element.getAttribute('data-sleekfin-header-all-proxied') !== 'true' && (element === mount.proxy || Array.from(element.querySelectorAll(HEADER_CONTROL_SELECTOR)).some((control) => control !== mount.brand && dom.isVisible(control))));
     if (!candidates.length) {
       mark(mount, mount.toolbar, 'data-sleekfin-header-measured', 'false');
       return;
     }
 
     const toolbarRect = mount.toolbar.getBoundingClientRect();
-    const firstRect = candidates[0].getBoundingClientRect();
-    const lastRect = candidates[candidates.length - 1].getBoundingClientRect();
-    const left = firstRect.left - toolbarRect.left;
-    const width = lastRect.right - toolbarRect.left - left;
+    const bounds = candidates.map((element) => element.getBoundingClientRect());
+    const start = Math.min(...bounds.map((rect) => rect.left));
+    const left = start - toolbarRect.left;
+    const width = Math.max(...bounds.map((rect) => rect.right)) - start;
     if (!Number.isFinite(left) || !Number.isFinite(width)) {
       mark(mount, mount.toolbar, 'data-sleekfin-header-measured', 'false');
       return;
@@ -74,19 +79,21 @@ function scheduleMeasurement(mount) {
 }
 
 export function createModernAdapter(brand) {
-  function mount(header, settings) {
+  function mount(header, settings, nativeHeader) {
     const toolbar = header.querySelector('.MuiToolbar-root');
-    const parts = findParts(toolbar);
+    const parts = findParts(toolbar, nativeHeader);
+    const mode = layoutMode();
     const headerMount = createMount({
       actions: parts.actions,
       brand: parts.brand,
       clusterItems: [],
+      dock: nativeHeader && mode === 'compact' ? toolbar : null,
       header,
       kind: 'modern',
-      layoutMode: layoutMode(),
+      layoutMode: mode,
       menu: parts.menu,
+      nativeHeader,
       nav: parts.nav,
-      navLinkCount: parts.nav ? parts.nav.querySelectorAll('a[href]').length : 0,
       profile: parts.profile,
       settingsSignature: settingsSignature(settings),
       toolbar,
@@ -94,6 +101,13 @@ export function createModernAdapter(brand) {
 
     applySettings(headerMount, settings);
     mark(headerMount, header, 'data-sleekfin-header', 'modern');
+    if (nativeHeader) {
+      mark(headerMount, header, 'data-sleekfin-header-native');
+      mark(headerMount, toolbar, 'data-sleekfin-header-bar', '');
+      mark(headerMount, toolbar, 'data-sleekfin-header-item-list', '');
+      mark(headerMount, parts.menu, 'data-sleekfin-header-drawer');
+      if (headerMount.dock) mark(headerMount, toolbar, 'data-sleekfin-header-dock');
+    }
     if (parts.brand) {
       brand.useNative(headerMount, parts.brand);
     } else {
@@ -120,13 +134,16 @@ export function createModernAdapter(brand) {
     // Jellyfin Enhanced looks for its action host immediately before the native profile box.
     headerMount.proxy = createHeaderProxy(headerMount, toolbar, parts.actions, settings);
     // KefinTweaks applies an ID-specific wrapping rule when its breadcrumbs are mounted.
-    if (headerMount.proxy) setStyle(headerMount, toolbar, 'flex-wrap', 'nowrap', 'important');
-    headerMount.updateBrandOverlap = () => brand.updateOverlap(headerMount);
-    headerMount.clusterItems = headerMount.proxy
-      ? [parts.nav, headerMount.proxy, parts.actions, parts.profile].filter(Boolean)
-      : directChildren(toolbar).filter((child) => child === parts.actions || child === parts.profile || (child === parts.nav && headerMount.layoutMode === 'desktop'));
-    mark(headerMount, headerMount.proxy || headerMount.clusterItems[0], 'data-sleekfin-header-first-cluster');
-    mark(headerMount, headerMount.proxy || headerMount.clusterItems[headerMount.clusterItems.length - 1], 'data-sleekfin-header-last-cluster');
+    if (headerMount.proxy || nativeHeader) setStyle(headerMount, toolbar, 'flex-wrap', 'nowrap', 'important');
+    headerMount.updateBrandOverlap = (bounds) => brand.updateOverlap(headerMount, bounds);
+    if (!nativeHeader) {
+      headerMount.navLinkCount = parts.nav ? parts.nav.querySelectorAll('a[href]').length : 0;
+      headerMount.clusterItems = headerMount.proxy
+        ? [parts.nav, headerMount.proxy, parts.actions, parts.profile].filter(Boolean)
+        : directChildren(toolbar).filter((child) => child === parts.actions || child === parts.profile || (child === parts.nav && mode === 'desktop'));
+      mark(headerMount, headerMount.proxy || headerMount.clusterItems[0], 'data-sleekfin-header-first-cluster');
+      mark(headerMount, headerMount.proxy || headerMount.clusterItems.at(-1), 'data-sleekfin-header-last-cluster');
+    }
     if (typeof window.ResizeObserver === 'function') {
       headerMount.resizeObserver = new window.ResizeObserver(() => {
         scheduleHeaderProxyLayout(headerMount);
@@ -146,23 +163,24 @@ export function createModernAdapter(brand) {
     if (mount.layoutMode !== layoutMode()) return true;
     if (mount.settingsSignature !== settingsSignature(settings) || needsProxyReplacement(mount, settings)) return true;
 
-    const parts = findParts(mount.toolbar);
+    const parts = findParts(mount.toolbar, mount.nativeHeader);
     return (
       mount.actions !== parts.actions ||
       mount.brand !== parts.brand ||
       mount.menu !== parts.menu ||
       mount.nav !== parts.nav ||
       mount.profile !== parts.profile ||
-      mount.navLinkCount !== (parts.nav ? parts.nav.querySelectorAll('a[href]').length : 0) ||
+      (!mount.nativeHeader && mount.navLinkCount !== (parts.nav ? parts.nav.querySelectorAll('a[href]').length : 0)) ||
       mount.clusterItems.some((element) => !dom.isConnected(element))
     );
   }
 
-  function refresh(mount) {
+  function refresh(mount, sources) {
     updateScrolledState(mount);
     brand.updateOffset(mount);
-    updateActiveControls(mount);
-    refreshHeaderProxy(mount);
+    if (!mount.nativeHeader) updateActiveControls(mount);
+    refreshHeaderProxy(mount, sources);
+    if (mount.nativeHeader) updateNativeCluster(mount);
     scheduleMeasurement(mount);
   }
 

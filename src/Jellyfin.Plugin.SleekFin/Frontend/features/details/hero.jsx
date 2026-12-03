@@ -1,6 +1,7 @@
-import { Facts, h, IconButton, item, dom, render } from '../../shared/runtime.js';
+import { h, IconButton, item, dom, render } from '../../shared/runtime.js';
+import { createHeroFacts } from './heroFacts.jsx';
 import { applySettings } from './presentation.js';
-import { DEFAULT_SETTINGS, DETAIL_TYPE_LABELS } from './settings.js';
+import { DEFAULT_SETTINGS } from './settings.js';
 import { createTrailerPreview } from '../../shared/trailer.js';
 
 const ARTWORK_FALLBACK_TYPES = ['Trailer', 'Video', 'BoxSet', 'Playlist'];
@@ -13,38 +14,7 @@ function goBack() {
   }
 }
 
-function factValues(mediaItem, seasons, settings) {
-  const type = mediaItem.Type;
-  const genres = settings.showGenres ? (mediaItem.Genres || []).map((genre) => ({ className: 'sleekfin-details-genre', text: genre })) : [];
-  if (type === 'Person') return genres;
-
-  const values = [];
-  const score = Number(mediaItem.CommunityRating || 0);
-  if (settings.showRating && score > 0) {
-    values.push({ className: 'sleekfin-details-score', icon: 'star', text: score.toFixed(1) });
-  }
-  if (settings.showYear) values.push({ text: item.year(mediaItem) });
-  values.push({ text: type === 'BoxSet' ? DETAIL_TYPE_LABELS.BoxSet : item.typeLabel(type) }, ...genres);
-  if (settings.showRuntime && ['BoxSet', 'Playlist'].includes(type) && mediaItem.ChildCount != null) {
-    const count = mediaItem.ChildCount;
-    values.push({ text: `${count} ${count === 1 ? 'item' : 'items'}` });
-  }
-  if (settings.showRuntime && type === 'Series') {
-    const count = seasons.filter((season) => Number(season.IndexNumber) > 0).length;
-    if (count) values.push({ text: `${count}${count === 1 ? ' Season' : ' Seasons'}` });
-  } else if (settings.showRuntime && type === 'Season') {
-    const count = Number(mediaItem.ChildCount || mediaItem.RecursiveItemCount || 0);
-    if (count) values.push({ text: `${count}${count === 1 ? ' Episode' : ' Episodes'}` });
-  } else if (settings.showRuntime) {
-    const seconds = Math.round(Number(mediaItem.RunTimeTicks || 0) / 10000000);
-    const shortVideo = ['Trailer', 'Video'].includes(type) && seconds > 0 && seconds < 60;
-    values.push({ text: shortVideo ? `${seconds}s` : item.formatRuntime(mediaItem.RunTimeTicks) });
-  }
-  if (settings.showCertification) values.push({ className: 'sleekfin-details-certification', text: mediaItem.OfficialRating });
-  return values;
-}
-
-export function createHero(page, { preview = false } = {}) {
+export function createHero(page, { preview = false, routeItemId } = {}) {
   const wrapper = page.querySelector('.detailPageWrapperContainer');
   const nativeBackdrop = page.querySelector('#itemBackdrop');
   const actions = page.querySelector('.mainDetailButtons');
@@ -69,8 +39,8 @@ export function createHero(page, { preview = false } = {}) {
   const seriesLink = dom.element('<a class="sleekfin-details-series-link"></a>');
   const episodeHeading = dom.element('<h3 class="itemName"></h3>');
   const factsRoot = stack.querySelector('.sleekfin-details-facts');
-  const factsValuesRoot = factsRoot.firstElementChild;
-  const nativeFacts = page.querySelector('.itemMiscInfo-primary');
+  const primaryFacts = page.querySelector('.itemMiscInfo-primary');
+  const facts = createHeroFacts(page, factsRoot, routeItemId);
   const lifeFacts = stack.querySelector('.sleekfin-details-life-facts');
   const trailerPreview = createTrailerPreview(page, nativeBackdrop, {
     className: 'sleekfin-details-trailer',
@@ -88,12 +58,16 @@ export function createHero(page, { preview = false } = {}) {
   }
 
   function restoreMoved() {
+    // A replacement row still owns the original slot and its neighboring nodes.
+    const currentPrimary = factsRoot.querySelector(':scope > .itemMiscInfo-primary');
     moved.reverse().forEach((record) => {
-      if (!hero.contains(record.element)) return;
+      const element = record.element === primaryFacts ? currentPrimary : record.element;
+      if (!element || !hero.contains(element)) return;
       if (page.contains(record.parent)) {
-        record.parent.insertBefore(record.element, record.next?.parentNode === record.parent ? record.next : null);
+        const next = primaryFacts && record.next === primaryFacts ? currentPrimary : record.next;
+        record.parent.insertBefore(element, next?.parentNode === record.parent ? next : null);
       } else {
-        record.element.remove();
+        element.remove();
       }
     });
     moved = [];
@@ -107,7 +81,7 @@ export function createHero(page, { preview = false } = {}) {
     } else if (actions.dataset.sleekfinPlaylistEmpty !== undefined) {
       delete actions.dataset.sleekfinPlaylistEmpty;
     }
-    render(<Facts keepTogether values={factValues(mediaItem, seasons, settings)} />, factsValuesRoot);
+    facts.update(mediaItem, seasons, settings);
   }
 
   function renderHero(mediaItem, seasons, nextSettings) {
@@ -176,17 +150,6 @@ export function createHero(page, { preview = false } = {}) {
   }
 
   function sync() {
-    if (nativeFacts) {
-      const displayed = new Set();
-      Array.from(nativeFacts.children).forEach((fact) => {
-        const text = fact.lastElementChild?.textContent.trim() || fact.textContent.trim();
-        const seriesTime = nativeFacts.matches('[data-series-info], [data-season-info]') && /^Ends at /i.test(text);
-        const progress = (page.dataset.kefinCollectionPage === 'true' || nativeFacts.hasAttribute('data-played-item-count')) && /^\d+ (?:un)?(?:watched|played|read)$|^\d+ (?:in)?complete$/i.test(text);
-        const show = settings.showRuntime && (seriesTime || progress) && !displayed.has(text);
-        if (show) displayed.add(text);
-        fact.toggleAttribute('data-sleekfin-kefin-fact', show);
-      });
-    }
     if (!preview) {
       const header = document.documentElement.classList.contains('sleekfin-header-mounted') ? Array.from(document.querySelectorAll('[data-sleekfin-header]')).find(dom.isVisible) : null;
       const menu = header?.querySelector('.mainDrawerButton, svg[data-testid="MenuIcon"]')?.closest('button');
@@ -214,7 +177,7 @@ export function createHero(page, { preview = false } = {}) {
   page.addEventListener('click', onHeroClick);
   move(logo, title);
   move(name, title);
-  move(nativeFacts, factsRoot);
+  move(primaryFacts, factsRoot);
   move(overview, stack);
   move(page.querySelector('.overview-controls'), stack);
   move(actions, stack);
@@ -237,8 +200,7 @@ export function createHero(page, { preview = false } = {}) {
       delete actions.dataset.sleekfinPlaylistEmpty;
       render(null, backRoot);
       backRoot.remove();
-      render(null, factsValuesRoot);
-      nativeFacts?.querySelectorAll('[data-sleekfin-kefin-fact]').forEach((fact) => fact.removeAttribute('data-sleekfin-kefin-fact'));
+      facts.destroy();
       restoreMoved();
       hero.remove();
       artwork.remove();

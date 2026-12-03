@@ -20,69 +20,47 @@
     position: relative;
 }
 
-.sleekfin-details-season-select::after {
-    border-bottom: 2px solid var(--sleekfin-muted);
-    border-right: 2px solid var(--sleekfin-muted);
-    content: "";
-    height: 7px;
-    pointer-events: none;
-    position: absolute;
-    right: 3px;
-    top: 9px;
-    transform: rotate(45deg);
-    width: 7px;
-}
-
-.sleekfin-details-season-select > .emby-select.sleekfin-details-season-native,
-.sleekfin-details-season-native,
-.sleekfin-details-season-trigger,
-.sleekfin-details-season-title {
+.sleekfin-details-season-select > .sleekfin-details-season-native {
     color: var(--sleekfin-text);
     font: 600 24px/32px var(--sleekfin-font-family);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.sleekfin-details-season-title {
-    margin: 0;
-}
-
-.sleekfin-details-season-native,
-.sleekfin-details-season-trigger {
-    -webkit-appearance: none;
-    appearance: none;
     background: transparent;
     border: 0;
     cursor: pointer;
-    max-width: 100%;
-    padding: 0 22px 0 0;
-}
-
-.sleekfin-details-season-select > .emby-select.sleekfin-details-season-native {
+    field-sizing: content;
     margin: 0;
-    padding: 0 22px 0 0;
+    max-width: 100%;
+    padding: 0;
+    width: auto;
 }
 
-.sleekfin-details-season-select > :is(.selectLabel, .selectArrowContainer),
-.sleekfin-details-season-select[data-dropdown-style="Native"]::after {
+.sleekfin-details-season-select > .sleekfin-details-season-native[is="emby-select"] {
+    padding-block: 0;
+    padding-inline: 0 22px;
+}
+
+.sleekfin-details-season-select > .selectLabel {
     display: none;
 }
 
-.sleekfin-details-season-select[data-dropdown-style="Native"] > select {
-    -webkit-appearance: auto;
-    appearance: auto;
-    padding: 0;
+.sleekfin-details-season-select > .sleekfin-details-season-native + .selectArrowContainer {
+    color: var(--sleekfin-muted);
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
-.sleekfin-details-season-trigger {
+.sleekfin-details-season-select > .selectArrowContainer .selectArrow {
     display: block;
-    text-align: left;
+    font-size: 18px;
+    margin: 0;
 }
 
-.sleekfin-details-season-trigger:focus-visible {
+.sleekfin-details-season-select > .sleekfin-details-season-native:focus-visible {
     border-radius: 2px;
-    outline: 2px solid var(--sleekfin-accent);
+    outline: 2px solid var(--sleekfin-accent) !important;
     outline-offset: 3px;
 }
 
@@ -273,26 +251,34 @@ html.layout-tv .sleekfin-details-episode-action:focus::after {
     top: 0;
 }
 
-.sleekfin-details-episode-heading {
-    align-items: center;
-    display: flex;
-    gap: 8px;
-}
-
-.sleekfin-details-episode-number {
+.sleekfin-details-episode-number,
+.sleekfin-native-episode[data-sleekfin-episode-number]::after {
     align-items: center;
     border-radius: var(--sleekfin-card-button-radius);
     color: var(--sleekfin-muted);
     display: inline-flex;
     font: 400 14px/20px var(--sleekfin-font-family);
+    font-variant-numeric: tabular-nums;
+    justify-content: center;
     padding: 5px 10px;
     white-space: nowrap;
 }
 
-.sleekfin-details-episode-list[data-view="grid"] .sleekfin-details-episode-number {
-    left: 10px;
+.sleekfin-details-episode-action .sleekfin-details-episode-number,
+.sleekfin-native-episode[data-sleekfin-episode-number]::after {
+    inset-block-start: var(--sleekfin-episode-number-inset, 10px);
+    pointer-events: none;
     position: absolute;
-    top: 10px;
+    z-index: 2;
+}
+
+.sleekfin-details-episode-action .sleekfin-details-episode-number {
+    left: var(--sleekfin-episode-number-inset, 10px);
+}
+
+.sleekfin-native-episode[data-sleekfin-episode-number]::after {
+    content: attr(data-sleekfin-episode-number);
+    inset-inline-start: var(--sleekfin-episode-number-inset, 10px);
 }
 
 .sleekfin-details-episode-title.cardText {
@@ -450,6 +436,7 @@ html.layout-tv .sleekfin-details-episode:focus-within .sleekfin-details-episode-
 }
 
 .sleekfin-details-episode-list[data-view="list"] .sleekfin-details-episode-action > img {
+    right: auto;
     width: 268px;
 }
 
@@ -474,10 +461,7 @@ html.layout-tv .sleekfin-details-episode:focus-within .sleekfin-details-episode-
 }
 
 @media (max-width: 767px) {
-    .sleekfin-details-season-select > .emby-select.sleekfin-details-season-native,
-    .sleekfin-details-season-native,
-    .sleekfin-details-season-trigger,
-    .sleekfin-details-season-title {
+    .sleekfin-details-season-select > .sleekfin-details-season-native {
         font-size: 20px;
         line-height: 28px;
     }
@@ -520,4 +504,516 @@ html.layout-tv .sleekfin-details-episode:focus-within .sleekfin-details-episode-
 .sleekfin-details-next-up {
     color: var(--sleekfin-accent);
     font: 600 12px/18px var(--sleekfin-font-family);
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list {
+    --sleekfin-episode-card-width: 380px;
+    box-sizing: border-box;
+    gap: 12px;
+    padding-inline: 0 !important;
+}
+
+.sleekfin-native-episodes-toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.sleekfin-native-episodes-toolbar > .sleekfin-section-heading {
+    flex: 1;
+}
+
+.sleekfin-native-episodes-toolbar > .sleekfin-section-subtitle {
+    margin: 0;
+}
+
+.sleekfin-native-episodes[data-sleekfin-episode-source="season"] > .sleekfin-native-episodes-toolbar {
+    margin-block-end: 20px;
+}
+
+.sleekfin-native-episodes :is(.sleekfin-details-section-heading, .sectionTitleContainer) > .sleekfin-native-episodes-toolbar {
+    margin-inline-start: auto;
+}
+
+.sleekfin-native-episodes:not([data-sleekfin-episode-source="kefin"]) .sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"] {
+    display: grid;
+    grid-auto-columns: var(--sleekfin-episode-card-width);
+    grid-auto-flow: column;
+}
+
+.sleekfin-native-episodes[data-sleekfin-episode-source="season"] .sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"] {
+    overflow-x: auto;
+    padding-block-end: 5px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+html.layout-desktop .sleekfin-native-episodes:is([data-sleekfin-episode-source="episode"], [data-sleekfin-episode-source="kefin"]):has(> .emby-scrollbuttons) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+html.layout-desktop .sleekfin-native-episodes:is([data-sleekfin-episode-source="episode"], [data-sleekfin-episode-source="kefin"]) > .emby-scroller {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.sleekfin-native-episodes[data-sleekfin-episode-source="episode"] > [is="emby-scroller"] {
+    padding-inline: 0 !important;
+}
+
+html.layout-desktop .sleekfin-native-episodes:is([data-sleekfin-episode-source="episode"], [data-sleekfin-episode-source="kefin"]) > .emby-scrollbuttons {
+    align-self: start;
+    margin-inline-start: 8px;
+    min-width: 0;
+    padding: 0 !important;
+    position: static;
+}
+
+html.layout-desktop .sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] > .emby-scrollbuttons {
+    align-self: end;
+}
+
+.sleekfin-native-episodes[data-sleekfin-episode-source="episode"] > .emby-scrollbuttons:not(:has(> button:not(.hide))),
+.sleekfin-native-episodes[data-sleekfin-episode-source="episode"]:has(.sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]) > .emby-scrollbuttons,
+.sleekfin-native-episodes:has(.sleekfin-native-episodes-list[data-sleekfin-episode-search]) > .emby-scrollbuttons,
+.sleekfin-native-episodes[data-sleekfin-episode-source="kefin"]:has(.sleekfin-native-episodes-list[data-layout="grid"]) .sleekfin-details-episode-scroll-buttons {
+    display: none;
+}
+
+.sleekfin-native-episodes[data-sleekfin-episode-source="episode"] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"] {
+    transform: none !important;
+}
+
+@media (max-width: 50em) {
+    /* Jellyfin hides the original inline synopsis at this breakpoint. */
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"] .listItem-overview.sleekfin-native-episode-overview {
+        display: -webkit-box !important;
+    }
+}
+
+.sleekfin-native-episodes:not([data-sleekfin-episode-source="kefin"]) .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode {
+    box-sizing: border-box;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+    position: relative;
+    scroll-snap-align: start;
+    text-align: start;
+    width: 100%;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode[data-sleekfin-episode-filtered] {
+    display: none !important;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-layout="row"] > .sleekfin-native-episode {
+    flex: 0 0 var(--sleekfin-episode-card-width);
+    width: var(--sleekfin-episode-card-width);
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode > .cardBox {
+    margin: 0 !important;
+    min-width: 0;
+    position: relative;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode :is(.cardScalable, .listItemImage) {
+    background-color: var(--sleekfin-surface);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: var(--sleekfin-card-radius);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode:focus-within :is(.cardScalable, .listItemImage) {
+    border-color: var(--sleekfin-accent);
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemImage {
+    aspect-ratio: 16 / 9;
+    background-position: center;
+    height: auto !important;
+    margin: 0 !important;
+    min-height: 0;
+    min-width: 0;
+    width: 100% !important;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode.listItem {
+    align-items: stretch;
+    background: transparent;
+    contain: layout;
+    display: block;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItem-content {
+    align-items: stretch;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemBody {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: 10px 0 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItem-bottomoverview {
+    display: none;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode :is(.cardText-first, .listItemBodyText:first-child),
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] .sleekfin-native-episode .cardTextStack > .cardText-first + .cardText-secondary {
+    color: var(--sleekfin-text);
+    font: 600 17px/22px var(--sleekfin-font-family);
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+    text-align: start !important;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode > .cardBox > :is(.cardText-first, .cardTextStack) {
+    margin-top: 10px;
+}
+
+.sleekfin-native-episode :is(.cardText-first, .listItemBodyText:first-child) :is(a, bdi) {
+    color: inherit;
+    text-align: inherit !important;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .sleekfin-native-episode-overview {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--sleekfin-muted);
+    display: -webkit-box;
+    font: 400 13px/18px var(--sleekfin-font-family);
+    margin: 4px 0 0;
+    order: 1;
+    overflow: hidden;
+    padding: 0;
+    white-space: normal;
+}
+
+.sleekfin-native-episode .sleekfin-native-episode-overview :is(p, ul, ol) {
+    margin: 0;
+}
+
+.sleekfin-native-episode-facts .material-icons {
+    font-size: 11px;
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"]:not([data-sleekfin-episode-compact]) .sleekfin-native-episode-facts {
+    color: var(--sleekfin-muted);
+    flex-direction: row-reverse;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode :is(.cardText-secondary, .listItemMediaInfo),
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] .sleekfin-native-episode .cardTextStack > .cardText-first {
+    color: var(--sleekfin-muted);
+    font: 400 12px/16px var(--sleekfin-font-family);
+    margin: 4px 0 0;
+    padding: 0;
+    text-align: start !important;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemMediaInfo:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    order: 2;
+}
+
+.sleekfin-native-episode .listItemMediaInfo .mediaInfoItem {
+    margin: 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listViewUserDataButtons:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    justify-content: flex-end;
+    max-inline-size: calc(100% - 58px);
+    padding: 0;
+    position: absolute;
+    z-index: 3;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode :is(.listItemButton, .listItemImageButton, .sleekfin-native-episode-download) {
+    align-items: center;
+    background: var(--sleekfin-surface-raised);
+    border: var(--sleekfin-glass-border);
+    border-radius: var(--sleekfin-card-button-radius);
+    box-shadow: var(--sleekfin-glass-shadow);
+    box-sizing: border-box;
+    color: var(--sleekfin-text);
+    display: inline-flex;
+    height: 32px;
+    justify-content: center;
+    padding: 0;
+    width: 32px;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode :is(.listItemButton, .listItemImageButton, .sleekfin-native-episode-download):is(:hover, :focus-visible) {
+    border-color: var(--sleekfin-accent);
+    color: var(--sleekfin-accent);
+}
+
+.sleekfin-native-episode .cardBox > :is(.sleekfin-native-episode-download, .sleekfin-native-episode-more) {
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    position: absolute;
+    z-index: 3;
+}
+
+.sleekfin-native-episode .cardBox:has(> .sleekfin-native-episode-more) > .sleekfin-native-episode-download {
+    inset-inline-end: 46px;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemButton:is(.playstatebutton-played, .ratingbutton-withrating) {
+    background: var(--sleekfin-accent);
+    color: var(--sleekfin-surface);
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemImageButton {
+    align-self: center;
+    border-radius: var(--sleekfin-card-play-radius);
+    height: 44px;
+    margin: auto;
+    position: relative;
+    width: 44px;
+    z-index: 2;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemImageButton-icon {
+    font-size: 24px;
+    padding: 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemProgressBar {
+    height: 3px;
+    z-index: 1;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode .listItemProgressBar .itemProgressBarForeground {
+    background: var(--sleekfin-accent);
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode > .cardBox,
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] > .sleekfin-native-episode.listItem:not(:has(> .listItem-content)),
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode > .listItem-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) max-content max-content;
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode :is(.cardScalable, .listItemImage) {
+    align-self: start;
+    grid-area: 1 / 1 / -1 / -1;
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode :is(.cardScalable, .listItemImage)::before {
+    background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.92));
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode :is(.listItemBody, .cardBox > .cardTextStack, .cardBox > .cardText-first) {
+    grid-area: 2 / 1;
+    margin: 0 14px;
+    padding: 0;
+    z-index: 2;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode .listItemBody {
+    grid-row: 2 / 4;
+    margin-block-end: 12px;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode .cardBox > .sleekfin-native-episode-overview {
+    grid-area: 3 / 1;
+    margin: 4px 14px 12px;
+    z-index: 2;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode .cardBox:not(:has(> :is(.sleekfin-native-episode-overview, .sleekfin-native-episode-facts))) > :is(.cardTextStack, .cardText-first) {
+    margin-block-end: 12px;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"][data-sleekfin-episode-compact="true"] .sleekfin-native-episode > .cardBox:has(> .sleekfin-native-episode-facts) {
+    grid-template-rows: minmax(0, 1fr) repeat(3, max-content);
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"][data-sleekfin-episode-compact="true"] .sleekfin-native-episode .cardBox:has(> .sleekfin-native-episode-facts) > .sleekfin-native-episode-overview {
+    margin-block-end: 0;
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-view="grid"][data-sleekfin-episode-compact="true"] .sleekfin-native-episode-facts {
+    grid-area: 4 / 1;
+    margin: 4px 14px 12px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode .listItemBody:not(.itemAction),
+.sleekfin-native-episodes-list[data-sleekfin-episode-compact="true"] .sleekfin-native-episode .cardBox > .sleekfin-native-episode-overview {
+    pointer-events: none;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) > .sleekfin-native-episode.listItem:not(:has(> .listItem-content)),
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) > .sleekfin-native-episode > :is(.listItem-content, .cardBox) {
+    align-items: center;
+    background: var(--sleekfin-surface);
+    border: 1px solid var(--sleekfin-border);
+    border-radius: var(--sleekfin-compact-card-radius);
+    display: grid;
+    grid-template-columns: min(42%, 268px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) max-content max-content minmax(0, 1fr);
+    min-height: 150px;
+    overflow: hidden;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode :is(.cardScalable, .listItemImage) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    grid-area: 1 / 1 / -1 / 2;
+    height: 100% !important;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode :is(.listItemBody, .cardBox > .cardTextStack, .cardBox > .cardText-first) {
+    grid-area: 2 / 2;
+    margin: 0 16px;
+    padding: 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode .listItemBody {
+    grid-row: 2 / 4;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="season"] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"] .listItemBody:has(~ .listViewUserDataButtons:not(:empty)) {
+    padding-block-start: 44px;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="season"] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"] .listItemBodyText:first-child {
+    white-space: nowrap;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode .cardBox > .sleekfin-native-episode-overview {
+    grid-area: 3 / 2;
+    margin: 4px 16px 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode > .cardBox:has(> .sleekfin-native-episode-facts) {
+    grid-template-rows: minmax(0, 1fr) repeat(3, max-content) minmax(0, 1fr);
+}
+
+.sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode-facts {
+    grid-area: 4 / 2;
+    margin: 4px 16px 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode .sleekfin-native-episode-overview {
+    -webkit-line-clamp: 1;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] .sectionTitleContainer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding-inline: 0;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] .sectionTitle {
+    color: var(--sleekfin-text);
+    font: 600 24px/32px var(--sleekfin-font-family);
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode.nextUpEpisode .cardScalable::after {
+    background: var(--sleekfin-surface-raised);
+    border: var(--sleekfin-glass-border);
+    border-radius: var(--sleekfin-card-button-radius);
+    color: var(--sleekfin-accent);
+    font: 600 12px/20px var(--sleekfin-font-family);
+    inset-block-start: var(--sleekfin-episode-number-inset, 10px);
+    left: auto;
+    inset-inline-start: var(--sleekfin-episode-number-inset, 10px);
+    padding: 4px 8px;
+    z-index: 2;
+}
+
+#itemDetailPage[data-sleekfin-details] .sleekfin-native-episode.nextUpEpisode[data-sleekfin-episode-number] .cardScalable::after {
+    inset-inline-start: calc(var(--sleekfin-episode-number-inset, 10px) + 72px);
+}
+
+.sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] :is(.multi-query-picker-button, .show-all-button, .section-refresh-button, .section-controls-more) {
+    background: var(--sleekfin-surface-raised);
+    border: var(--sleekfin-glass-border);
+    border-radius: 12px;
+    color: var(--sleekfin-text);
+    min-height: 36px;
+}
+
+html.sleekfin-details-mounted.sleekfin-menu-ui .kefin-multi-query-modal:has(.multiQueryPopover) {
+    background: var(--sleekfin-surface) !important;
+    border: 1px solid var(--sleekfin-border);
+    border-radius: 12px;
+    box-shadow: var(--sleekfin-glass-shadow);
+    color: var(--sleekfin-text);
+}
+
+@media (max-width: 767px) {
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list {
+        --sleekfin-episode-card-width: min(84vw, 380px);
+    }
+
+    .sleekfin-native-episodes-toolbar > .sleekfin-section-heading {
+        flex-basis: 100%;
+    }
+
+    .sleekfin-native-episodes[data-sleekfin-episode-source="episode"] > .sleekfin-details-section-heading {
+        display: grid;
+        grid-template-columns: 3px minmax(0, 1fr);
+    }
+
+    .sleekfin-native-episodes[data-sleekfin-episode-source="episode"] > .sleekfin-details-section-heading > .sleekfin-native-episodes-toolbar {
+        grid-column: 2;
+        margin-inline-start: 0;
+    }
+
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episode :is(.cardText-first, .listItemBodyText:first-child),
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes[data-sleekfin-episode-source="kefin"] .sleekfin-native-episode .cardTextStack > .cardText-first + .cardText-secondary {
+        font-size: 15px;
+        line-height: 18px;
+    }
+
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) > .sleekfin-native-episode.listItem:not(:has(> .listItem-content)),
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) > .sleekfin-native-episode > :is(.listItem-content, .cardBox) {
+        min-height: 126px;
+    }
+
+    #itemDetailPage[data-sleekfin-details] .sleekfin-native-episodes-list[data-sleekfin-episode-view="list"]:not([data-layout]) .sleekfin-native-episode .sleekfin-native-episode-overview {
+        display: none;
+    }
 }

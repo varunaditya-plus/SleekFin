@@ -216,7 +216,6 @@ export function writeConfiguration(configuration, settings) {
   result.DetailsLeftActions = normalized.leftActions.join(',');
   result.DetailsRightActions = normalized.rightActions.join(',');
   result.DetailsHiddenActions = normalized.hiddenActions.join(',');
-  result.DetailsSeasonPickerEnabled = normalized.dropdownStyle === 'SleekFin';
   return result;
 }
 

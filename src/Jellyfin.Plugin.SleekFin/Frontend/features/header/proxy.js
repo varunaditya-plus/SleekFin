@@ -3,7 +3,7 @@ import { HeaderOverflowDrawer } from './HeaderOverflowDrawer.jsx';
 import { getPopupViewport } from '../../shared/popupPosition.js';
 import { kefinHomeCategory } from '../../shared/kefin.js';
 import { HEADER_CONTROL_SELECTOR, JE_LAUNCHER_SELECTOR, KEFIN_HOME_SELECTOR, LABELS, cloneSourceTemplate, currentSource, discoverHeaderControls, legacyAlias, refreshRecordVisual, sourceDisabled, sourceNativeHidden } from './inventory.js';
-import { isTvLayout, mark, setStyle } from './shared.js';
+import { clearNativeHeaderItem, isTvLayout, mark, setStyle } from './shared.js';
 
 function recordForKey(key, discoveries) {
   return discoveries.find((record) => record.key === key) || legacyAlias(key, discoveries);
@@ -227,17 +227,19 @@ function updateLegacyCluster(mount, hasProxyControls) {
   mark(mount, mount.cluster, 'data-sleekfin-header-empty', hasControls ? 'false' : 'true');
 }
 
+function updateDockOffset(mount, bar) {
+  if (mount.layoutMode !== 'compact') return;
+  // KefinTweaks uses a bottom rail below 900px and translates it while scrolling.
+  const rail = document.querySelector('#kefin-home-category-rail:not(.hide):not(.is-scroll-hidden) .kefin-home-category-rail');
+  const offset = dom.isVisible(rail) && window.getComputedStyle(rail).position === 'fixed' ? rail.offsetHeight : 0;
+  setStyle(mount, bar, '--sleekfin-header-dock-offset', `${offset}px`);
+}
+
 function updateOverflow(mount) {
   if (!mount.proxy) return;
 
   const viewport = getPopupViewport();
-  let dockOffset = 0;
-  // KefinTweaks uses a bottom rail below 900px and translates it while scrolling.
-  if (mount.layoutMode === 'compact' && window.matchMedia?.('(max-width: 899px)').matches) {
-    const rail = document.querySelector('#kefin-home-category-rail:not(.hide):not(.is-scroll-hidden) .kefin-home-category-rail');
-    if (dom.isVisible(rail) && window.getComputedStyle(rail).position === 'fixed') dockOffset = rail.offsetHeight;
-  }
-  setStyle(mount, mount.proxy, '--sleekfin-header-dock-offset', `${dockOffset}px`);
+  updateDockOffset(mount, mount.proxy);
 
   const entries = mount.proxyEntries.filter((entry) => entry.element.style.display !== 'none');
   const hasControls = entries.some(({ record }) => record.source);
@@ -398,6 +400,7 @@ function syncPopupAnchors(mount, activeRecord, activeAnchor) {
 }
 
 export function createHeaderProxy(mount, parent, before, settings) {
+  if (mount.nativeHeader) return null;
   const resolved = resolveRecords(mount, settings);
   if (!resolved.customized) return null;
 
@@ -423,6 +426,7 @@ export function createHeaderProxy(mount, parent, before, settings) {
 }
 
 export function needsProxyReplacement(mount, settings) {
+  if (mount.nativeHeader) return false;
   const resolved = resolveRecords(mount, settings);
   if (Boolean(mount.proxy) !== resolved.customized) return true;
   if (!mount.proxy) return false;
@@ -433,8 +437,33 @@ export function needsProxyReplacement(mount, settings) {
   return resolved.records.some((record, index) => record.key !== mount.proxyEntries[index].record.key || changedSource(record, mount.proxyEntries[index].record));
 }
 
-export function refreshHeaderProxy(mount) {
+export function refreshHeaderProxy(mount, sources) {
   if (!mount.proxy) {
+    if (mount.nativeHeader) {
+      const currentItems = new Set(mount.header.querySelectorAll(JE_LAUNCHER_SELECTOR));
+      currentItems.forEach((source) => {
+        mark(mount, source, 'data-sleekfin-header-item', '');
+        mark(mount, source, 'data-sleekfin-header-native-item', 'icon');
+      });
+      sources.forEach((record) => {
+        if (record.fallback || record.separate || !mount.header.contains(record.source)) return;
+        const { source } = record;
+        const active = source.matches('[aria-current="page"], [aria-selected="true"], .MuiButton-colorPrimary, .MuiButton-textPrimary, .emby-tab-button-active') || record.current;
+        currentItems.add(source);
+        mark(mount, source, 'data-sleekfin-header-item', '');
+        mark(mount, source, 'data-sleekfin-header-native-item', record.template.dataset.sleekfinHeaderSourceVisual === 'icon-only' ? 'icon' : 'label');
+        mark(mount, source, 'data-sleekfin-current', active ? 'true' : 'false');
+      });
+      mount.header.querySelectorAll('[data-sleekfin-header-native-item]').forEach((source) => {
+        if (currentItems.has(source)) return;
+        const keepNavLink = mount.ownedAttributes.some(({ element, name }) => element === source && name === 'data-sleekfin-header-link');
+        clearNativeHeaderItem(source, keepNavLink);
+      });
+      if (mount.dock) {
+        updateDockOffset(mount, mount.dock);
+        if (mount.cluster) mark(mount, mount.dock, 'data-sleekfin-header-empty', [...mount.dock.querySelectorAll('[data-sleekfin-header-native-item]')].some(dom.isVisible) ? 'false' : 'true');
+      }
+    }
     updateLegacyCluster(mount, false);
     return;
   }

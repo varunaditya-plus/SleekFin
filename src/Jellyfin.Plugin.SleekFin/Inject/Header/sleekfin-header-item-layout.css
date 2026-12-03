@@ -241,7 +241,7 @@ html.sleekfin-header-mounted [data-sleekfin-header-actions] #randomItemButton {
     width: var(--sleekfin-header-item-height) !important;
 }
 
-html.sleekfin-header-mounted [data-sleekfin-header-link] {
+html.sleekfin-header-mounted [data-sleekfin-header-link]:where(:not([data-sleekfin-header-native] *)) {
     align-items: center !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -272,8 +272,8 @@ html.sleekfin-header-mounted [data-sleekfin-header-link]::before {
     border: 0 !important;
 }
 
-html.sleekfin-header-mounted [data-sleekfin-header-segment] button,
-html.sleekfin-header-mounted [data-sleekfin-header-segment] a:not([data-sleekfin-header-link]):not([data-sleekfin-header-brand]) {
+html.sleekfin-header-mounted :where([data-sleekfin-header]:not([data-sleekfin-header-native])) [data-sleekfin-header-segment] button,
+html.sleekfin-header-mounted :where([data-sleekfin-header]:not([data-sleekfin-header-native])) [data-sleekfin-header-segment] a:not([data-sleekfin-header-link]):not([data-sleekfin-header-brand]) {
     align-items: center !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -298,6 +298,58 @@ html.sleekfin-header-mounted [data-sleekfin-header-link] svg {
     font-size: 14px !important;
     height: 14px !important;
     width: 14px !important;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native] [data-sleekfin-header-native-item] {
+    align-items: center;
+    box-shadow: none;
+    flex: 0 0 auto;
+    font: 500 13px/1 var(--sleekfin-font-family);
+    gap: 6px;
+    justify-content: center;
+    letter-spacing: 0;
+    margin: 0;
+    min-height: 0;
+    min-width: 0;
+    padding: 0 12px;
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native] [data-sleekfin-header-native-item="icon"] {
+    min-width: var(--sleekfin-header-item-height);
+    padding: 0;
+    width: var(--sleekfin-header-item-height);
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-item][data-sleekfin-current="true"] {
+    font-weight: 600;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-item] :is(.MuiButton-startIcon, .MuiButton-endIcon) {
+    margin: 0;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-item]:is([data-kefin-custom-menu-more], [data-kefin-custom-menu-top-link].active) {
+    background: transparent;
+    border-radius: 8px;
+    color: var(--sleekfin-header-item-text);
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-item]:is([data-kefin-custom-menu-more], [data-kefin-custom-menu-top-link].active):is(:hover, [data-sleekfin-current="true"]) {
+    background: var(--sleekfin-header-active-background);
+    color: var(--sleekfin-header-active-text);
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-item]:is(.je-header-launcher, #je-active-streams) {
+    height: var(--sleekfin-header-item-height) !important;
+    width: var(--sleekfin-header-item-height) !important;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-profile] [data-sleekfin-header-native-item] .MuiAvatar-root {
+    height: 20px;
+    width: 20px;
 }
 
 html.sleekfin-header-mounted [data-sleekfin-header-profile] img {

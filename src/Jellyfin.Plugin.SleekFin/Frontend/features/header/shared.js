@@ -181,6 +181,13 @@ function restoreOwnedStyles(mount) {
     });
 }
 
+export function clearNativeHeaderItem(item, keepNavLink = false) {
+  item.removeAttribute('data-sleekfin-header-native-item');
+  item.removeAttribute('data-sleekfin-header-item');
+  item.removeAttribute('data-sleekfin-current');
+  if (!keepNavLink) item.removeAttribute('data-sleekfin-header-link');
+}
+
 export function cleanup(mount) {
   if (!mount) return;
 
@@ -197,6 +204,10 @@ export function cleanup(mount) {
   mount.overflow?.destroy();
   mount.styles?.forEach((style) => style.remove());
   restoreOwnedAttributes(mount);
+  if (mount.nativeHeader) {
+    // KefinTweaks clones live navigation links, including SleekFin's styling markers.
+    mount.header.querySelectorAll('[data-sleekfin-header-native-item]').forEach((item) => clearNativeHeaderItem(item));
+  }
   restoreOwnedStyles(mount);
   restoreMovedNodes(mount);
   mount.proxy?.remove();

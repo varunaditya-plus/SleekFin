@@ -79,7 +79,9 @@
             margin-bottom: 0;
         }
 
-        .sleekfin-dependency-icon {
+        .sleekfin-dependency-icon.material-icons {
+            font-size: 1em;
+            line-height: inherit;
             width: 1.2em;
             text-align: center;
         }
@@ -200,6 +202,10 @@
             align-items: center;
             gap: 0.65em;
             flex-shrink: 0;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-toggle-actions:has(> select.sleekfin-input) {
+            inline-size: min(13.25em, 46%);
         }
 
         .sleekfin-choice-group {
@@ -386,9 +392,9 @@
             }
 
             #sleekFinConfigurationPage .sleekfin-source-item::after {
-                content: "×" / "";
+                content: "\e5cd" / "";
                 display: grid;
-                font-size: 1.35em;
+                font: 1.35em/1 "Material Icons";
                 inset: 0;
                 opacity: 0;
                 place-items: center;
@@ -410,6 +416,21 @@
             cursor: grabbing;
         }
 
+        #sleekFinConfigurationPage .sleekfin-source-add-cell {
+            display: grid;
+            min-width: 0;
+            position: relative;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-source-add-cell > .material-icons {
+            display: grid;
+            font-size: 1.25em;
+            inset: 0;
+            place-items: center;
+            pointer-events: none;
+            position: absolute;
+        }
+
         #sleekFinConfigurationPage .sleekfin-source-add {
             align-self: stretch;
             appearance: none;
@@ -420,8 +441,6 @@
             font-size: 1.25em;
             min-height: 2.6em;
             padding: 0;
-            text-align: center;
-            text-align-last: center;
         }
 
         #sleekFinConfigurationPage .sleekfin-source-add option {
@@ -429,13 +448,10 @@
             text-align: start;
         }
 
-        .sleekfin-hero-source-sheet .actionSheetMenuItem[hidden] {
-            display: none;
-        }
-
-        .sleekfin-hero-source-sheet .actionSheetMenuItem:disabled {
-            opacity: 0.45;
-            pointer-events: none;
+        @supports (appearance: base-select) and selector(::picker(select)) {
+            #sleekFinConfigurationPage .sleekfin-source-add[data-sleekfin-select-style="SleekFin"] {
+                appearance: base-select;
+            }
         }
 
         @media (max-width: 767px) {
@@ -573,6 +589,12 @@
             height: var(--sleekfin-header-item-height, 32px);
             padding: 0 10px;
             white-space: nowrap;
+        }
+
+        #sleekFinConfigurationPage .sleekfin-builder-preview-empty::after {
+            content: "\e811" / "";
+            font: 1em/1 "Material Icons";
+            margin-inline-start: 0.25em;
         }
 
         #sleekFinConfigurationPage .sleekfin-builder-preview.is-dragging .sleekfin-builder-preview-item:not(.is-space):not(.is-separator) .sleekfin-builder-live-sample,
@@ -839,6 +861,12 @@
             z-index: 2;
         }
 
+        #sleekFinConfigurationPage :is(.sleekfin-builder-preview-caption, .sleekfin-hero-preview-caption)::before {
+            content: "\e5d8" / "";
+            font: 1em/1 "Material Icons";
+            margin-inline-end: 0.25em;
+        }
+
         #sleekFinConfigurationPage .sleekfin-hero-builder-content {
             padding: 0 1em 1em;
         }
@@ -865,9 +893,8 @@
 
         #sleekFinConfigurationPage .sleekfin-hero-accordion > summary::after {
             color: #6a6a6a;
-            content: "\25BE";
-            font-size: 1.4em;
-            line-height: 1;
+            content: "\e313" / "";
+            font: 1.4em/1 "Material Icons";
             transform: rotate(-90deg);
         }
 
@@ -1117,7 +1144,7 @@
                         <div class="sleekfin-config-section-title">Dependencies</div>
                         <div class="sleekfin-card">
                             <div id="sleekFinDependencyStatus" class="sleekfin-dependency is-missing" role="status" aria-live="polite">
-                                <span class="sleekfin-dependency-icon">✕</span>
+                                <span class="sleekfin-dependency-icon material-icons close" role="img" aria-label="Missing"></span>
                                 <span>File transformation</span>
                             </div>
                         </div>
@@ -1192,7 +1219,7 @@
                                     <div class="sleekfin-field-description">Use SleekFin menus, Jellyfin controls, or browser-native selectors where available.</div>
                                 </div>
                                 <div class="sleekfin-toggle-actions">
-                                    <select id="sleekFinDropdownStyle" class="sleekfin-input">
+                                    <select is="emby-select" id="sleekFinDropdownStyle" class="sleekfin-input emby-select">
                                         <option value="SleekFin" selected>SleekFin</option>
                                         <option value="Jellyfin">Jellyfin</option>
                                         <option value="Native">Native</option>
@@ -1217,7 +1244,7 @@
                                     <div class="sleekfin-field-description">Watched, favorite, more, and status badges on media cards.</div>
                                 </div>
                                 <div class="sleekfin-toggle-actions">
-                                    <select id="sleekFinCardButtonShape" class="sleekfin-input">
+                                    <select is="emby-select" id="sleekFinCardButtonShape" class="sleekfin-input emby-select">
                                         <option value="Square">Square (slightly rounded)</option>
                                         <option value="Squircle" selected>Squircle</option>
                                         <option value="Circle">Circle</option>
@@ -1230,7 +1257,7 @@
                                     <div class="sleekfin-field-description">The large Play button centered on media cards.</div>
                                 </div>
                                 <div class="sleekfin-toggle-actions">
-                                    <select id="sleekFinPlayButtonShape" class="sleekfin-input">
+                                    <select is="emby-select" id="sleekFinPlayButtonShape" class="sleekfin-input emby-select">
                                         <option value="Square">Square (slightly rounded)</option>
                                         <option value="Squircle">Squircle</option>
                                         <option value="Circle" selected>Circle</option>
@@ -1243,7 +1270,7 @@
                                     <div class="sleekfin-field-description">Movie, series, episode, Next Up, Continue Watching, music, and Live TV artwork. Circle turns rectangular artwork into capsules.</div>
                                 </div>
                                 <div class="sleekfin-toggle-actions">
-                                    <select id="sleekFinMediaCardShape" class="sleekfin-input">
+                                    <select is="emby-select" id="sleekFinMediaCardShape" class="sleekfin-input emby-select">
                                         <option value="Square">Square (slightly rounded)</option>
                                         <option value="Squircle" selected>Squircle</option>
                                         <option value="Circle">Circle</option>
@@ -1256,7 +1283,7 @@
                                     <div class="sleekfin-field-description">Person images on detail pages and people libraries. Circle uses square avatars.</div>
                                 </div>
                                 <div class="sleekfin-toggle-actions">
-                                    <select id="sleekFinCastCrewShape" class="sleekfin-input">
+                                    <select is="emby-select" id="sleekFinCastCrewShape" class="sleekfin-input emby-select">
                                         <option value="Square">Square (slightly rounded)</option>
                                         <option value="Squircle" selected>Squircle</option>
                                         <option value="Circle">Circle</option>
@@ -1281,9 +1308,12 @@
                                         <div class="sleekfin-input-group">
                                             <div class="sleekfin-toggle-label">Content sources</div>
                                             <div id="sleekFinHeroSources" class="sleekfin-source-list">
-                                                <select id="sleekFinHeroSourceAdd" class="sleekfin-source-add" aria-label="Add content source" disabled>
-                                                    <option value="" disabled hidden>+</option>
-                                                </select>
+                                                <div class="sleekfin-source-add-cell">
+                                                    <select id="sleekFinHeroSourceAdd" class="sleekfin-source-add" aria-label="Add content source" disabled>
+                                                        <option value="" disabled hidden></option>
+                                                    </select>
+                                                    <span class="material-icons add" aria-hidden="true"></span>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="sleekfin-toggle-row">
@@ -1504,7 +1534,7 @@
                             </div>
                             <div id="sleekFinBuilderPreviewBar" class="sleekfin-builder-preview-bar" data-sleekfin-header-bar data-sleekfin-header-item-list data-sleekfin-header-glass></div>
                             <div id="sleekFinBuilderPreviewDrawer" class="sleekfin-builder-preview-drawer" data-sleekfin-header-item-list data-sleekfin-header-glass hidden></div>
-                            <div class="sleekfin-builder-preview-caption">↑ THIS IS A PREVIEW OF THE TOP OF YOUR HOME SCREEN</div>
+                            <div class="sleekfin-builder-preview-caption">THIS IS A PREVIEW OF THE TOP OF YOUR HOME SCREEN</div>
                         </div>
 
                         <div class="sleekfin-builder-content">
@@ -1580,7 +1610,7 @@
                         <div class="sleekfin-builder-shell">
                             <div class="sleekfin-user-modal-builder-preview">
                                 <div id="sleekFinUserModalPreview"></div>
-                                <p class="sleekfin-hero-preview-caption">↑ THIS IS A LIVE PREVIEW OF YOUR USER MODAL</p>
+                                <p class="sleekfin-hero-preview-caption">THIS IS A LIVE PREVIEW OF YOUR USER MODAL</p>
                             </div>
                             <div class="sleekfin-hero-builder-content">
                                 <div class="sleekfin-toggle-row sleekfin-user-modal-toggle">
@@ -1699,7 +1729,7 @@
                 if (detailsBuilder) return Promise.resolve(detailsBuilder);
                 if (detailsBuilderPromise) return detailsBuilderPromise;
                 var mountRequest = loadRequest;
-                detailsBuilderPromise = Promise.all(['sleekfin-hero-builder-preview.css', 'sleekfin-details-hero.css', 'sleekfin-details-actions.css', 'sleekfin-details-dropdown.css', 'sleekfin-details-track-picker.css', 'sleekfin-details-builder.css', 'sleekfin-details-builder-fields.css', 'sleekfin-details-builder-preview.css', 'sleekfin-details-builder-overflow.css'].map(function (name) { return loadConfigurationAsset(name, true); }))
+                detailsBuilderPromise = Promise.all(['sleekfin-hero-builder-preview.css', 'sleekfin-details-hero.css', 'sleekfin-details-actions.css', 'sleekfin-details-track-picker.css', 'sleekfin-details-builder.css', 'sleekfin-details-builder-fields.css', 'sleekfin-details-builder-preview.css', 'sleekfin-details-builder-overflow.css'].map(function (name) { return loadConfigurationAsset(name, true); }))
                     .then(function () { return window.SleekFinRuntime ? null : loadConfigurationAsset('sleekfin-runtime.js', false); })
                     .then(function () { return window.SleekFin && window.SleekFin.detailsBuilder ? null : loadConfigurationAsset('sleekfin-details-builder.js', false); })
                     .then(function () {
@@ -2002,7 +2032,9 @@
 
                 var icon = dependencyStatus.querySelector('.sleekfin-dependency-icon');
                 if (icon) {
-                    icon.textContent = isInstalled ? '✓' : '✕';
+                    icon.classList.toggle('check', isInstalled);
+                    icon.classList.toggle('close', !isInstalled);
+                    icon.setAttribute('aria-label', isInstalled ? 'Installed' : 'Missing');
                 }
             }
 
@@ -2484,7 +2516,7 @@
 
             function syncSourceDropdown() {
                 var style = dropdownStyleInput.value;
-                var jellyfin = style === 'Jellyfin' || (style === 'Native' && document.documentElement.classList.contains('layout-tv'));
+                var jellyfin = style === 'Jellyfin' || document.documentElement.classList.contains('layout-tv');
                 if (jellyfin !== (sourceAdd.getAttribute('is') === 'emby-select')) {
                     var template = document.createElement('template');
                     template.innerHTML = jellyfin ? '<select is="emby-select" class="sleekfin-source-add emby-select"></select>' : '<select class="sleekfin-source-add"></select>';
@@ -2499,22 +2531,6 @@
                     if (jellyfin) window.CustomElements?.upgradeSubtree?.(sources);
                 }
                 sourceAdd.dataset.sleekfinSelectStyle = style;
-            }
-
-            function prepareJellyfinSourceSheet(event) {
-                var sheet = event.target;
-                if (document.activeElement !== sourceAdd || !sheet.matches?.('.dialog.actionSheet')) return;
-                var placeholder = sheet.querySelector('.actionSheetMenuItem[data-id="sleekfin-hero-source-placeholder"]');
-                if (!placeholder) return;
-                // Jellyfin v12's action sheet does not copy option visibility or disabled states.
-                sheet.classList.add('sleekfin-hero-source-sheet');
-                sheet.setAttribute('data-sleekfin-native-menu', '');
-                placeholder.hidden = placeholder.disabled = true;
-                placeholder.removeAttribute('autofocus');
-                var order = selectedSources();
-                sheet.querySelectorAll('.actionSheetMenuItem[data-id]').forEach(function (item) {
-                    if (order.indexOf(item.dataset.id) !== -1) item.disabled = true;
-                });
             }
 
             function renderSources(sourceOrder) {
@@ -2533,11 +2549,10 @@
                     item.title = 'Click to remove or drag to reorder';
                     label.textContent = sourceLabels[id];
                     item.appendChild(label);
-                    sources.insertBefore(item, sourceAdd);
+                    sources.insertBefore(item, sourceAdd.parentElement);
                 });
 
-                var placeholder = new Option('+', '', true, true);
-                placeholder.id = 'sleekfin-hero-source-placeholder';
+                var placeholder = new Option('', '', true, true);
                 placeholder.hidden = placeholder.disabled = true;
                 sourceAdd.replaceChildren(placeholder, ...defaultSourceOrder.map(function (id) {
                     var option = new Option(sourceLabels[id], id);
@@ -2575,7 +2590,7 @@
                     if (vertical) return event.clientY - bounds.top < item.offsetTop + item.offsetHeight / 2;
                     var before = event.clientX - bounds.left < item.offsetLeft + item.offsetWidth / 2;
                     return layout.direction === 'rtl' ? !before : before;
-                }) || sourceAdd;
+                }) || sourceAdd.parentElement;
                 if (reference !== sourceDrag.item.nextElementSibling) {
                     animateOrderMove(items, vertical ? 'Y' : 'X', function () { sources.insertBefore(sourceDrag.item, reference); });
                     sourceDrag.changed = true;
@@ -2940,7 +2955,7 @@
             function createPreviewEmpty() {
                 var empty = document.createElement('span');
                 empty.className = 'sleekfin-builder-preview-empty';
-                empty.textContent = 'Your header is empty :(';
+                empty.textContent = 'Your header is empty';
                 return empty;
             }
 
@@ -3839,10 +3854,6 @@
                 updateHeroPreview();
                 updateUnsavedChanges();
             }, true);
-            sources.addEventListener('mousedown', function (event) {
-                // The Jellyfin TV picker opens before the browser focuses the select.
-                if (event.target === sourceAdd && !event.button && sourceAdd.getAttribute('is') === 'emby-select') sourceAdd.focus({ preventScroll: true });
-            }, true);
             sources.addEventListener('click', function (event) {
                 var item = event.target.closest('[data-source]');
                 if (!item) return;
@@ -3971,7 +3982,6 @@
             function showConfigurationPage() {
                 window.addEventListener('sleekfin:header-catalog-changed', handleHeaderCatalogChanged);
                 window.addEventListener('focus', handleProviderRefresh);
-                document.addEventListener('open', prepareJellyfinSourceSheet, true);
                 document.addEventListener('kefinTweaksLoaded', handleHeaderCatalogChanged);
                 document.addEventListener('load', handleKefinHomeConfigLoad, true);
                 document.addEventListener('visibilitychange', handleProviderRefresh);
@@ -3982,7 +3992,6 @@
             function hideConfigurationPage() {
                 window.removeEventListener('sleekfin:header-catalog-changed', handleHeaderCatalogChanged);
                 window.removeEventListener('focus', handleProviderRefresh);
-                document.removeEventListener('open', prepareJellyfinSourceSheet, true);
                 document.removeEventListener('kefinTweaksLoaded', handleHeaderCatalogChanged);
                 document.removeEventListener('load', handleKefinHomeConfigLoad, true);
                 document.removeEventListener('visibilitychange', handleProviderRefresh);

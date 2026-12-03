@@ -20,6 +20,12 @@
     padding-block: 0;
 }
 
+@supports (appearance: base-select) and selector(::picker(select)) {
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):is(.sleekfin-input, .sleekfin-select):not(:has(~ .selectArrowContainer)) {
+        padding-inline: 8px;
+    }
+}
+
 .sleekfin-input:focus {
     border-color: var(--accent, #00a4dc);
     outline: none;

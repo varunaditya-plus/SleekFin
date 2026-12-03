@@ -1,6 +1,6 @@
 import { createScrollFeature } from '../scroll/index.js';
-import { createMenuFeature } from './menus.js';
-import { createSelectFeature } from './selects.js';
+import { MENU_CLASS, startNativeMenus, stopNativeMenus } from './menus.js';
+import { startNativeSelects, stopNativeSelects } from './selects.js';
 
 const ROOT_CLASS = 'sleekfin-main-ui';
 const WINDOW_EVENTS = ['hashchange', 'load', 'pageshow', 'popstate', 'sleekfin:details-settings-changed'];
@@ -42,8 +42,6 @@ function createThemeFeature() {
   // Owned here because this bundle is always injected and is not behind a feature toggle, so it is the
   // one place guaranteed to be running on the pages whose scroll position Jellyfin does not restore.
   const scroll = createScrollFeature();
-  const menus = createMenuFeature();
-  const selects = createSelectFeature();
 
   function isDashboardRoute() {
     const route = (window.location.hash.slice(1) || window.location.pathname).split('?')[0].toLowerCase();
@@ -52,18 +50,9 @@ function createThemeFeature() {
 
   function reconcile() {
     const active = !isDashboardRoute();
-    document.documentElement.classList.toggle(ROOT_CLASS, active);
-    const dropdownsEnabled = (document.documentElement.dataset.sleekfinDropdownStyle || 'SleekFin') === 'SleekFin';
-    if (document.documentElement.classList.contains('sleekfin-menu-ui') !== dropdownsEnabled) {
-      if (dropdownsEnabled) {
-        document.documentElement.classList.add('sleekfin-menu-ui');
-        menus.start();
-      } else {
-        menus.stop();
-        document.documentElement.classList.remove('sleekfin-menu-ui');
-      }
-      selects.refresh();
-    }
+    const root = document.documentElement;
+    root.classList.toggle(ROOT_CLASS, active);
+    root.classList.toggle(MENU_CLASS, (root.dataset.sleekfinDropdownStyle || 'SleekFin') === 'SleekFin');
     syncEnhancedTheme(active);
     if (!enhancedTimer && !window.JellyfinEnhanced?.initialized && document.querySelector('script[src*="/JellyfinEnhanced/"]')) {
       let checks = 0;
@@ -83,7 +72,8 @@ function createThemeFeature() {
 
     started = true;
     WINDOW_EVENTS.forEach((eventName) => window.addEventListener(eventName, reconcile));
-    selects.start();
+    startNativeMenus();
+    startNativeSelects();
     reconcile();
     scroll.start();
   }
@@ -91,14 +81,13 @@ function createThemeFeature() {
   function stop() {
     started = false;
     WINDOW_EVENTS.forEach((eventName) => window.removeEventListener(eventName, reconcile));
+    stopNativeMenus();
     if (enhancedTimer) window.clearInterval(enhancedTimer);
     enhancedTimer = null;
-    document.documentElement?.classList.remove(ROOT_CLASS);
+    document.documentElement?.classList.remove(ROOT_CLASS, MENU_CLASS);
     syncEnhancedTheme(false);
     scroll.stop();
-    menus.stop();
-    selects.stop();
-    document.documentElement?.classList.remove('sleekfin-menu-ui');
+    stopNativeSelects();
   }
 
   return { start, stop };

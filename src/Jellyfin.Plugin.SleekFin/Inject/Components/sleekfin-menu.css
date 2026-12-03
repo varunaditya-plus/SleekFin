@@ -1,407 +1,393 @@
-html:root .sleekfin-menu-host > :not(.sleekfin-menu-popup),
-html:root :is(.sleekfin-menu-popup, .sleekfin-select-menu)[hidden] {
-    display: none !important;
+html.layout-mobile {
+    --sleekfin-action-sheet-row-height: 40px;
 }
 
-html:root .sleekfin-menu-host,
-html:root .dialog.sleekfin-popup-host {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    contain: none !important;
-    height: auto !important;
-    max-height: none !important;
-    max-width: none !important;
-    min-height: 0 !important;
-    min-width: 0 !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    pointer-events: none;
-    transform: none !important;
-    width: max-content !important;
-    will-change: auto !important;
-    transition-duration: 1ms !important;
-    transition-property: opacity !important;
+html.layout-tv {
+    --sleekfin-action-sheet-row-height: 48px;
 }
 
-html:root .sleekfin-menu-host.actionSheet,
-html:root .dialog.sleekfin-popup-host {
-    /* Jellyfin settles legacy dialog history and focus on animationend. */
-    animation-duration: 1ms !important;
-    animation-name: sleekfin-menu-settle !important;
-}
-
-html:root .sleekfin-menu-host > .sleekfin-menu-popup {
-    left: auto;
-    position: relative;
-    top: auto;
-    z-index: auto;
-}
-
-html:root .sleekfin-menu-host.actionsheet-fullscreen {
-    inset: auto !important;
-    position: static !important;
-}
-
-html:root .dialog.sleekfin-popup-host {
-    height: 0 !important;
-    width: 0 !important;
-}
-
-.sleekfin-popup-layer {
-    animation: none;
-    contain: none;
-    inset: 0;
-    pointer-events: none;
-    position: fixed;
-    transform: none;
-    will-change: auto;
-    z-index: 1000001;
-}
-
-html:root .sleekfin-popup-layer > :is(.sleekfin-select-menu, .sleekfin-details-dropdown-menu) {
-    position: absolute;
-}
-
-@keyframes sleekfin-menu-settle {
-    from { opacity: 1; }
-    to { opacity: 1; }
-}
-
-html:root .sleekfin-menu-host.sleekfin-menu-closing {
-    animation-name: sleekfin-menu-settle-close !important;
-}
-
-@keyframes sleekfin-menu-settle-close {
-    from { opacity: 1; }
-    to { opacity: 1; }
-}
-
-html:root .sleekfin-menu-backdrop {
+html.sleekfin-menu-ui .sleekfin-action-sheet-backdrop,
+html:root .sleekfin-select-backdrop {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background: transparent !important;
 }
 
-html:root :is(.sleekfin-menu-dismissed, .sleekfin-menu-dismissed *, .sleekfin-menu-backdrop-closing) {
+html.sleekfin-menu-ui .sleekfin-action-sheet-backdrop:not(.dialogBackdropOpened),
+html:root .sleekfin-select-backdrop:not(.dialogBackdropOpened) {
     pointer-events: none !important;
 }
 
-html:root .sleekfin-menu-dismissed {
-    visibility: hidden;
+[data-sleekfin-select-sheet] .actionSheetMenuItem[hidden] {
+    display: none !important;
 }
 
-html:root :is(.sleekfin-menu-popup, .sleekfin-select-menu, .sleekfin-details-dropdown-menu, .sleekfin-menu-in-place) {
+[data-sleekfin-select-sheet] .actionSheetMenuItem:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+[data-sleekfin-select-sheet] .sleekfin-select-group {
+    color: var(--sleekfin-muted, #969aa1);
+    flex: 0 0 auto;
+    font-size: 0.85em;
+    padding: 6px 10px 4px;
+}
+
+select[is="emby-select"]:is(.sleekfin-input, .sleekfin-select) {
+    appearance: auto;
+}
+
+:is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) {
+    color-scheme: dark;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+    @position-try --sleekfin-picker-scroll {
+        max-block-size: calc(100% - 8px);
+        min-block-size: min(112px, 30dvh);
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]),
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"])::picker(select) {
+        appearance: base-select;
+    }
+
+    :is(html.sleekfin-menu-ui select.emby-select:not([data-sleekfin-select-style]), select.emby-select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) {
+        align-items: center;
+        display: flex;
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"])::picker(select) {
+        background: linear-gradient(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.01)), #161618;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.075), 0 16px 40px -12px rgba(0, 0, 0, 0.72), 0 4px 10px rgba(0, 0, 0, 0.22);
+        box-sizing: border-box;
+        color: var(--sleekfin-text, #f1f2f4);
+        font: 450 13px/20px var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
+        margin-block: 3px;
+        max-block-size: calc(100dvh - 24px);
+        max-inline-size: calc(100dvw - 24px);
+        padding: 4px;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sleekfin-picker-scroll, --sleekfin-picker-scroll flip-block;
+        scrollbar-color: rgba(241, 242, 244, 0.22) transparent;
+        scrollbar-width: thin;
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) option {
+        background: transparent;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font: 450 13px/20px var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
+        min-block-size: 34px;
+        overflow-wrap: anywhere;
+        padding: 6px 10px;
+        white-space: normal;
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) option::checkmark {
+        content: "\e5ca" / "";
+        font: 16px/1 "Material Icons";
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) option:disabled {
+        color: var(--sleekfin-muted, #969aa1);
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) option:checked {
+        background: rgba(255, 255, 255, 0.035);
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):not([multiple]):is(:not([size]), [size="0"], [size="1"]) option:not(:disabled):is(:hover, :focus) {
+        background: rgba(255, 255, 255, 0.065);
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):is(.sleekfin-input, .sleekfin-select):not([multiple]):is(:not([size]), [size="0"], [size="1"])::picker-icon {
+        color: var(--sleekfin-muted, #969aa1);
+        content: "\e313" / "";
+        font: 16px/1 "Material Icons";
+    }
+
+    :is(html.sleekfin-menu-ui select:not([data-sleekfin-select-style]), select[data-sleekfin-select-style="SleekFin"]):has(~ .selectArrowContainer)::picker-icon,
+    #sleekFinConfigurationPage .sleekfin-source-add[data-sleekfin-select-style="SleekFin"]::picker-icon {
+        display: none;
+    }
+}
+
+.sleekfin-menu-ui {
+    --sleekfin-menu-background: linear-gradient(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.01)), #161618;
+    --sleekfin-menu-shadow: inset 0 1px rgba(255, 255, 255, 0.075), 0 16px 40px -12px rgba(0, 0, 0, 0.72), 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.actionsheet-fullscreen):not([data-sleekfin-native-menu]),
+.sleekfin-menu-ui .actionsheet-fullscreen:not([data-sleekfin-native-menu]) .actionSheetScroller-tv,
+html.sleekfin-menu-ui .MuiMenu-paper,
+html.sleekfin-menu-ui #sort-popover > .MuiPopover-paper,
+html.sleekfin-menu-ui #selectview-popover > .MuiPopover-paper,
+html.sleekfin-menu-ui #filter-popover > .MuiPopover-paper,
+html.sleekfin-menu-ui #user-view-overflow-menu[data-kefin-custom-overflow-menu] > .MuiPopover-paper {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: linear-gradient(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.01)), #161618 !important;
-    border: 1px solid rgba(255, 255, 255, 0.07) !important;
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.075), 0 16px 40px -12px rgba(0, 0, 0, 0.72), 0 4px 10px rgba(0, 0, 0, 0.22);
+    background: var(--sleekfin-menu-background) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px !important;
+    box-shadow: var(--sleekfin-menu-shadow) !important;
     box-sizing: border-box;
     color: var(--sleekfin-text, #f1f2f4);
     font: 450 13px/20px var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
     letter-spacing: -0.2px;
 }
 
-html:root :is(.sleekfin-menu-popup, .sleekfin-select-menu, .sleekfin-details-dropdown-menu) {
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    max-height: calc(100vh - 24px);
-    max-width: calc(100vw - 24px);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 4px;
-    pointer-events: auto;
-    scrollbar-color: rgba(241, 242, 244, 0.22) transparent;
-    scrollbar-width: thin;
-    touch-action: manipulation;
-    width: max-content;
-    z-index: 20;
-}
-
-html:root .sleekfin-menu-in-place {
+html.sleekfin-menu-ui .MuiPopover-paper:has([role="menu"], [role="listbox"], #filtersStatus-header) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--sleekfin-menu-background) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 12px !important;
+    box-shadow: var(--sleekfin-menu-shadow) !important;
+    box-sizing: border-box;
+    color: var(--sleekfin-text, #f1f2f4);
+    font: 450 13px/20px var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
+    letter-spacing: -0.2px;
 }
 
-html:root .sleekfin-menu-in-place .actionSheetTitle {
+.sleekfin-menu-ui .dialog.actionSheet.actionsheet-fullscreen:not([data-sleekfin-native-menu]) {
+    background: rgba(0, 0, 0, 0.35) !important;
+    color: var(--sleekfin-text, #f1f2f4);
+    font-family: var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
+}
+
+.sleekfin-menu-ui .actionsheet-fullscreen:not([data-sleekfin-native-menu]) .actionSheetScroller-tv {
+    font-size: 18px;
+    line-height: 24px;
+    padding: 4px;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.actionsheet-fullscreen):not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetContent {
+    padding: 4px !important;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not([data-sleekfin-native-menu]) .actionSheetTitle {
     font-size: 1.15em;
     font-weight: 550;
 }
 
-html:root .sleekfin-menu-in-place :is(.actionSheetMenuItem, .previewQuickActionContainer > button) {
-    border-radius: 6px;
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetText,
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .secondary,
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetItemAsideText,
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) :is(.MuiListItemText-secondary, .MuiListSubheader-root) {
+    color: var(--sleekfin-muted, #969aa1);
 }
 
-html:root .sleekfin-menu-in-place.previewPopup {
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetMenuItem {
+    border-radius: 6px;
+    font-family: inherit;
+    min-height: var(--sleekfin-action-sheet-row-height, 34px);
+    padding: 0;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionsheetListItemBody {
+    min-width: 0;
+    padding: 6px 10px !important;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetItemText {
+    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetItemAsideText {
+    margin-inline: 8px 10px;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionsheetMenuItemIcon {
+    color: #aaaab1;
+    font-size: 18px;
+    height: 18px;
+    margin-inline: 10px 1px !important;
+    width: 18px;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetMenuItem:has(> :where(.actionsheetMenuItemIcon.check:not([style*="visibility"]))) {
+    background-color: rgba(255, 255, 255, 0.035);
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionsheetDivider {
+    background: rgba(255, 255, 255, 0.065);
+}
+
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) .MuiDivider-root {
+    border-color: rgba(255, 255, 255, 0.065);
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetScroller > .buttons {
+    flex-shrink: 0;
+    padding-top: 4px;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not(.previewPopup):not([data-sleekfin-native-menu]) .actionSheetScroller > .buttons > .btnCloseActionSheet {
+    border-radius: 6px;
+    font: inherit;
+    margin: 0;
+    min-height: 34px;
+    padding: 6px 10px;
+    position: static;
+    width: 100%;
+}
+
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) {
     padding: 4px !important;
 }
 
-html:root .sleekfin-menu-in-place .previewPopupTitle {
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewPopupTitle {
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     max-height: none;
     min-height: 36px;
 }
 
-html:root .sleekfin-menu-in-place .previewGroupWatchedCount {
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewGroupWatchedCount {
     color: var(--sleekfin-muted, #969aa1);
     font-size: 0.85em;
 }
 
-html:root :is(.sleekfin-menu-popup, .sleekfin-select-menu) {
-    animation: sleekfin-menu-enter 110ms ease-out;
-}
-
-html:root :is(.sleekfin-menu-popup, .sleekfin-select-menu, .sleekfin-details-dropdown-menu)::-webkit-scrollbar {
-    display: block;
-    height: 6px;
-    width: 6px;
-}
-
-html:root :is(.sleekfin-menu-popup, .sleekfin-select-menu, .sleekfin-details-dropdown-menu)::-webkit-scrollbar-thumb {
-    background: rgba(241, 242, 244, 0.22);
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewListItem,
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewQuickActionContainer > button {
     border-radius: 6px;
 }
 
-html:root :is(.sleekfin-menu-item, .sleekfin-select-option, .sleekfin-details-dropdown-option) {
-    align-items: center;
-    align-self: stretch;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    box-shadow: none;
-    box-sizing: border-box;
-    color: inherit;
-    cursor: pointer;
-    display: flex;
-    flex: 0 0 auto;
-    font: inherit;
-    gap: 11px;
-    margin: 0;
-    min-height: 34px;
-    min-width: 0;
-    outline: none;
-    padding: 6px 10px;
-    text-align: start;
-    text-transform: none;
-    transition: background-color 70ms ease, color 70ms ease;
-    user-select: none;
-    white-space: normal;
-    width: 100%;
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewListItem:has(.selectedListItem) {
+    background-color: rgba(255, 255, 255, 0.035);
 }
 
-html:root :is(.sleekfin-menu-item, .sleekfin-select-option, .sleekfin-details-dropdown-option)[data-selected="true"],
-html:root .sleekfin-menu-in-place .previewListItem:has(.selectedListItem) {
-    background: rgba(255, 255, 255, 0.035);
-}
-
-html:root :is(.sleekfin-menu-item, .sleekfin-select-option, .sleekfin-details-dropdown-option):not(:disabled, [aria-disabled="true"]):is(:hover, :focus, [data-active="true"]),
-html:root .sleekfin-menu-in-place :is(.actionSheetMenuItem, .previewQuickActionContainer > button):not(:disabled, [aria-disabled="true"]):is(:hover, :focus) {
-    background: rgba(255, 255, 255, 0.065);
+.sleekfin-menu-ui .dialog.actionSheet:not([data-sleekfin-native-menu]) .actionSheetMenuItem:not(:disabled):not([aria-disabled="true"]):hover,
+.sleekfin-menu-ui .dialog.actionSheet:not([data-sleekfin-native-menu]) .actionSheetMenuItem:not(:disabled):not([aria-disabled="true"]):focus,
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewQuickActionContainer > button:not(:disabled):not([aria-disabled="true"]):hover,
+.sleekfin-menu-ui .dialog.actionSheet.previewPopup:not([data-sleekfin-native-menu]) .previewQuickActionContainer > button:not(:disabled):not([aria-disabled="true"]):focus {
+    background-color: rgba(255, 255, 255, 0.065);
     color: #fff;
 }
 
-html:root :is(.sleekfin-menu-item, .sleekfin-select-option, .sleekfin-details-dropdown-option):is(:disabled, [aria-disabled="true"]) {
-    cursor: default;
-    opacity: 0.4;
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) :is([role="menu"], [role="listbox"]) {
+    box-sizing: border-box;
+    padding: 4px;
 }
 
-html:root .sleekfin-menu-icon {
-    align-items: center;
-    color: #aaaab1;
-    display: inline-flex;
-    flex: 0 0 18px;
-    height: 18px;
-    justify-content: center;
-    line-height: 18px;
-    width: 18px;
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) > .MuiPopover-paper {
+    padding: 4px;
 }
 
-html:root .sleekfin-menu-icon > :is(svg, img, span) {
-    background: transparent;
-    flex-shrink: 0;
-    font-size: 18px;
-    height: 18px;
-    line-height: 18px;
-    margin: 0;
-    max-width: 18px;
-    padding: 0;
-    width: 18px;
-}
-
-html:root .sleekfin-menu-item:is(:hover, :focus) .sleekfin-menu-icon {
-    color: #dedee4;
-}
-
-html:root .sleekfin-menu-copy {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-width: 0;
-}
-
-html:root :is(.sleekfin-menu-primary, .sleekfin-menu-secondary) {
-    display: block;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    white-space: normal;
-}
-
-html:root :is(.sleekfin-menu-secondary, .sleekfin-menu-aside) {
-    color: var(--sleekfin-muted, #969aa1);
-    font-size: 10px;
-    line-height: 16px;
-}
-
-html:root .sleekfin-menu-aside {
-    margin-inline-start: auto;
-    text-align: end;
-    white-space: nowrap;
-}
-
-html:root .sleekfin-menu-group {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-html:root :is(.sleekfin-menu-label, .sleekfin-select-group) {
-    background: transparent;
-    color: var(--sleekfin-muted, #969aa1);
-    font: 500 10px/20px var(--sleekfin-font-family, Inter, "Noto Sans", sans-serif);
-    margin: 0;
-    padding: 6px 10px 9px;
-}
-
-html:root .sleekfin-menu-description {
-    color: var(--sleekfin-muted, #969aa1);
-    font: inherit;
-    margin: 0;
-    padding: 6px 10px;
-}
-
-html:root .sleekfin-menu-input {
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) :is(.MuiMenuItem-root, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
     border-radius: 6px;
-    box-sizing: border-box;
-    color: inherit;
     font: inherit;
-    min-width: 0;
-    padding: 6px var(--sleekfin-input-padding-inline);
-    width: 100%;
-}
-
-html:root .sleekfin-menu-input:is(select, input:is([type="text"], [type="search"], [type="number"], [type="email"], [type="password"], [type="tel"], [type="url"])) {
-    height: var(--sleekfin-input-height);
-    padding-block: 0;
-}
-
-html:root .sleekfin-menu-separator {
-    background: rgba(255, 255, 255, 0.065);
-    border: 0;
-    flex: 0 0 1px;
-    height: 1px;
-    margin: 4px 6px;
-}
-
-html:root .sleekfin-menu-control {
-    align-items: center;
-    box-sizing: border-box;
-    cursor: pointer;
-    display: flex;
-    font: inherit;
-    gap: 10px;
+    gap: 11px;
     min-height: 34px;
-    min-width: 0;
     padding: 6px 10px;
-}
-
-html:root .sleekfin-menu-popup .sleekfin-menu-item > .sleekfin-menu-control {
-    flex: 1;
-    min-height: 0;
-    padding: 0;
-}
-
-html:root .sleekfin-menu-toggle {
-    accent-color: var(--sleekfin-accent);
-    flex: 0 0 16px;
-    height: 16px;
-    margin: 0;
-    width: 16px;
-}
-
-html:root .sleekfin-menu-tool {
-    align-items: center;
-    background: transparent;
-    border: 0;
-    border-radius: 6px;
-    color: inherit;
-    cursor: pointer;
-    display: inline-flex;
-    flex: 0 0 28px;
-    font: inherit;
-    height: 28px;
-    justify-content: center;
-    margin: 0;
-    margin-inline-start: auto;
-    padding: 5px;
-    width: 28px;
-}
-
-html:root .sleekfin-menu-tool > :is(svg, img, span) {
-    font-size: 18px;
-    height: 18px;
-    width: 18px;
-}
-
-html:root .sleekfin-menu-tool:not(:disabled):hover {
-    background: rgba(255, 255, 255, 0.065);
-}
-
-html:root :is(.sleekfin-select-option, .sleekfin-details-dropdown-option) > span:not(.sleekfin-menu-check) {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: visible;
-    overflow-wrap: anywhere;
     white-space: normal;
 }
 
-html:root .sleekfin-menu-check {
-    flex: 0 0 18px;
-    font-size: 18px;
-    line-height: 18px;
-    margin-inline-start: auto;
-    visibility: hidden;
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) :is(.MuiListItemText-primary, .MuiListItemText-secondary, .MuiFormControlLabel-label) {
+    font: inherit;
+    overflow-wrap: anywhere;
 }
 
-html:root [data-selected="true"] > .sleekfin-menu-check {
-    visibility: visible;
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) .MuiListItemIcon-root {
+    color: #aaaab1;
+    min-width: 18px;
 }
 
-html:root.layout-tv :is(.sleekfin-menu-popup, .sleekfin-select-menu, .sleekfin-details-dropdown-menu, .sleekfin-menu-in-place) {
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) .MuiListItemIcon-root > :is(.MuiSvgIcon-root, .material-icons) {
     font-size: 18px;
 }
 
-html:root.layout-tv :is(.sleekfin-menu-item, .sleekfin-select-option, .sleekfin-details-dropdown-option, .sleekfin-menu-control) {
-    min-height: 48px;
-    padding: 10px 14px;
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) :is(.Mui-selected, [aria-selected="true"], [aria-checked="true"]) {
+    background-color: rgba(255, 255, 255, 0.035);
 }
 
-html:root.layout-tv :is(.sleekfin-menu-secondary, .sleekfin-menu-aside, .sleekfin-menu-label, .sleekfin-select-group) {
-    font-size: 14px;
-    line-height: 20px;
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])) :is(.MuiMenuItem-root, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):not(.Mui-disabled, [aria-disabled="true"]):is(:hover, :focus-visible, .Mui-focusVisible) {
+    background-color: rgba(255, 255, 255, 0.065);
+    color: #fff;
 }
 
-@keyframes sleekfin-menu-enter {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+html.sleekfin-menu-ui :is(#selectview-popover, .MuiPopover-paper:has(.MuiSwitch-input:is([name="ShowTitle"], [name="ShowYear"], [name="CardLayout"]))) .MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) {
+    color: var(--sleekfin-accent);
+}
+
+html.sleekfin-menu-ui :is(#selectview-popover, .MuiPopover-paper:has(.MuiSwitch-input:is([name="ShowTitle"], [name="ShowYear"], [name="CardLayout"]))) .MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) + .MuiSwitch-track {
+    background-color: var(--sleekfin-accent);
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiAccordion-root {
+    background: transparent;
+    border: 0;
+    color: inherit;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiAccordionSummary-root {
+    background: transparent;
+    border-radius: 6px;
+    min-height: 34px;
+    padding: 6px 10px;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiAccordionSummary-content {
+    margin: 0;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiAccordionDetails-root {
+    border: 0;
+    padding: 0 0 4px 8px;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiFormControlLabel-root {
+    border-radius: 6px;
+    margin: 0;
+    min-height: 34px;
+    padding: 0 8px 0 4px;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiTypography-root {
+    font: inherit;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiCheckbox-root {
+    padding: 6px;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiCheckbox-root:not(.Mui-disabled) {
+    color: var(--sleekfin-muted, #969aa1);
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiCheckbox-root .MuiSvgIcon-root {
+    font-size: 17px;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) .MuiCheckbox-root:is(.Mui-checked, .MuiCheckbox-indeterminate):not(.Mui-disabled) {
+    color: var(--sleekfin-accent);
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) > .MuiPopover-paper > .MuiButton-root {
+    border-radius: 6px;
+    font: inherit;
+    min-height: 34px;
+    text-transform: none;
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) > .MuiPopover-paper > .MuiButton-root:not(:disabled) {
+    color: var(--sleekfin-accent);
+}
+
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) :is(.MuiAccordionSummary-root:not(.Mui-disabled):is(:hover, .Mui-focusVisible), .MuiFormControlLabel-root:not(.Mui-disabled):is(:hover, :focus-within)),
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) > .MuiPopover-paper > .MuiButton-root:not(:disabled):is(:hover, .Mui-focusVisible) {
+    background-color: rgba(255, 255, 255, 0.065);
+}
+
+.sleekfin-menu-ui .dialog.actionSheet:not([data-sleekfin-native-menu]) .actionSheetScroller:not(.hiddenScrollY),
+html.sleekfin-menu-ui :is(.MuiMenu-paper, :is(#sort-popover, #selectview-popover) > .MuiPopover-paper, .MuiPopover-paper:has([role="menu"], [role="listbox"])),
+html.sleekfin-menu-ui :is(#filter-popover, .MuiPopover-root:has(#filtersStatus-header)) > .MuiPopover-paper {
+    overscroll-behavior: contain;
+    scrollbar-color: rgba(241, 242, 244, 0.22) transparent;
+    scrollbar-width: thin;
 }

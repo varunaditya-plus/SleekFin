@@ -174,11 +174,15 @@ html.sleekfin-header-mounted [data-sleekfin-header-bar],
     align-items: center;
     box-sizing: border-box;
     display: flex;
-    height: calc(var(--sleekfin-header-item-height) + var(--sleekfin-header-bar-padding) + var(--sleekfin-header-bar-padding));
     min-width: 0;
     overflow: hidden;
     overflow: clip;
     pointer-events: auto;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-bar]:where(:not([data-sleekfin-header-row])),
+.sleekfin-builder-preview-bar {
+    height: calc(var(--sleekfin-header-item-height) + var(--sleekfin-header-bar-padding) + var(--sleekfin-header-bar-padding));
 }
 
 html.sleekfin-header-mounted [data-sleekfin-header-proxy] {
@@ -269,14 +273,24 @@ html.sleekfin-header-mounted [data-sleekfin-header-row] {
     box-sizing: border-box !important;
     display: flex !important;
     min-height: 0 !important;
-    padding: 0 var(--sleekfin-page-gutter) !important;
     pointer-events: auto;
 }
 
+html.sleekfin-header-mounted [data-sleekfin-header-row]:not([data-sleekfin-header-dock]) {
+    padding-inline: var(--sleekfin-page-gutter) !important;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-row]:not([data-sleekfin-header-bar]) {
+    padding-block: 0 !important;
+}
+
 html [data-sleekfin-header="modern"] [data-sleekfin-header-row] {
-    gap: var(--sleekfin-header-item-spacing) !important;
     overflow: visible !important;
     position: relative;
+}
+
+html [data-sleekfin-header="modern"] [data-sleekfin-header-row]:not([data-sleekfin-header-bar]) {
+    gap: var(--sleekfin-header-item-spacing) !important;
 }
 
 html [data-sleekfin-header="modern"] [data-sleekfin-header-row]::after {
@@ -333,6 +347,18 @@ html.sleekfin-header-mounted[data-sleekfin-header-bar-position="center"] [data-s
     margin-inline-end: auto !important;
 }
 
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-row] {
+    justify-content: flex-end;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"][data-sleekfin-header-bar-position="left"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-row] {
+    justify-content: flex-start;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"][data-sleekfin-header-bar-position="center"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-row] {
+    justify-content: center;
+}
+
 html.sleekfin-header-mounted [data-sleekfin-header-nav] {
     gap: var(--sleekfin-header-item-spacing) !important;
     padding: var(--sleekfin-header-bar-padding) 0 var(--sleekfin-header-bar-padding) var(--sleekfin-header-bar-padding) !important;
@@ -381,7 +407,7 @@ html.sleekfin-header-mounted [data-sleekfin-header-profile] {
         display: none;
     }
 
-    html.sleekfin-header-mounted [data-sleekfin-header-nav] {
+    html.sleekfin-header-mounted [data-sleekfin-header-nav]:where(:not([data-sleekfin-header-native] *)) {
         display: none !important;
     }
 
@@ -454,7 +480,8 @@ html.sleekfin-header-mounted [data-sleekfin-legacy-cluster] .headerRight[data-sl
     display: none;
 }
 
-html.layout-tv.sleekfin-header-mounted [data-sleekfin-legacy-top] {
+html.layout-tv.sleekfin-header-mounted [data-sleekfin-legacy-top],
+html.sleekfin-header-mounted [data-sleekfin-header="legacy"][data-sleekfin-header-default] [data-sleekfin-legacy-top] {
     flex: 0 0 auto !important;
 }
 
@@ -472,7 +499,7 @@ html.sleekfin-header-mounted [data-sleekfin-legacy-left] .pageTitle {
     display: none !important;
 }
 
-html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-legacy-cluster] {
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-legacy-cluster]:not([data-sleekfin-header-dock]) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: transparent;
@@ -482,6 +509,152 @@ html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekf
     max-width: none;
     overflow: visible;
     padding: 0;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header="legacy"][data-sleekfin-header-native].noHeaderRight .headerRight {
+    display: none !important;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header="legacy"][data-sleekfin-header-native] > .headerTabs {
+    pointer-events: auto;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-home-tabs="true"] > .headerTabs {
+    align-self: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    margin: 0;
+    max-width: calc(100% - var(--sleekfin-page-gutter) - var(--sleekfin-page-gutter));
+    overflow: clip;
+    padding: var(--sleekfin-header-bar-padding);
+    width: max-content;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-home-tabs="true"] > .headerTabs > [is="emby-tabs"] {
+    overflow: clip;
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-home-tabs="true"] .emby-tabs-slider {
+    align-items: center;
+    display: flex;
+    gap: var(--sleekfin-header-item-spacing);
+}
+
+html.sleekfin-header-mounted [data-sleekfin-header-native-home-tabs="true"] > .headerTabs [data-sleekfin-header-native-item] {
+    height: var(--sleekfin-header-item-height);
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native-home-tabs="true"] {
+    --sleekfin-header-first-item: calc(var(--sleekfin-page-gutter) + var(--sleekfin-header-drawer-reserve, 0px));
+    --sleekfin-header-pill-start: calc(100% - var(--sleekfin-page-gutter) - var(--sleekfin-header-pill-width, 0px));
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-bar-position="left"] [data-sleekfin-header-native-home-tabs="true"] {
+    --sleekfin-header-pill-start: var(--sleekfin-header-first-item);
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-bar-position="center"] [data-sleekfin-header-native-home-tabs="true"] {
+    --sleekfin-header-pill-start: max(var(--sleekfin-header-first-item), (100% - var(--sleekfin-header-pill-width, 0px)) / 2);
+}
+
+/* Position the existing tab and action groups without detaching either. Jellyfin Enhanced measures .headerTop. */
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native-home-tabs="true"] > [data-sleekfin-legacy-top] {
+    position: static;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native-home-tabs="true"] > .headerTabs,
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native-home-tabs="true"] [data-sleekfin-legacy-cluster] {
+    inset-inline-start: var(--sleekfin-header-pill-start);
+    margin-inline: 0;
+    position: absolute;
+    top: var(--sleekfin-header-bar-top);
+    z-index: 1;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native-home-tabs="true"] [data-sleekfin-legacy-cluster] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    inset-inline-start: calc(var(--sleekfin-header-pill-start) + var(--sleekfin-header-tabs-width, 0px));
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-legacy-top][data-sleekfin-header-measured="true"]::after {
+    box-sizing: border-box;
+    content: "";
+    height: calc(var(--sleekfin-header-item-height) + 2 * var(--sleekfin-header-bar-padding));
+    inset-inline-start: var(--sleekfin-header-pill-start);
+    pointer-events: none;
+    position: absolute;
+    top: var(--sleekfin-header-bar-top);
+    width: var(--sleekfin-header-pill-width);
+    z-index: 0;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header-native] [data-sleekfin-header-dock] {
+    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--sleekfin-header-dock-offset, 0px)));
+    inset-inline: 0;
+    margin-inline: auto !important;
+    max-width: calc(100vw - 24px);
+    position: fixed;
+    top: auto;
+    width: max-content;
+    z-index: 1103;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-dock] {
+    align-items: flex-end !important;
+    justify-content: center;
+    pointer-events: none;
+    width: 100%;
+}
+
+/* The fixed dock is outside the flow above Jellyfin's separate library toolbar. */
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] > [data-sleekfin-header-dock] + .MuiToolbar-root {
+    margin-block-start: var(--sleekfin-header-height);
+}
+
+/* Apply the glass to the pseudo-element so the fixed brand and drawer stay at the top. */
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-dock][data-sleekfin-header-measured="true"]::after {
+    bottom: 0;
+    display: block;
+    left: calc(var(--sleekfin-header-pill-left) - var(--sleekfin-header-bar-padding));
+    top: auto;
+    width: calc(var(--sleekfin-header-pill-width) + 2 * var(--sleekfin-header-bar-padding));
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-dock] > [data-sleekfin-header-segment] {
+    align-self: flex-end !important;
+    height: var(--sleekfin-header-item-height) !important;
+    margin-inline: 0 !important;
+    min-height: var(--sleekfin-header-item-height) !important;
+    padding: 0 !important;
+    pointer-events: auto;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-dock] > :is(button, a[href]) {
+    pointer-events: auto;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-brand] {
+    pointer-events: auto;
+    position: fixed !important;
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="compact"] [data-sleekfin-header="modern"][data-sleekfin-header-native] [data-sleekfin-header-drawer] {
+    inset-inline-start: var(--sleekfin-page-gutter);
+    position: fixed;
+    top: calc((var(--sleekfin-header-height) - 48px) / 2);
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native] [data-sleekfin-header-drawer][data-kefin-desktop-hamburger] {
+    inset-inline: var(--sleekfin-page-gutter) auto;
+    top: calc((var(--sleekfin-header-height) - var(--sleekfin-header-item-height)) / 2);
+}
+
+html.sleekfin-header-mounted[data-sleekfin-header-layout="desktop"] [data-sleekfin-header-native] [data-sleekfin-header-row]:has(> [data-sleekfin-header-drawer][data-kefin-desktop-hamburger]) {
+    padding-inline-start: calc(var(--sleekfin-page-gutter) + 56px) !important;
 }
 
 .sleekfin-builder-preview-header {

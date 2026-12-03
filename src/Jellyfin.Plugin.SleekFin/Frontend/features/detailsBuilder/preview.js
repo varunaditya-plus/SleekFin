@@ -95,11 +95,6 @@ export function createPreview(host, onItem) {
     renderer(mediaItem.Id, languages, sourceId);
   }
 
-  function closeInfo() {
-    const dialog = page.querySelector('.sleekfin-details-track-dialog');
-    if (dialog) window.Dashboard?.dialogHelper?.close(dialog);
-  }
-
   function populateTracks(mediaItem, sourceId = '') {
     const sources = mediaItem.MediaSources || [];
     const source = sources.find((entry) => entry.Id === sourceId) || sources[0];
@@ -114,11 +109,10 @@ export function createPreview(host, onItem) {
     definitions.forEach(([className, label, options]) => {
       let select = form.querySelector(`.${className}`);
       if (!select) {
-        const container = dom.element('<div class="selectContainer"><label class="selectLabel"></label><select class="emby-select detailTrackSelect"></select><div class="selectArrowContainer"><div style="visibility:hidden;display:none;">0</div><span class="selectArrow material-icons keyboard_arrow_down" aria-hidden="true"></span></div></div>');
-        container.querySelector('label').textContent = label;
+        const container = dom.element(`<div class="selectContainer"><select is="emby-select" class="detailTrackSelect ${className}" label="${label}"></select></div>`);
         select = container.querySelector('select');
-        select.classList.add(className);
         form.appendChild(container);
+        window.CustomElements?.upgradeSubtree(container);
       }
       select.replaceChildren(...options.map(({ value, label: text }) => {
         const option = document.createElement('option');
@@ -225,7 +219,7 @@ export function createPreview(host, onItem) {
   }
 
   function load(type) {
-    closeInfo();
+    trackPickers.close();
     const token = ++generation;
     const currentClient = window.ApiClient;
     if (currentClient !== client) {
@@ -289,7 +283,7 @@ export function createPreview(host, onItem) {
       if (destroyed) return;
       settings = nextSettings;
       active = nextActive;
-      if (!active) closeInfo();
+      if (!active) trackPickers.close();
       page.dataset.sleekfinDetailsPreview = mobile ? 'mobile' : 'desktop';
       viewport.dataset.mobile = String(mobile);
       const type = TYPES.includes(mediaType) ? mediaType : 'Movie';

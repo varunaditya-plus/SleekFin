@@ -1,4 +1,5 @@
 import { dom, h, render } from '../../shared/runtime.js';
+import { closeSelectSheet } from '../theme/selects.js';
 import { UserSettingsModal } from './UserSettingsModal.jsx';
 import { mount as mountPreview } from './preview.js';
 
@@ -19,7 +20,7 @@ function createUserSettingsFeature() {
   const root = document.documentElement;
   const baseAccent = ACCENT_PROPERTIES.map((property) => root.style.getPropertyValue(property));
   const baseDropdown = root.dataset.sleekfinDropdownStyle;
-  const state = { started: false, scope: '', snapshot: null, signature: '', request: 0, pending: null, timer: 0, observer: null, dialog: null, opening: false };
+  const state = { started: false, scope: '', snapshot: null, signature: '', request: 0, pending: null, timer: 0, observer: null, dialog: null, opening: false, closing: false };
 
   function notify() {
     ['header', 'hero', 'details'].forEach((feature) => window.dispatchEvent(new CustomEvent(`sleekfin:${feature}-settings-changed`)));
@@ -47,7 +48,18 @@ function createUserSettingsFeature() {
   }
 
   function close() {
-    if (state.dialog) window.Dashboard.dialogHelper.close(state.dialog);
+    const dialog = state.dialog;
+    if (!dialog || state.closing) return;
+    state.closing = true;
+    const helper = window.Dashboard.dialogHelper;
+    const childClosed = closeSelectSheet(dialog);
+    if (childClosed) {
+      childClosed.then(() => {
+        if (state.dialog === dialog) helper.close(dialog);
+      });
+    } else {
+      helper.close(dialog);
+    }
   }
 
   function requestSettings() {
@@ -81,7 +93,10 @@ function createUserSettingsFeature() {
       state.dialog = dialog;
       dialog.addEventListener('close', () => {
         render(null, dialog);
-        if (state.dialog === dialog) state.dialog = null;
+        if (state.dialog === dialog) {
+          state.dialog = null;
+          state.closing = false;
+        }
         if (dom.isVisible(trigger) && window.getComputedStyle(trigger).opacity !== '0') trigger.focus({ preventScroll: true });
       }, { once: true });
       render(h(UserSettingsModal, { snapshot, onClose: close, onSave: async (overrides) => {

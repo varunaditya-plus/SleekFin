@@ -539,7 +539,7 @@ export function discoverHeaderChrome(surface) {
     const children = toolbar ? Array.from(toolbar.children) : [];
     const navigation = children.find((element) => element.classList.contains('MuiStack-root')) || null;
     brand ||= rootAnchor(navigation) || Array.from(document.querySelectorAll('.sleekfin-header-fallback-brand')).find((element) => dom.isVisible(element)) || null;
-    menu ||= children.find(isNativeMenu) || null;
+    menu = children.find(isNativeMenu) || children.find((source) => source.matches('[data-sleekfin-header-drawer][data-kefin-desktop-hamburger]') && dom.isVisible(source)) || null;
   } else {
     menu ||= surface.header.querySelector('.mainDrawerButton');
     brand ||= rootAnchor(surface.header) || Array.from(document.querySelectorAll('.sleekfin-header-fallback-brand')).find((element) => dom.isVisible(element)) || null;
@@ -556,7 +556,7 @@ export function discoverHeaderChrome(surface) {
         return [
           part,
           {
-            kind: surface.kind,
+            kind: part === 'menu' && source.hasAttribute('data-kefin-desktop-hamburger') ? 'kefin-desktop' : surface.kind,
             label: visual.label || source.getAttribute('title')?.trim() || source.getAttribute('aria-label')?.trim() || '',
             template: visual.template,
           },
@@ -717,7 +717,7 @@ export function currentSource(record) {
   if (record.key.startsWith('kt:') || kefinKey(record.source)) return record.source.classList.contains('is-active') || record.source.classList.contains('active') || record.source.getAttribute('aria-pressed') === 'true';
   if (record.key === 'jellyfin:home') return kefinHomeCategory() === 'none' && /^#\/(?:home(?:\.html)?)?(?:\?tab=0)?$/.test(window.location.hash.toLowerCase());
   if (record.key === 'jellyfin:search') return /#?\/search(?:[?/#]|$)/.test((window.location.hash || window.location.pathname).toLowerCase());
-  if (record.key === 'jellyfin:favorites') return /[?&]tab=1(?:&|$)/.test((window.location.hash || '').toLowerCase());
+  if (record.key === 'jellyfin:favorites') return ['/', '/home', '/home.html'].includes(appRoute()) && /[?&]tab=1(?:&|$)/.test(window.location.hash.toLowerCase());
   if (record.key.startsWith('sf:')) return new RegExp(`[?&]seerrfintab=${record.key.slice(3)}(?:&|$)`).test((window.location.hash || '').toLowerCase());
   if (record.key.startsWith('je:')) {
     const id = record.key.slice(3);
@@ -731,7 +731,7 @@ export function currentSource(record) {
     if (url && url.origin !== window.location.origin) return false;
     return Boolean(route && (window.location.href.toLowerCase().includes(route) || record.source.getAttribute('aria-current') === 'page'));
   }
-  return record.source.classList.contains('emby-tab-button-active') || record.source.getAttribute('data-sleekfin-current') === 'true';
+  return record.source.classList.contains('emby-tab-button-active') || (!record.source.hasAttribute('data-sleekfin-header-native-item') && record.source.getAttribute('data-sleekfin-current') === 'true');
 }
 
 export function refreshRecordVisual(record) {

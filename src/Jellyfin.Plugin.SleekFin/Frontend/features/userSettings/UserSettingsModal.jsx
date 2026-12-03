@@ -1,4 +1,5 @@
 import { h, useEffect, useRef, useState } from '../../shared/runtime.js';
+import { upgradeNativeSelect } from '../theme/selects.js';
 
 function toggleOnEnter(event) {
   // Jellyfin's checkbox uses Enter to toggle instead of submitting the form.
@@ -14,7 +15,7 @@ function ToggleInput({ id, checked, disabled, onChange }) {
 function SettingInput({ field, value, disabled, onChange }) {
   const id = `sleekfin-user-${field.id}`;
   if (field.type === 'boolean') return <ToggleInput id={id} checked={value === true} disabled={disabled} onChange={onChange} />;
-  if (field.type === 'select') return <select id={id} class="sleekfin-input" value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>{field.options.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select>;
+  if (field.type === 'select') return <select ref={upgradeNativeSelect} id={id} class="sleekfin-input emby-select" value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>{field.options.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select>;
   if (field.type === 'sources') {
     const selected = String(value || '').split(',').filter(Boolean);
     return <div class="sleekfin-user-sources">{field.options.map((option) => <div class="sleekfin-user-source" key={option.value}><label for={`${id}-${option.value}`}>{option.label}</label><ToggleInput id={`${id}-${option.value}`} checked={selected.includes(option.value)} disabled={disabled} onChange={(checked) => onChange((checked ? [...selected, option.value] : selected.filter((source) => source !== option.value)).join(','))} /></div>)}</div>;
