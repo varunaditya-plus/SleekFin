@@ -15,11 +15,12 @@ export function loadSettings(client) {
   }).then(normalizeSettings);
 }
 
-function loadSource(client, source, options) {
+function loadSource(client, source, options, hideWatched) {
   const userId = client.getCurrentUserId();
+  const unplayed = hideWatched && source !== 'ContinueWatching' ? { IsPlayed: false } : {};
   const request = source === 'NextUp'
     ? client.getNextUpEpisodes({ ...options, UserId: userId })
-    : client.getItems(userId, { ...options, ...ITEM_QUERIES[source], Recursive: true });
+    : client.getItems(userId, { ...options, ...ITEM_QUERIES[source], ...unplayed, Recursive: true });
   return request.then((result) => result.Items || []);
 }
 
@@ -40,7 +41,7 @@ function collect(client, settings) {
     Fields: settings.trailerBackgroundEnabled ? 'Overview,Genres,LocalTrailerCount,RemoteTrailers' : 'Overview,Genres',
   };
   if (settings.slidesShown !== -1) options.Limit = 10;
-  return Promise.all(settings.contentOrder.map((source) => loadSource(client, source, options).catch(() => []))).then((sources) => {
+  return Promise.all(settings.contentOrder.map((source) => loadSource(client, source, options, settings.hideWatched).catch(() => []))).then((sources) => {
     const seen = new Set();
     const items = [];
     sources.forEach((sourceItems) => {

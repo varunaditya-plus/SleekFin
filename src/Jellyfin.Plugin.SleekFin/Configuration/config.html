@@ -1328,6 +1328,17 @@
                                             </div>
                                         </div>
                                         <div class="sleekfin-toggle-row">
+                                            <div class="sleekfin-toggle-copy">
+                                                <label class="sleekfin-toggle-label" for="sleekFinHeroHideWatched">Hide watched content in the hero</label>
+                                            </div>
+                                            <div class="sleekfin-toggle-actions">
+                                                <label class="sleekfin-toggle">
+                                                    <input id="sleekFinHeroHideWatched" type="checkbox" />
+                                                    <span class="sleekfin-toggle-slider"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="sleekfin-toggle-row">
                                             <div class="sleekfin-toggle-copy"><label class="sleekfin-toggle-label" for="sleekFinHeroSlidesShown">Number of slides (-1 for unlimited)</label></div>
                                             <div class="sleekfin-toggle-actions">
                                                 <div class="sleekfin-input sleekfin-hero-number-field">
@@ -1661,6 +1672,7 @@
                 CastCrewShape: document.getElementById('sleekFinCastCrewShape')
             };
             var randomizedInput = document.getElementById('sleekFinHeroRandomized');
+            var hideWatchedInput = document.getElementById('sleekFinHeroHideWatched');
             var sources = document.getElementById('sleekFinHeroSources');
             var sourceAdd = document.getElementById('sleekFinHeroSourceAdd');
             var sourceDrag = null;
@@ -1906,7 +1918,7 @@
 
             var missingShapeInput = Object.keys(shapeInputs).some(function (name) { return !shapeInputs[name]; });
 
-            if (!page || !form || !bannerTitle || !enabledInput || !heroEnabledInput || !detailsEnabledInput || !detailsTrailerBackgroundInput || !detailsSeasonPostersInput || !detailsCompactEpisodeGridCardsInput || !dropdownStyleInput || !accentInput || !randomizedInput || !sources || !sourceAdd || !dependencyStatus || !preview || !previewBar || !palette || !previewBrand || !previewMenu || !previewDrawer || !heroPreview || !heroReset || !headerReset || styleEditors.some(function (editor) { return !editor.input; }) || missingShapeInput || page.dataset.sleekfinBound === 'true') {
+            if (!page || !form || !bannerTitle || !enabledInput || !heroEnabledInput || !detailsEnabledInput || !detailsTrailerBackgroundInput || !detailsSeasonPostersInput || !detailsCompactEpisodeGridCardsInput || !dropdownStyleInput || !accentInput || !randomizedInput || !hideWatchedInput || !sources || !sourceAdd || !dependencyStatus || !preview || !previewBar || !palette || !previewBrand || !previewMenu || !previewDrawer || !heroPreview || !heroReset || !headerReset || styleEditors.some(function (editor) { return !editor.input; }) || missingShapeInput || page.dataset.sleekfinBound === 'true') {
                 return;
             }
 
@@ -2007,6 +2019,7 @@
             function applyHeroConfiguration(configuration) {
                 var contentOrder = readValue(configuration, 'HeroContentOrder');
                 randomizedInput.checked = readValue(configuration, 'HeroRandomized') === true;
+                hideWatchedInput.checked = readValue(configuration, 'HeroHideWatched') === true;
                 renderSources(contentOrder === undefined ? defaultSourceOrder : String(contentOrder || '').split(','));
                 Object.keys(heroFields).forEach(function (name) {
                     var input = heroFields[name];
@@ -3346,6 +3359,7 @@
                     HeaderEnabled: enabledInput.checked,
                     HeroEnabled: heroEnabledInput.checked,
                     HeroRandomized: randomizedInput.checked,
+                    HeroHideWatched: hideWatchedInput.checked,
                     HeroContentOrder: selectedSources().join(','),
                     HeroSlidesShown: boundedHeroValue('HeroSlidesShown'),
                     HeroAutoRotateSeconds: boundedHeroValue('HeroAutoRotateSeconds'),
@@ -3522,6 +3536,7 @@
 
             function saveHeroControls(configuration, contentOrder) {
                 configuration.HeroRandomized = randomizedInput.checked;
+                configuration.HeroHideWatched = hideWatchedInput.checked;
                 configuration.HeroContentOrder = contentOrder.join(',');
                 Object.keys(heroFields).forEach(function (name) {
                     configuration[name] = boundedHeroValue(name);
@@ -3878,6 +3893,7 @@
             page.addEventListener('pointerup', finishSourcePointer);
             page.addEventListener('pointercancel', finishSourcePointer);
             randomizedInput.addEventListener('change', updateHeroPreview);
+            hideWatchedInput.addEventListener('change', updateHeroPreview);
             heroReset.addEventListener('click', resetHeroDefaults);
             headerReset.addEventListener('click', resetHeaderDefaults);
             dropdownStyleInput.addEventListener('change', function () {

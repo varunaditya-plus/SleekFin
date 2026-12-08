@@ -14,6 +14,7 @@ internal static class UserModalConfiguration
             Options = [new("ContinueWatching", "Continue watching"), new("NextUp", "Next up"), new("LatestMovies", "Latest movies"), new("LatestShows", "Latest shows"), new("Favorites", "Favorites")]
         },
         new(nameof(PluginConfiguration.HeroRandomized), "Shuffle content", "Hero carousel", "boolean"),
+        new(nameof(PluginConfiguration.HeroHideWatched), "Hide watched content", "Hero carousel", "boolean"),
         new(nameof(PluginConfiguration.HeroSlidesShown), "Number of slides (-1 for unlimited)", "Hero carousel", "number", HeroConfiguration.UnlimitedSlides, HeroConfiguration.MaxSlidesShown),
         new(nameof(PluginConfiguration.HeroAutoRotateSeconds), "Seconds between slides", "Hero carousel", "number", 1, 120),
         new(nameof(PluginConfiguration.DetailsSeasonPostersEnabled), "Show season posters", "Detail pages", "boolean"),
