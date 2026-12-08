@@ -39,6 +39,7 @@ export function normalizeSettings(value) {
     descriptionLines: number(source.descriptionLines, 1, 8, 3),
     desktopHeight: number(source.desktopHeight, 40, 100, 85),
     enabled: source.enabled !== false,
+    hideWatched: source.hideWatched === true,
     mobileHeight: number(source.mobileHeight, 40, 100, 70),
     randomized: source.randomized === true,
     slidesShown: Number(source.slidesShown) === -1 ? -1 : number(source.slidesShown, 1, 10, 5),

@@ -413,6 +413,8 @@ public sealed class PluginConfiguration : BasePluginConfiguration
 
     public bool HeroRandomized { get; set; }
 
+    public bool HeroHideWatched { get; set; }
+
     internal PluginConfiguration Copy() => (PluginConfiguration)MemberwiseClone();
 
     private static string NormalizeShape(string? value, string fallback) => value?.Trim().ToLowerInvariant() switch

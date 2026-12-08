@@ -41,6 +41,7 @@ public sealed class SleekFinHeroController(UserSettingsService settings, IAuthor
             enabled = configuration.HeroEnabled,
             contentOrder = HeroContentOrder.Normalize(configuration.HeroContentOrder),
             randomized = configuration.HeroRandomized,
+            hideWatched = configuration.HeroHideWatched,
             slidesShown = configuration.HeroSlidesShown,
             contentAlignment = configuration.HeroContentAlignment,
             verticalAlignment = configuration.HeroVerticalAlignment,

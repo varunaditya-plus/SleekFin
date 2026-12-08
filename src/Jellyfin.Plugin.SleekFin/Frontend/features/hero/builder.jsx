@@ -42,7 +42,7 @@ function mount(viewport) {
       applyHeroControls(hero, settings);
       applyHeroStyles(viewport, active ? styles : []);
       const userId = client?.getCurrentUserId?.();
-      const next = JSON.stringify([client?.serverId?.(), userId, settings.contentOrder, settings.randomized, settings.slidesShown]);
+      const next = JSON.stringify([client?.serverId?.(), userId, settings.contentOrder, settings.randomized, settings.hideWatched, settings.slidesShown]);
       if (active && (next !== scope || settings.trailerBackgroundEnabled && !includesTrailers)) {
         scope = next;
         includesTrailers = settings.trailerBackgroundEnabled;
